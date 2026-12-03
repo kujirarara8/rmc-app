@@ -14,7 +14,7 @@
     c.appendChild(el("p","lab","ロードマップシート"));
     c.appendChild(el("p","tt","授業を見たら、自分のシートに書いていきましょう"));
     c.appendChild(el("p","nt","「次に何をやるか」を自分で決めるためのシートです。はじめに1回だけ、自分用にコピーしてください。"));
-    c.appendChild(link("btn","シートをコピーする",X.copyUrl));
+    c.appendChild(link("btn","シートを開く",X.copyUrl));
     c.appendChild(btn("btn sub","使い方と、ワークごとに見る授業",function(){go("road");}));
   }
 
@@ -23,12 +23,12 @@
     var c=el("div","next"); root.appendChild(c);
     c.appendChild(el("p","tt","「次に何をやるか」を、自分で決めるためのシートです"));
     c.appendChild(el("p","nt","授業を1つ見たら、つながるワークを1つ。全部を一度に埋めなくて大丈夫です。"));
-    c.appendChild(link("btn","シートをコピーする",X.copyUrl));
+    c.appendChild(link("btn","シートを開く",X.copyUrl));
 
     root.appendChild(el("h2","sec","はじめに（1回だけ）"));
     var u1=el("ul","plain");
-    ["上の「シートをコピーする」を押す（Googleにログインしていない時は、ログインしてから）",
-     "「コピーを作成」を押すと、あなたのGoogleドライブに自分用のシートができます",
+    ["上の「シートを開く」を押す（Googleにログインしていない時は、ログインしてから）",
+     "シートのメニューの「ファイル → コピーを作成」で、あなたのGoogleドライブに自分用のシートを作ります（スマホのアプリでは「…」→「共有とエクスポート」→「コピーを作成」）",
      "できたシートをブックマークしておくと、次から開きやすくなります"].forEach(function(t,i){u1.appendChild(el("li",null,(i+1)+". "+t));});
     root.appendChild(u1);
 

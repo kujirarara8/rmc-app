@@ -1,7 +1,7 @@
 // ロードマップシートの中身（ワーク1〜4）。文面を直すときはここを書き換える。
 // 受講生はコピー元のGoogleスプレッドシート（copyUrl）を自分用にコピーして書く。シートの中身を変えたら、ここの文面も合わせる。
 window.RMCSheet={
- "copyUrl": "https://docs.google.com/spreadsheets/d/1farWRXlAaqNXgeu-NzKttWUi8zPwOpbgHcJOT2OKdwQ/copy",
+ "copyUrl": "https://docs.google.com/spreadsheets/d/1farWRXlAaqNXgeu-NzKttWUi8zPwOpbgHcJOT2OKdwQ/edit?usp=sharing",
  "works": [
   {
    "title": "ワーク1　ゴールと「いちばん大事な1つ」を決める",
