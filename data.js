@@ -30,6 +30,13 @@ window.RMC = {
     { label: "スタンプカード", url: "https://rmc-stampcard.netlify.app", note: "授業の最後のQRでスタンプがたまる" },
     { label: "動画教材", url: "https://utage-system.com/members/yHt4Gm9Qmskm/login", note: "授業の録画・ノウハウ動画" }
   ],
+  // 資料室：コピーして使うテンプレ。url を入れると「開く」ボタンが出る（空なら準備中）。受講生は開いて「ファイル → コピーを作成」で自分用にする
+  templates: [
+    { title: "ロードマップシート", note: "「次に何をやるか」を自分で決めるシート。授業を見たら、つながるワークを書く", url: "https://docs.google.com/spreadsheets/d/1farWRXlAaqNXgeu-NzKttWUi8zPwOpbgHcJOT2OKdwQ/edit?usp=sharing" },
+    { title: "1ヶ月シート", note: "1ヶ月の投稿と販売の予定を立てるシート", url: "" },
+    { title: "分析シート", note: "インスタと売上の数字を記録して振り返るシート", url: "" }
+  ],
+  radioRoom: "1400788472658264104", // Discordのラジオ部屋
   // 掲示板（運営が書き換える）
   posts: [
     { tag: "お知らせ", title: "12/2（水）おとよさん授業は延期です", body: "おとよさんのご家庭の事情により延期になりました。新しい日程は決まり次第お知らせします。ほかの12月の授業は予定どおりです。" },

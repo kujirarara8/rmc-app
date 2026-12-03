@@ -214,3 +214,8 @@ body.locked .top,body.locked main,body.locked .tabs{visibility:hidden}
 .task .lw{margin-top:8px}
 .task textarea{width:100%;border:1px solid #d6ddd9;border-radius:8px;background:#fff;font:inherit;font-size:14px;padding:8px 10px;min-height:44px;margin-top:8px;resize:vertical;color:var(--ink)}
 .task .del{border:0;background:none;color:var(--sub);font:inherit;font-size:12px;cursor:pointer;padding:6px 0 0}
+/* 資料室 */
+.shiryo .t{font-size:14px;font-weight:700}
+.shiryo .s{font-size:12px;color:var(--sub)}
+.shiryo .btn{margin-top:8px;min-height:40px}
+.btn.off{opacity:.45;cursor:default}

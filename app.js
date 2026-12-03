@@ -81,6 +81,24 @@
   var vid=D.links.filter(function(x){return x.label==="動画教材";})[0];
   tileLink("動画教材を探す",vid&&vid.url);
   tileLink("Discordを開く",D.community[0]&&D.community[0].url);
+  tile("資料室",function(){go("shiryo");});
+  tileLink("ラジオを聴く",D.radioRoom&&roomUrl(D.radioRoom));
+
+  // 資料室（コピーして使うテンプレ）
+  (function(){
+    var root=document.getElementById("shiryo-root"); if(!root) return;
+    var c=el("div","next");
+    c.appendChild(el("p","tt","コピーして使えるテンプレ"));
+    c.appendChild(el("p","nt","開いたら、パソコンは「ファイル → コピーを作成」、スマホのアプリは「…」→「共有とエクスポート」→「コピーを作成」で、自分用のシートを作ってから書いてください。"));
+    root.appendChild(c);
+    var ul=el("ul","plain shiryo");
+    (D.templates||[]).forEach(function(t){
+      var li=el("li"); li.appendChild(el("div","t",t.title)); if(t.note) li.appendChild(el("div","s",t.note));
+      li.appendChild(t.url?link("btn sub","開く",t.url):el("span","btn sub off","準備中"));
+      ul.appendChild(li);
+    });
+    root.appendChild(ul);
+  })();
 
   // お知らせ
   var nu=document.getElementById("notices"); D.notices.forEach(function(t){nu.appendChild(el("li",null,t));});
@@ -126,9 +144,9 @@
   mc.appendChild(card);
 
   // 画面の切り替え
-  var titles={home:"",chat:"チャット",board:"お知らせ・アーカイブ",schedule:"スケジュール",meta:"メタ空間",geppo:"月報を出す",road:"ロードマップシート"};
+  var titles={home:"",chat:"チャット",board:"お知らせ・アーカイブ",schedule:"スケジュール",meta:"メタ空間",geppo:"月報を出す",road:"ロードマップシート",shiryo:"資料室"};
   var ALIAS={goal:"road",quiz:"road",ayumi:"road"}; // 前のLINEのリンク（#goal など）も、シートを開く
-  var TABS=["home","chat","board","schedule","meta"], ALL=TABS.concat(["geppo","road"]), from="home";
+  var TABS=["home","chat","board","schedule","meta"], ALL=TABS.concat(["geppo","road","shiryo"]), from="home";
   function go(id){
     ALL.forEach(function(k){document.getElementById(k).hidden=(k!==id);});
     var tabId=TABS.indexOf(id)>=0?id:from;

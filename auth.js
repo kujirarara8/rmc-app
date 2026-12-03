@@ -23,7 +23,7 @@
   }
   function redirectUri(){return location.origin+location.pathname;}
   // ログインのあと戻るページ（#road など）。決まった名前だけ通す
-  var BACK=["home","chat","board","schedule","meta","road","goal","quiz","ayumi"];
+  var BACK=["home","chat","board","schedule","meta","road","goal","quiz","ayumi","shiryo"];
   function backTo(){var h=(location.hash||"").slice(1);return BACK.indexOf(h)>=0?h:"";}
   function authUrl(){
     var st=backTo();
