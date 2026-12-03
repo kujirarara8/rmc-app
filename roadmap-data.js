@@ -1,6 +1,7 @@
 // ロードマップシートの中身（ワーク1〜4）。文面を直すときはここを書き換える。
-// 項目の id を変えると、保存先スプレッドシートの列（gas/roadmap.gs の FIELDS）も合わせて直すこと。
+// 受講生はコピー元のGoogleスプレッドシート（copyUrl）を自分用にコピーして書く。シートの中身を変えたら、ここの文面も合わせる。
 window.RMCSheet={
+ "copyUrl": "https://docs.google.com/spreadsheets/d/1farWRXlAaqNXgeu-NzKttWUi8zPwOpbgHcJOT2OKdwQ/copy",
  "works": [
   {
    "title": "ワーク1　ゴールと「いちばん大事な1つ」を決める",
