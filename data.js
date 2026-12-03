@@ -79,7 +79,7 @@ window.RMC = {
     { label: "作業会部屋", note: "作業会の案内", id: "1523546883828748369" }
   ],
   // 90日ロードマップの保存先（Apps ScriptのウェブアプリのURL）。空のあいだはホームに出ない
-  roadmapApi: "",
+  roadmapApi: "https://script.google.com/macros/s/AKfycbxnPIiKV2hTEKhEF9Ml3mUj7XTjgDfPWt59WAf83unpXWukACN6q4cQKlUeWBJ_6fbF/exec",
   guild: "1400630282964701254",
   // Discordでログイン。clientIdが空のあいだは、ログインなしで表示される（開発中）
   auth: { clientId: "1573892854823256085", requiredRoleIds: [], recheckDays: 3 },
