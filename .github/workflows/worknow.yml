@@ -1,0 +1,28 @@
+name: 作業会のいま（自動更新）
+on:
+  schedule:
+    - cron: "7 * * * *"   # 1時間ごと
+  workflow_dispatch: {}    # 手動でも動かせる
+permissions:
+  contents: write
+concurrency: worknow
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/worknow.mjs
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      - name: 変わっていたら保存
+        run: |
+          if [ -n "$(git status --porcelain worknow.js)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add worknow.js
+            git commit -m "作業会のいまを自動更新"
+            git push
+          fi
