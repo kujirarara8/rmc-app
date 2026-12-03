@@ -65,6 +65,7 @@
 
   // 作業会・朝夜活のいま
   var wc=document.getElementById("worknow-card"), wh=el("div","chead"); wh.appendChild(el("span",null,"作業会のいま")); wh.appendChild(el("span","when",md(D.workNow.asOf)+"時点")); wc.appendChild(wh);
+  var mnow=el("p","meta-l now-line"); mnow.hidden=true; wc.appendChild(mnow); // メタ空間のいまの人数（取れた時だけ出す）
   D.workNow.lines.forEach(function(t){wc.appendChild(el("p","meta-l",t));});
   var wr=el("div","chips"); 
   var w1=link("chip","メタ空間に入る",D.community[1].url||"#"); var w2=link("chip","朝・夜活の部屋",roomUrl(D.roomIds.morning)); var w3=link("chip","作業会の部屋",roomUrl(D.roomIds.work));
@@ -139,9 +140,22 @@
   // メタ空間
   var mc=document.getElementById("meta-card"), m=D.community[1], card=el("div","card");
   var mh=el("div","chead"); mh.appendChild(el("span",null,"売上別メタ作業会")); card.appendChild(mh);
+  var mnow2=el("p","meta-l now-line"); mnow2.hidden=true; card.appendChild(mnow2);
   card.appendChild(el("p","meta-l",m.note));
   card.appendChild(m.url?link("go",m.button,m.url):el("div","go off","準備中"));
   mc.appendChild(card);
+
+  // メタ空間に、いま何人いるか（名前は出さず人数だけ。メタ空間のサーバーの /presence/count を読む）
+  function metaNow(){
+    if(!D.metaPresence||document.hidden) return;
+    var ctl=window.AbortController?new AbortController():null, t=setTimeout(function(){if(ctl)ctl.abort();},60000);
+    fetch(D.metaPresence,{cache:"no-store",signal:ctl&&ctl.signal}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+      var n=+j.total||0, txt=n?"メタ空間：いま"+n+"人が作業中です":"メタ空間：いまは誰もいません";
+      [mnow,mnow2].forEach(function(x){x.textContent=txt;x.hidden=false;x.classList.toggle("on",n>0);});
+    }).catch(function(){[mnow,mnow2].forEach(function(x){x.hidden=true;});}).then(function(){clearTimeout(t);});
+  }
+  metaNow(); setInterval(metaNow,60000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)metaNow();});
 
   // 画面の切り替え
   var titles={home:"",chat:"チャット",board:"お知らせ・アーカイブ",schedule:"スケジュール",meta:"メタ空間",geppo:"月報を出す",road:"ロードマップシート",shiryo:"資料室"};

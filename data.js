@@ -36,6 +36,7 @@ window.RMC = {
     { title: "1ヶ月シート", note: "1ヶ月の投稿と販売の予定を立てるシート", url: "" },
     { title: "分析シート", note: "インスタと売上の数字を記録して振り返るシート", url: "" }
   ],
+  metaPresence: "https://metalife-space.onrender.com/presence/count", // メタ空間の在室人数（人数だけ）
   radioRoom: "1400788472658264104", // Discordのラジオ部屋
   // 掲示板（運営が書き換える）
   posts: [
