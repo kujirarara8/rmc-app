@@ -126,8 +126,8 @@
   mc.appendChild(card);
 
   // 画面の切り替え
-  var titles={home:"",chat:"チャット",board:"お知らせ・アーカイブ",schedule:"スケジュール",meta:"メタ空間",geppo:"月報を出す",road:"わたしの90日",goal:"わたしの目標",quiz:"はじめの質問"};
-  var TABS=["home","chat","board","schedule","meta"], ALL=TABS.concat(["geppo","road","goal","quiz"]), from="home";
+  var titles={home:"",chat:"チャット",board:"お知らせ・アーカイブ",schedule:"スケジュール",meta:"メタ空間",geppo:"月報を出す",road:"わたしの90日",goal:"わたしの目標",quiz:"はじめの質問",ayumi:"わたしの90日のあゆみ"};
+  var TABS=["home","chat","board","schedule","meta"], ALL=TABS.concat(["geppo","road","goal","quiz","ayumi"]), from="home";
   function go(id){
     ALL.forEach(function(k){document.getElementById(k).hidden=(k!==id);});
     var tabId=TABS.indexOf(id)>=0?id:from;

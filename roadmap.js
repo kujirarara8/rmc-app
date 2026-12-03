@@ -85,11 +85,36 @@
   }
   function reviewBlock(d,box,showAnswered){
     var r=S.data.reviews&&S.data.reviews[d];
-    if(r){ if(showAnswered) box.appendChild(el("p","note","答え："+r.value+"（"+md(r.at)+"）")); return; }
+    if(r){
+      if(showAnswered){
+        box.appendChild(el("p","note","答え："+r.value+"（"+md(r.at)+"）"));
+        if(d===90){if(r.sales)box.appendChild(el("p","note","90日目の月商："+r.sales+"万円"));box.appendChild(btn("btn sub","わたしの90日のあゆみを見る",function(){go("ayumi");}));}
+      }
+      return;
+    }
+    var extra=null;
+    if(d===90){ // 90日目だけ、いまの月商とひとことも聞く（あゆみのページに出す）
+      extra={};
+      var f1=el("div","field"),i1=el("input");i1.type="text";i1.inputMode="decimal";i1.placeholder="万円";
+      f1.appendChild(el("label",null,"いまの月商（直近1ヶ月・万円）"));f1.appendChild(i1);box.appendChild(f1);
+      var f2=el("div","field"),t2=el("textarea");t2.rows=3;t2.placeholder="できるようになったこと、うれしかったことなど";
+      f2.appendChild(el("label",null,"90日をやってみて、ひとこと"));f2.appendChild(t2);box.appendChild(f2);
+      extra.get=function(){return {sales:i1.value.replace(/[０-９．]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-65248);}).replace(/[^\d.]/g,""),note:t2.value.trim()};};
+    }
     var row=el("div","grid2");
-    ["できた","まだ"].forEach(function(v){row.appendChild(btn(v==="できた"?"btn":"btn sub",S.saving["r"+d]?"…":v,function(){save("r"+d,"review",{day:d,value:v});}));});
+    ["できた","まだ"].forEach(function(v){row.appendChild(btn(v==="できた"?"btn":"btn sub",S.saving["r"+d]?"…":v,function(){
+      var body={day:d,value:v}; if(extra){var x=extra.get();body.sales=x.sales;body.note=x.note;}
+      save("r"+d,"review",body,d===90?function(){go("ayumi");window.scrollTo(0,0);}:null);
+    }));});
     box.appendChild(row);
   }
+  function dayOf(){ // 答えた日を1日目として、今日は何日目か（90まで）
+    var p=String(S.data.answeredAt||"").split(/[-\/]/); if(p.length<3) return 0;
+    var a=new Date(+p[0],+p[1]-1,+p[2]), t=new Date(); t=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+    return Math.max(1,Math.min(90,Math.round((t-a)/86400000)+1));
+  }
+  function day90(){var p=String(S.data.answeredAt||"").split(/[-\/]/);var a=new Date(+p[0],+p[1]-1,+p[2]+89);return a.getFullYear()+"-"+(a.getMonth()+1)+"-"+a.getDate();}
+  function finished(){return !!(S.data&&S.data.reviews&&S.data.reviews[90]);}
 
   // ---- 状態の案内（ログイン・準備中・読み込み） ----
   function gateMsg(box){
@@ -123,6 +148,13 @@
       return;
     }
     var rd=road(), n=S.week, w=rd.weeks[n-1];
+    if(finished()){
+      card.querySelector(".lab").textContent=rd.name+"のロードマップ";
+      card.appendChild(el("p","tt","90日、やり切りました"));
+      card.appendChild(el("p","nt",md(S.data.answeredAt)+"から始めた90日の記録を、まとめて見られます"));
+      card.appendChild(btn("btn","わたしの90日のあゆみを見る",function(){go("ayumi");}));
+      homeTiles(root); return;
+    }
     card.querySelector(".lab").textContent="今週（"+n+"週目）・"+rd.name+"のロードマップ";
     card.appendChild(el("p","tt",w.v));
     card.appendChild(el("p","nt","やること："+w.todo));
@@ -132,6 +164,9 @@
       var c=el("div","card"); c.appendChild(el("div","chead",d+"日目の振り返り"));
       c.appendChild(el("p","meta-l",rd.reviews[d])); reviewBlock(d,c,false); root.appendChild(c);
     });
+    homeTiles(root);
+  }
+  function homeTiles(root){
     var tl=el("div","tiles"); tl.style.marginTop="12px";
     tl.appendChild(btn("tile","わたしの90日",function(){go("road");}));
     tl.appendChild(btn("tile","わたしの目標",function(){go("goal");}));
@@ -202,6 +237,7 @@
     top.appendChild(el("p","tt",rd.theme));
     top.appendChild(el("p","nt","90日後のゴール："+rd.goal));
     top.appendChild(el("p","nt","できた週："+doneCount()+" / 13"));
+    top.appendChild(btn("btn sub","わたしの90日のあゆみを見る",function(){go("ayumi");}));
     var ul=el("ul","wk");
     function reviewRow(d){
       var li=el("li","rv"+(S.week>=R.reviewWeek[d]?"":" future"));
@@ -255,7 +291,53 @@
     root.appendChild(el("p","note","答えた日："+ymdJa(d.answeredAt)));
   }
 
-  function renderAll(){renderHome();renderQuiz();renderRoad();renderGoal();}
+  // ---- わたしの90日のあゆみ（本人だけが見る、90日のまとめ） ----
+  function renderAyumi(){
+    var root=document.getElementById("ayumi-root"); if(!root) return; root.textContent="";
+    var top=el("div","next"); root.appendChild(top);
+    if(gateMsg(top)) return;
+    if(!S.data){top.appendChild(el("p","tt","まだ質問に答えていません"));top.appendChild(btn("btn","質問に答える",function(){quiz={i:0,a:{},sent:false};go("quiz");}));return;}
+    var d=S.data, a=d.answers, rd=road(), done=finished(), r90=d.reviews&&d.reviews[90], day=dayOf();
+    top.appendChild(el("p","lab",rd.name+"のロードマップ"));
+    top.appendChild(el("p","tt",done?"90日、やり切りました":day+"日目まで来ました"));
+    top.appendChild(el("p","nt",md(d.answeredAt)+" 〜 "+md(day90())+(done?"":"（ゴールまで、あと"+(90-day)+"日）")));
+    top.appendChild(el("p","nt","テーマ："+rd.theme));
+    // 13週の印
+    var ol=el("ol","marks");
+    for(var n=1;n<=13;n++){var li=el("li",doneOf(n)?"on":(n>S.week?"future":""));li.appendChild(el("span","n",String(n)));li.appendChild(el("span","c",doneOf(n)?"✓":""));ol.appendChild(li);}
+    root.appendChild(el("h2","sec first","できた週　"+doneCount()+" / 13"));
+    root.appendChild(ol);
+    function item(ul,label,val){var li=el("li");li.appendChild(el("span","flabel",label));li.appendChild(el("div",null,val||"ー"));ul.appendChild(li);}
+    // はじめと、いま
+    root.appendChild(el("h2","sec","はじめと、いま"));
+    var u1=el("ul","plain goal");
+    item(u1,"はじめの月商（直近3ヶ月の平均）",a.q1);
+    item(u1,"90日目の月商",r90&&r90.sales?r90.sales+"万円":(done?"ー":"90日目の振り返りで書きます"));
+    var target=(d.goal2&&d.goal2.ninety)||a.q6b;
+    item(u1,"この90日で目指した月の売上",target?target+"万円":"");
+    if(r90&&r90.sales&&target&&Number(r90.sales)>=Number(target)) u1.appendChild(el("li",null,"目指した売上に届きました"));
+    item(u1,"はじめに書いた、なりたい姿",a.q5);
+    if(d.goal2&&d.goal2.vision&&d.goal2.vision!==a.q5) item(u1,"2週目に書き直した、なりたい姿",d.goal2.vision);
+    root.appendChild(u1);
+    // 振り返り
+    root.appendChild(el("h2","sec","振り返り"));
+    var u2=el("ul","plain goal");
+    [30,60,90].forEach(function(dd){var r=d.reviews&&d.reviews[dd];item(u2,dd+"日目："+rd.reviews[dd],r?r.value+"（"+md(r.at)+"）":(S.week>=R.reviewWeek[dd]?"まだ答えていません":"これから"));});
+    root.appendChild(u2);
+    if(r90&&r90.note){root.appendChild(el("h2","sec","90日をやってみて"));var u3=el("ul","plain goal");item(u3,md(r90.at),r90.note);root.appendChild(u3);}
+    // 毎週の記録
+    var recs=[]; if(d.posted) recs.push([1,"自己紹介を投稿して、表示名を変えました"]);
+    if(d.goal2) recs.push([2,"目標を書き直しました（"+md(d.goal2.at)+"）"]);
+    for(var k=3;k<=13;k++){var w=d.weeks&&d.weeks[k];if(w)recs.push([k,w.text]);}
+    root.appendChild(el("h2","sec","毎週の記録　"+recs.length+"件"));
+    var u4=el("ul","plain goal");
+    if(!recs.length) u4.appendChild(el("li",null,"記録すると、ここに溜まっていきます"));
+    recs.forEach(function(x){item(u4,x[0]+"週目："+rd.weeks[x[0]-1].v,x[1]);});
+    root.appendChild(u4);
+    if(!done) root.appendChild(btn("btn sub","わたしの90日にもどる",function(){go("road");}));
+  }
+
+  function renderAll(){renderHome();renderQuiz();renderRoad();renderGoal();renderAyumi();}
   document.addEventListener("rmc-auth",function(){load();});
   document.addEventListener("rmc-screen",function(e){if(e.detail==="quiz"&&S.data&&!quiz.sent)quiz.sent=true;renderAll();});
   window.RMCRoadState=S; // 確認用

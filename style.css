@@ -185,3 +185,13 @@ body.locked .top,body.locked main,body.locked .tabs{visibility:hidden}
 .next .btn.sub,.wk>li.now .btn.sub{background:var(--bg)}
 #goal-root>.sec{margin-top:26px}
 #goal-root>.sec.first{margin-top:0}
+/* わたしの90日のあゆみ：13週の印 */
+.marks{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.marks li{border:1px solid var(--line);border-radius:7px;padding:6px 0;text-align:center;line-height:1.2}
+.marks .n{display:block;font-family:var(--serif);font-size:13px;color:var(--sub)}
+.marks .c{display:block;height:16px;font-size:13px;font-weight:700;color:var(--tint)}
+.marks li.on{background:var(--tint-bg);border-color:var(--tint-bg)}
+.marks li.on .n{color:var(--tint-d)}
+.marks li.future{opacity:.45}
+#ayumi-root .sec{margin-top:22px}
+#ayumi-root .sec.first{margin-top:18px}

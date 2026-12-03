@@ -19,6 +19,8 @@ var HEAD = ["DiscordユーザーID","表示名","答えた日","ロードマッ�
 for (var n = 3; n <= WEEKS; n++) { HEAD.push(n + "週目 記録"); HEAD.push(n + "週目 記録した日"); }
 [30, 60, 90].forEach(function (d) { HEAD.push(d + "日目 振り返り"); HEAD.push(d + "日目 答えた日"); });
 HEAD.push("最終更新");
+// あとから足した列（既存の列の位置を変えないよう、いちばん右に足す）
+HEAD.push("90日目 いまの月商（万円）"); HEAD.push("90日目 ひとこと");
 function col(name) { var i = HEAD.indexOf(name); if (i < 0) throw new Error("no column " + name); return i; }
 
 function sheet_() {
@@ -28,6 +30,9 @@ function sheet_() {
     sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight("bold");
     sh.setFrozenRows(1); sh.setFrozenColumns(2);
     sh.getRange("A:A").setNumberFormat("@");
+  } else if (sh.getLastColumn() < HEAD.length) { // 足した列の見出しを入れる
+    if (sh.getMaxColumns() < HEAD.length) sh.insertColumnsAfter(sh.getMaxColumns(), HEAD.length - sh.getMaxColumns());
+    sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight("bold");
   }
   return sh;
 }
@@ -71,6 +76,7 @@ function view_(o) {
   for (var n = 3; n <= WEEKS; n++) if (o[n + "週目 記録"]) weeks[n] = {text: o[n + "週目 記録"], at: o[n + "週目 記録した日"]};
   var reviews = {};
   [30, 60, 90].forEach(function (d) { if (o[d + "日目 振り返り"]) reviews[d] = {value: o[d + "日目 振り返り"], at: o[d + "日目 答えた日"]}; });
+  if (reviews[90]) { reviews[90].sales = o["90日目 いまの月商（万円）"] || ""; reviews[90].note = o["90日目 ひとこと"] || ""; }
   return {
     answeredAt: o["答えた日"], road: o["ロードマップ"], week: weekOf_(o["答えた日"]),
     answers: {q1: o["Q1 直近3ヶ月の平均月商"], q2: o["Q2 期間を決めた販売会"], q3: o["Q3 いちばん困っていること"], q4: o["Q4 商品を作っている人"],
@@ -136,6 +142,7 @@ function doPost(e) {
       if (!REVIEW_WEEK[d] || wk < REVIEW_WEEK[d]) return out_({ok: false, error: "early"});
       if (req.value !== "できた" && req.value !== "まだ") return out_({ok: false, error: "bad"});
       set(d + "日目 振り返り", req.value); set(d + "日目 答えた日", now);
+      if (d === 90) { set("90日目 いまの月商（万円）", num_(req.sales)); set("90日目 ひとこと", str_(req.note, 2000)); }
     } else return out_({ok: false, error: "bad"});
     set("表示名", str_(me.name, 100)); set("最終更新", new Date());
     return out_({ok: true, me: me, data: view_(readRow_(sh, row))});
