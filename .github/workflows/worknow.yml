@@ -1,7 +1,7 @@
 name: 作業会のいま（自動更新）
 on:
   schedule:
-    - cron: "7 * * * *"   # 1時間ごと
+    - cron: "*/15 * * * *"   # 15分ごと（GitHubの予約実行は遅れたり飛ばされたりするので、こまめに回す）
   workflow_dispatch: {}    # 手動でも動かせる
 permissions:
   contents: write
