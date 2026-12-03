@@ -126,8 +126,9 @@
   mc.appendChild(card);
 
   // 画面の切り替え
-  var titles={home:"",chat:"チャット",board:"お知らせ・アーカイブ",schedule:"スケジュール",meta:"メタ空間",geppo:"月報を出す",road:"わたしの90日",goal:"わたしの目標",quiz:"はじめの質問",ayumi:"わたしの90日のあゆみ"};
-  var TABS=["home","chat","board","schedule","meta"], ALL=TABS.concat(["geppo","road","goal","quiz","ayumi"]), from="home";
+  var titles={home:"",chat:"チャット",board:"お知らせ・アーカイブ",schedule:"スケジュール",meta:"メタ空間",geppo:"月報を出す",road:"ロードマップシート"};
+  var ALIAS={goal:"road",quiz:"road",ayumi:"road"}; // 前のLINEのリンク（#goal など）も、シートを開く
+  var TABS=["home","chat","board","schedule","meta"], ALL=TABS.concat(["geppo","road"]), from="home";
   function go(id){
     ALL.forEach(function(k){document.getElementById(k).hidden=(k!==id);});
     var tabId=TABS.indexOf(id)>=0?id:from;
@@ -142,5 +143,5 @@
   window.RMCGo=go;
   document.querySelectorAll("[data-go]").forEach(function(b){b.addEventListener("click",function(){go(b.dataset.go);});});
   document.querySelectorAll("[data-back]").forEach(function(b){b.addEventListener("click",function(){go(from);});});
-  var h=(location.hash||"").slice(1); if(h&&titles.hasOwnProperty(h)) go(h);
+  var h=(location.hash||"").slice(1); h=ALIAS[h]||h; if(h&&titles.hasOwnProperty(h)) go(h);
 })();

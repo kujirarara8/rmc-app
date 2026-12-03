@@ -195,3 +195,22 @@ body.locked .top,body.locked main,body.locked .tabs{visibility:hidden}
 .marks li.future{opacity:.45}
 #ayumi-root .sec{margin-top:22px}
 #ayumi-root .sec.first{margin-top:18px}
+/* ロードマップシート */
+.wtabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 18px;padding-bottom:2px}
+.wtabs .chip{flex-shrink:0}
+#road-root .ex{margin:4px 0 0;font-size:12px;color:var(--sub);white-space:pre-wrap}
+#road-root .ex b{font-weight:600}
+#road-root .note.warn{color:var(--warn)}
+#road-root .sec{margin-top:22px}
+#road-root .sec.first{margin-top:0}
+.lessons{display:flex;flex-direction:column;gap:6px}
+.lessons a{color:var(--tint-d);font-size:14px;font-weight:500}
+.task{border-bottom:1px solid var(--line);padding:12px 0}
+.task.proj{background:var(--tint-bg);border-radius:7px;padding:12px;border-bottom:0;margin:8px 0 4px}
+.task .row3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.task select,.task input[type=date]{width:100%;border:1px solid #d6ddd9;border-radius:8px;background:#fff;min-height:40px;font:inherit;font-size:14px;color:var(--ink);padding:0 8px}
+.task .t{width:100%;border:1px solid #d6ddd9;border-radius:8px;background:#fff;min-height:40px;font:inherit;font-size:15px;padding:0 10px;color:var(--ink)}
+.task.proj .t{font-weight:700}
+.task .lw{margin-top:8px}
+.task textarea{width:100%;border:1px solid #d6ddd9;border-radius:8px;background:#fff;font:inherit;font-size:14px;padding:8px 10px;min-height:44px;margin-top:8px;resize:vertical;color:var(--ink)}
+.task .del{border:0;background:none;color:var(--sub);font:inherit;font-size:12px;cursor:pointer;padding:6px 0 0}
