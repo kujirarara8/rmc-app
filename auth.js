@@ -22,16 +22,21 @@
     return w;
   }
   function redirectUri(){return location.origin+location.pathname;}
+  // ログインのあと戻るページ（#road など）。決まった名前だけ通す
+  var BACK=["home","chat","board","schedule","meta","road","goal","quiz"];
+  function backTo(){var h=(location.hash||"").slice(1);return BACK.indexOf(h)>=0?h:"";}
   function authUrl(){
+    var st=backTo();
     return "https://discord.com/oauth2/authorize?client_id="+encodeURIComponent(A.clientId)+
       "&response_type=token&scope="+encodeURIComponent("identify guilds.members.read")+
-      "&redirect_uri="+encodeURIComponent(redirectUri())+"&prompt=none";
+      "&redirect_uri="+encodeURIComponent(redirectUri())+"&prompt=none"+(st?"&state="+st:"");
   }
   function login(){location.href=authUrl();}
   function loadSess(){try{var s=JSON.parse(localStorage.getItem(KEY)||"null");return s&&s.exp>Date.now()?s:null;}catch(_){return null;}}
   function saveSess(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(_){}}
   function logout(){try{localStorage.removeItem(KEY);}catch(_){} location.href=location.pathname;}
   window.RMCLogout=logout;
+  window.RMCLogin=login;
 
   // 開発中（clientIdが空）：ログインなしでそのまま見える
   if(!A.clientId){unlock(null);return;}
@@ -39,7 +44,8 @@
   // Discordから戻ってきた直後
   var hash=location.hash.slice(1);
   if(hash.indexOf("access_token=")>=0){
-    var p=new URLSearchParams(hash), token=p.get("access_token");
+    var p=new URLSearchParams(hash), token=p.get("access_token"), st=p.get("state")||"";
+    if(BACK.indexOf(st)<0) st="";
     history.replaceState(null,"",location.pathname+location.search);
     show(panel("確認しています…","RMCのメンバーかどうかを確かめています"));
     fetch("https://discord.com/api/v10/users/@me/guilds/"+D.guild+"/member",{headers:{Authorization:"Bearer "+token}})
@@ -49,8 +55,9 @@
         var ok=!need.length||need.some(function(id){return (m.roles||[]).indexOf(id)>=0;});
         if(!ok){show(panel("メンバー用のページです","RMCのメンバーとして確認できませんでした。入会・退会に変更があった場合は、公式LINEからお知らせください。","やり直す",login,true));return;}
         var name=m.nick||(m.user&&(m.user.global_name||m.user.username))||"";
-        var s={name:name,roles:m.roles||[],exp:Date.now()+(A.recheckDays||3)*DAY};
-        saveSess(s);location.replace(location.pathname);
+        // token：90日ロードマップの保存先で本人確認に使う（Discordの合言葉は7日で切れる）
+        var s={name:name,id:(m.user&&m.user.id)||"",token:token,roles:m.roles||[],exp:Date.now()+(A.recheckDays||3)*DAY};
+        saveSess(s);location.replace(location.pathname+(st?"#"+st:""));
       })
       .catch(function(){show(panel("メンバー用のページです","RMCのDiscordサーバーに入っている人だけが使えます。確認できませんでした。","やり直す",login,true));});
     return;
