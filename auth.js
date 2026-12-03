@@ -17,7 +17,7 @@
     w.appendChild(h("p","brand","REBEL MUSES CRAFT"));
     w.appendChild(h("h1",null,title));
     w.appendChild(h("p","meta-l",msg));
-    if(btnText&&asLink){var a=h("a","btn",btnText);a.href=authUrl();w.appendChild(a);}  // リンクにしておくと、スマホでDiscordアプリが入っていればアプリで開ける
+    if(btnText&&asLink){var a=h("a","btn",btnText);a.href=authUrl();a.addEventListener("click",function(){a.href=authUrl();});w.appendChild(a);}  // リンクにしておくと、スマホでDiscordアプリが入っていればアプリで開ける
     else if(btnText){var b=h("button","btn",btnText);b.type="button";b.addEventListener("click",onclick);w.appendChild(b);}
     return w;
   }
