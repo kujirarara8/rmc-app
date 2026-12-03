@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdfdfb">
+<meta name="robots" content="noindex">
+<title>ロードマップシート（仮）｜RMC</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<style>
+body{padding-bottom:40px}
+.wtabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 18px;padding-bottom:2px}
+.wtabs .chip{flex-shrink:0}
+.ex{margin:4px 0 0;font-size:12px;color:var(--sub);white-space:pre-wrap}
+.ex b{font-weight:600}
+.saved{font-size:12px;color:var(--sub);margin:0}
+.lessons{display:flex;flex-direction:column;gap:6px}
+.lessons a{color:var(--tint-d);font-size:14px;font-weight:500}
+.task{border-bottom:1px solid var(--line);padding:12px 0}
+.task.proj{background:var(--tint-bg);border-radius:7px;padding:12px;border-bottom:0;margin:8px 0 4px}
+.task .row3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.task select,.task input[type=date]{width:100%;border:1px solid #d6ddd9;border-radius:8px;background:#fff;min-height:40px;font:inherit;font-size:14px;color:var(--ink);padding:0 8px}
+.task .t{width:100%;border:1px solid #d6ddd9;border-radius:8px;background:#fff;min-height:40px;font:inherit;font-size:15px;padding:0 10px}
+.task.proj .t{font-weight:700}
+.task textarea{width:100%;border:1px solid #d6ddd9;border-radius:8px;background:#fff;font:inherit;font-size:14px;padding:8px 10px;min-height:44px;margin-top:8px;resize:vertical}
+.task .del{border:0;background:none;color:var(--sub);font:inherit;font-size:12px;cursor:pointer;padding:6px 0 0}
+.addrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tip{background:var(--warn-bg);color:var(--warn);border-radius:7px;padding:10px 12px;font-size:12px}
+</style>
+</head>
+<body>
+<header class="top"><p class="brand">RMC</p><a href="./" style="color:var(--tint-d);font-size:12px;font-weight:500;text-decoration:none">アプリへ</a></header>
+<main>
+  <h1 class="stitle">ロードマップシート</h1>
+  <p class="tip">これは試し版です。書いた内容はこの端末のブラウザにだけ保存されます（ほかの人や講師には見えません）。</p>
+  <div class="wtabs" id="tabs"></div>
+  <div id="root"></div>
+</main>
+<script>
+var DATA={"works": [{"title": "ワーク1　ゴールと「いちばん大事な1つ」を決める", "desc": "暮らしの目標から逆算して、いまいちばん先に解くことを1つに決めます。", "lessons": [{"name": "正しい目標の立て方", "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/MenJRw4RWIGH/lesson/g4XpzwHCaimd"}, {"name": "落ち込まない 売れない時の振り返り方", "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/jIF6zOPftRM5/lesson/VdXZIBxSo2zW"}], "steps": [{"head": "STEP1　ゴールを決める", "items": [{"id": "w1_life", "label": "1-1. 暮らしの目標（ハンドメイドで、どんな毎日を送りたい？）", "ex": "子どもが帰ってくる15時までに作業を終えて、夕方は家族と過ごす"}, {"id": "w1_biz", "label": "1-2. それを叶えるための、ハンドメイドの目標", "ex": "月商30万円を、1年後に安定して出せている"}, {"id": "w1_link", "label": "1-3. 2つはどうつながっている？", "ex": "月30万あればパートをやめられる → 平日の昼に作業時間がとれる → 夕方を家族に使える"}]}, {"head": "STEP2　困っていることを全部出して、分ける", "items": [{"id": "w1_all", "label": "2-1. 困っていることを思いつくだけ書く（1行に1つ）", "ex": "何を作れば売れるかわからない\n価格が安すぎる気がする\nインスタのフォロワーが増えない\n販売会をやっても売れ残る\n作業時間が足りない"}, {"id": "w1_big", "label": "2-2a. 大きな困りごと（誰に・何を売るか など）", "ex": "誰に向けた作品なのかが決まっていない"}, {"id": "w1_mid", "label": "2-2b. 中くらいの困りごと（売上・価格・時間 など）", "ex": "利益が少なく、作るほど忙しくなる"}, {"id": "w1_small", "label": "2-2c. 毎日の困りごと（投稿・撮影・発送 など）", "ex": "写真が暗い／投稿が続かない"}]}, {"head": "STEP3　「これを解けば、ほかもまとめて動く1つ」を決める", "items": [{"id": "w1_model", "label": "3-1. 何で売上を作るか（売り方を決める）", "ex": "主力：ピアス（3,800円）を月1回の販売会で売る\nサブ：オーダーのヘアゴム"}, {"id": "w1_top3", "label": "3-2. いちばん大事な困りごと3つ", "ex": "① 押す商品が決まっていない\n② 価格が安い\n③ 販売会の告知が弱い"}, {"id": "w1_tsubo", "label": "3-3. 売上が伸びる「ツボ」はどこ？", "ex": "「30代・通勤の服に合う大人ピアス」に絞れれば、商品・価格・投稿が全部そろう"}, {"id": "w1_pin", "label": "3-4. いちばん大事な1つ", "ex": "「誰に・何を」を1文に決めて、押す商品を1つにする"}, {"id": "w1_check", "label": "3-5. その1つで、3つの困りごとが本当に動く？", "ex": "① 押す商品が決まる\n② お客様が決まるので価格を上げやすい\n③ 告知で言うことが決まる → OK"}, {"id": "w1_todo", "label": "3-6. やることを「何を・いつまでに・どれだけ」まで書く", "ex": "12/10までにコンセプトを1文にする\n12/20までに押す商品の写真を撮り直す\n1/15に販売会を開く"}]}]}, {"title": "ワーク2　いまの自分を書き出す", "desc": "いまの数字と、なりたい状態を並べて、足りないことを見つけます。", "lessons": [{"name": "数字でわかる集客と販売の基本", "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/oD0BVKOUNDfc/lesson/k3YYBsRVqz4g"}, {"name": "分析について①", "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/oD0BVKOUNDfc/lesson/Ox7ct2JtyKcL"}, {"name": "分析について②", "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/oD0BVKOUNDfc/lesson/LNuB3SUIi3dI"}], "steps": [{"head": "基本のこと", "items": [{"id": "w2_ig", "label": "インスタのURL", "ex": "https://instagram.com/xxxx"}, {"id": "w2_make", "label": "作っているもの", "ex": "レジンのピアス・イヤリング"}, {"id": "w2_time", "label": "1週間に作業できる時間", "ex": "平日の9時〜14時、週4日（約20時間）"}, {"id": "w2_weak", "label": "苦手なこと・しんどいこと", "ex": "文章を書くこと、値段を言うこと"}, {"id": "w2_good", "label": "得意なこと・人にほめられること", "ex": "色合わせ、細かい作業"}]}, {"head": "いまの状態", "items": [{"id": "w2_now", "label": "いまの月商／フォロワー数", "ex": "月6万円／フォロワー820人"}, {"id": "w2_where", "label": "どこで売れているか", "ex": "BASEで月10件前後、minneで月5件"}, {"id": "w2_worry", "label": "いまの正直な悩み・わからないこと", "ex": "何を投稿すれば売れるのかわからない"}, {"id": "w2_why", "label": "なぜそうなっていると思う？", "ex": "誰に向けて作っているかが決まっていないから"}]}, {"head": "なりたい状態", "items": [{"id": "w2_m12", "label": "月商：1年後", "ex": "30万円"}, {"id": "w2_m6", "label": "月商：半年後", "ex": "15万円"}, {"id": "w2_m3", "label": "月商：3ヶ月後", "ex": "10万円"}, {"id": "w2_s12", "label": "どんな自分になっていたい？：1年後", "ex": "販売会のたびに完売する"}, {"id": "w2_s6", "label": "どんな自分になっていたい？：半年後", "ex": "押す商品で毎月決まった数が売れる"}, {"id": "w2_s3", "label": "どんな自分になっていたい？：3ヶ月後", "ex": "販売会を1回やり切って、数字で振り返れている"}, {"id": "w2_gap", "label": "いまと、なりたい状態の差（足りないこと）", "ex": "押す商品・価格・告知の型がない"}]}]}, {"title": "ワーク3　90日の作戦を立てる", "desc": "ゴールから、90日でやることと順番まで落とし込みます。", "lessons": [{"name": "コンセプト設計", "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/MenJRw4RWIGH/lesson/jyuoyOEXP6tP"}, {"name": "売れる商品の作り方", "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/MenJRw4RWIGH/lesson/RaAQZHo9fXxq"}, {"name": "価格設定の考え方", "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/MenJRw4RWIGH/lesson/go0ybWJDpyTL"}, {"name": "販売場所", "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/MenJRw4RWIGH/lesson/UBERvbonyS4t"}, {"name": "1ヶ月スケジュールの立て方", "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/MenJRw4RWIGH/lesson/iCHaL7ycqItB"}], "steps": [{"head": "作戦", "items": [{"id": "w3_purpose", "label": "目的（最終的になりたい姿）", "ex": "好きな作品で家計を支えて、夕方は家族と過ごす"}, {"id": "w3_goal", "label": "目標（目的に近づいたとわかる数字）", "ex": "3ヶ月後に月商10万円"}, {"id": "w3_plan", "label": "作戦（目標までの大きな道すじ）", "ex": "押す商品を1つにしぼり、月1回の販売会で売る"}, {"id": "w3_kpi", "label": "作戦の数字（作戦を分けた、それぞれの数字）", "ex": "ピアス3,800円 × 25個 ＝ 9.5万円\nオーダー 5,000円 × 2件 ＝ 1万円"}, {"id": "w3_action", "label": "やること（数字を出すための具体的な行動）", "ex": "販売会の10日前から毎日ストーリーズで告知\nリールを週2本\n押す商品の写真を撮り直す"}, {"id": "w3_order", "label": "順番（どれからやるか）", "ex": "今月：コンセプトと押す商品\n来月：写真とプロフィール\n再来月：告知と販売会"}, {"id": "w3_env", "label": "作業の環境（続けるための自分ルール）", "ex": "子どもを送ったら30分だけ投稿を作る\n金曜の夜に翌週の予定を立てる"}]}]}], "roadEx": [["1. コンセプトを決める", "進行中", "A", "12/4", "", "コンセプト設計", ""], ["・「誰に・何を」を1文にする", "完了", "A", "12/4", "12/6", "コンセプト設計", "30代の通勤服に合う大人ピアス、にした"], ["・お客様像を1人書く", "進行中", "A", "12/6", "", "ペルソナ設定", ""], ["2. 押す商品を決める", "未着手", "A", "", "", "売れる商品の作り方", ""], ["・商品を1つ決めて、4つの要素でチェックする", "未着手", "A", "", "", "売れる商品の作り方", ""], ["3. 1回目の販売会", "未着手", "B", "", "", "販売場所", ""], ["・販売会の日を決めて告知を始める", "未着手", "B", "", "", "駆け込みたくなる仕掛け", ""]], "status": ["未着手", "進行中", "完了", "相談したい"], "lessonNames": ["正しい目標の立て方", "落ち込まない 売れない時の振り返り方", "数字でわかる集客と販売の基本", "分析について①", "分析について②", "コンセプト設計", "ペルソナ設定", "売れる商品の作り方", "価格設定の考え方", "販売場所", "1ヶ月スケジュールの立て方", "駆け込みたくなる仕掛け"]};
+(function(){
+  var KEY="rmc-worksheet-trial-v1", st={};
+  try{st=JSON.parse(localStorage.getItem(KEY)||"{}");}catch(_){st={};}
+  if(!st.a)st.a={}; if(!st.tasks)st.tasks=null;
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(_){} var s=document.getElementById("saved");if(s)s.textContent="この端末に保存しました";}
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+  var tabNames=["はじめに","ワーク1","ワーク2","ワーク3","ワーク4"], cur=Math.max(0,tabNames.indexOf(decodeURIComponent((location.hash||"").slice(1))));
+  function tabs(){var t=document.getElementById("tabs");t.textContent="";tabNames.forEach(function(n,i){var b=el("button","chip"+(i===cur?" on":""),n);b.type="button";b.onclick=function(){cur=i;history.replaceState(null,"","#"+encodeURIComponent(n));render();window.scrollTo(0,0);};t.appendChild(b);});}
+  function intro(root){
+    var c=el("div","next");
+    c.appendChild(el("p","tt","「次に何をやるか」を、自分で決めるためのシートです"));
+    c.appendChild(el("p","nt","授業を1つ見たら、つながるワークを1つ。全部を一度に埋めなくて大丈夫です。"));
+    root.appendChild(c);
+    root.appendChild(el("h2","sec","使い方"));
+    var ul=el("ul","plain");
+    ["各ワークの「見る授業」を見る","見終わったら、そのワークの欄を埋める（記入例も参考に）","決めたことは「ワーク4」にプロジェクトとタスクで書いて、進み具合を記録する"].forEach(function(t,i){ul.appendChild(el("li",null,(i+1)+". "+t));});
+    root.appendChild(ul);
+    DATA.works.forEach(function(w,i){var b=el("button","btn sub",w.title.replace("　","：")); b.type="button"; b.onclick=function(){cur=i+1;render();window.scrollTo(0,0);}; root.appendChild(b);});
+    var b4=el("button","btn sub","ワーク4：ロードマップ（やることの記録）");b4.type="button";b4.onclick=function(){cur=4;render();window.scrollTo(0,0);};root.appendChild(b4);
+  }
+  function work(root,w){
+    root.appendChild(el("h2","sec first",w.title));
+    root.appendChild(el("p","note",w.desc));
+    var c=el("div","next"); c.appendChild(el("p","lab","見る授業")); var ls=el("div","lessons");
+    w.lessons.forEach(function(l){var a=el("a",null,"▶ "+l.name);a.href=l.url;a.target="_blank";a.rel="noopener";ls.appendChild(a);});
+    c.appendChild(ls); root.appendChild(c);
+    w.steps.forEach(function(s){
+      root.appendChild(el("h2","sec",s.head));
+      s.items.forEach(function(it){
+        var f=el("div","field"), l=el("label",null,it.label), t=el("textarea");
+        t.value=st.a[it.id]||""; t.rows=Math.min(6,Math.max(2,it.ex.split("\n").length+1));
+        t.addEventListener("input",function(){st.a[it.id]=t.value;save();});
+        f.appendChild(l);f.appendChild(t);
+        var ex=el("p","ex"); ex.appendChild(el("b",null,"記入例："));ex.appendChild(document.createTextNode(it.ex)); f.appendChild(ex);
+        root.appendChild(f);
+      });
+    });
+  }
+  function road(root){
+    root.appendChild(el("h2","sec first","ワーク4　ロードマップ（やることの記録）"));
+    root.appendChild(el("p","note","授業を見て決めたことを「プロジェクト」と「タスク」で書きます。最初は記入例が入っているので、書き換えるか消して使ってください。"));
+    if(!st.tasks){st.tasks=DATA.roadEx.map(function(x){return {proj:!/^・/.test(x[0]),t:x[0].replace(/^・/,""),s:x[1],p:x[2],a:"",d:"",l:x[5],m:x[6]};});}
+    var list=el("div");
+    st.tasks.forEach(function(k,i){
+      var box=el("div","task"+(k.proj?" proj":""));
+      var t=el("input","t");t.value=k.t;t.placeholder=k.proj?"プロジェクト名":"タスク";t.oninput=function(){k.t=t.value;save();};box.appendChild(t);
+      var g=el("div","row3");
+      function sel(opts,v,on,label){var w=el("div");w.appendChild(el("span","flabel",label));var s=el("select");opts.forEach(function(o){var op=el("option",null,o||"ー");op.value=o;if(o===v)op.selected=true;s.appendChild(op);});s.onchange=function(){on(s.value);save();};w.appendChild(s);g.appendChild(w);}
+      function dt(v,on,label){var w=el("div");w.appendChild(el("span","flabel",label));var d=el("input");d.type="date";d.value=v||"";d.onchange=function(){on(d.value);save();};w.appendChild(d);g.appendChild(w);}
+      sel(DATA.status,k.s,function(v){k.s=v;},"ステータス");
+      sel(["A","B","C"],k.p,function(v){k.p=v;},"優先度");
+      dt(k.a,function(v){k.a=v;},"始めた日");
+      dt(k.d,function(v){k.d=v;},"やった日");
+      box.appendChild(g);
+      var lw=el("div");lw.style.marginTop="8px";lw.appendChild(el("span","flabel","参考にした授業"));
+      var ls=el("select");ls.style.cssText="width:100%;border:1px solid #d6ddd9;border-radius:8px;background:#fff;min-height:40px;font:inherit;font-size:14px;padding:0 8px";
+      [""].concat(DATA.lessonNames).forEach(function(o){var op=el("option",null,o||"ー");op.value=o;if(o===k.l)op.selected=true;ls.appendChild(op);});
+      ls.onchange=function(){k.l=ls.value;save();};lw.appendChild(ls);box.appendChild(lw);
+      var m=el("textarea");m.placeholder="感想・メモ";m.value=k.m||"";m.oninput=function(){k.m=m.value;save();};box.appendChild(m);
+      var del=el("button","del","この行を消す");del.type="button";del.onclick=function(){st.tasks.splice(i,1);save();render();};box.appendChild(del);
+      list.appendChild(box);
+    });
+    root.appendChild(list);
+    var add=el("div","addrow");
+    [["プロジェクトを足す",true],["タスクを足す",false]].forEach(function(x){var b=el("button","btn sub",x[0]);b.type="button";b.onclick=function(){st.tasks.push({proj:x[1],t:"",s:"未着手",p:"B",a:"",d:"",l:"",m:""});save();render();};add.appendChild(b);});
+    root.appendChild(add);
+  }
+  function render(){
+    tabs(); var root=document.getElementById("root"); root.textContent="";
+    if(cur===0) intro(root); else if(cur<=3) work(root,DATA.works[cur-1]); else road(root);
+    root.appendChild(el("p","saved")).id="saved";
+  }
+  render();
+})();
+</script>
+</body>
+</html>
