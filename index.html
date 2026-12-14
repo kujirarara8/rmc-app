@@ -50,11 +50,27 @@
 
   <section id="meta" class="screen" hidden>
     <div id="meta-card"></div>
+    <div id="meetups-root"></div>
   </section>
 
   <section id="geppo" class="screen" hidden>
     <button type="button" class="back" data-back>‹ 戻る</button>
     <div id="geppo-root"></div>
+  </section>
+
+  <section id="nippo" class="screen" hidden>
+    <button type="button" class="back" data-back>‹ 戻る</button>
+    <div id="nippo-root"></div>
+  </section>
+
+  <section id="lessons" class="screen" hidden>
+    <button type="button" class="back" data-back>‹ 戻る</button>
+    <div id="lessons-root"></div>
+  </section>
+
+  <section id="mylog" class="screen" hidden>
+    <button type="button" class="back" data-back>‹ 戻る</button>
+    <div id="mylog-root"></div>
   </section>
 </main>
 
@@ -67,9 +83,18 @@
 </nav>
 
 <script src="data.js"></script>
+<script src="lessons.js"></script>
+<script src="data-bu.js"></script>
+<script src="lessons-bu.js"></script>
+<script src="db.js"></script>
 <script src="auth.js"></script>
 <script src="composer.js"></script>
+<script src="library.js"></script>
+<script src="mylog.js"></script>
+<script src="meetups.js"></script>
 <script src="app.js"></script>
+<script src="bu.js"></script>
+<script src="bu-app.js"></script>
 <script src="install.js"></script>
 <script>if("serviceWorker"in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 </body>

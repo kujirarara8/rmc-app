@@ -152,3 +152,116 @@ body.locked .top,body.locked main,body.locked .tabs{visibility:hidden}
 .sico{display:inline-flex;vertical-align:middle;margin-left:6px;width:26px;height:26px;border-radius:6px;background:#fff;align-items:center;justify-content:center}
 .sico svg{width:18px;height:18px;fill:none;stroke:var(--tint);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .install-mini{display:block;width:100%;border:0;border-radius:7px;background:var(--tint-bg);color:var(--tint-d);font:inherit;font-size:12px;font-weight:600;min-height:40px;cursor:pointer}
+
+/* 授業をさがす・お気に入り */
+.lbtools{margin-bottom:4px}
+.lrows{list-style:none;margin:0;padding:0}
+.lrows li{border-bottom:1px solid var(--line)}
+.lrow{display:flex;align-items:center;gap:10px}
+.star{flex:0 0 auto;width:40px;min-height:44px;border:0;background:none;color:#c9d2ce;font-size:20px;line-height:1;cursor:pointer;padding:0}
+.star.on{color:#d7a21a}
+.ltext{flex:1;min-width:0;display:block;width:100%;text-align:left;border:0;background:none;font:inherit;color:var(--ink);text-decoration:none;padding:10px 0;cursor:pointer}
+.ltext b{display:block;font-size:14px;font-weight:700;line-height:1.4}
+.ltext small{display:block;color:var(--sub);font-size:11px;margin-top:2px}
+.more-btn{width:100%;min-height:42px;margin-top:10px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--tint-d);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+
+/* わたしの記録 */
+.logrow{padding-bottom:4px}
+.logbody{padding:0 0 12px}
+.logbody .out{margin-bottom:4px}
+
+/* 募集 */
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.msel,.minput{width:100%;border:1px solid #d6ddd9;border-radius:8px;background:#fff;padding:0 12px;min-height:44px;font:inherit;font-size:15px;color:var(--ink)}
+.minput{margin-top:10px}
+.mlist{list-style:none;margin:0;padding:0}
+.mcard{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;background:#fff}
+.mwhen{margin:0;font-size:15px;font-weight:700;color:var(--tint-d)}
+.mwho{margin:2px 0 0;font-size:12px;color:var(--sub)}
+.mnote{margin:6px 0 0;font-size:13.5px}
+.mfoot{display:flex;align-items:center;gap:8px;margin-top:10px}
+.mcount{flex:1;font-size:12.5px;color:var(--sub)}
+.mjoin{border:0;border-radius:7px;background:var(--tint);color:#fff;font:inherit;font-size:13px;font-weight:600;min-height:38px;padding:0 16px;cursor:pointer}
+.mjoin.on{background:var(--tint-bg);color:var(--tint-d)}
+.mdel{border:0;border-radius:7px;background:var(--soft);color:var(--sub);font:inherit;font-size:12.5px;min-height:38px;padding:0 12px;cursor:pointer}
+
+/* ログインの行 */
+.signrow{display:flex;align-items:center;gap:10px;padding-top:16px;border-top:1px solid var(--line)}
+.signrow:empty{display:none}
+.sgname{flex:1;font-size:12px;color:var(--sub)}
+.sgbtn{border:0;border-radius:7px;background:var(--tint-bg);color:var(--tint-d);font:inherit;font-size:12.5px;font-weight:600;min-height:38px;padding:0 14px;cursor:pointer}
+
+/* ===== ブライトあっぷ ===== */
+/* 色を差し替えるだけで、カード・ボタン・予定などは同じ部品が使える */
+body.bu{--tint:#6d4aa8;--tint-d:#5a3b90;--tint-bg:#f2ecfa}
+body.bu .brand{color:var(--tint-d)}
+body.bu .next .nd{border-right-color:#d8cbee}
+
+/* 上の切り替え */
+.modeswitch{display:flex;background:var(--soft);border-radius:999px;padding:2px;gap:2px;margin-left:auto;margin-right:10px}
+.modeswitch button{border:0;background:none;border-radius:999px;font:inherit;font-size:12px;font-weight:600;color:var(--sub);cursor:pointer;padding:7px 12px;min-height:36px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.modeswitch button.on{background:#fff;color:var(--tint-d);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.modeswitch .lockmark{font-size:10px}
+.modeswitch .lockmark[hidden]{display:none}
+
+/* ロック画面 */
+.bu-gate{background:linear-gradient(140deg,#6d4aa8,#9b6fd4 60%,#c7a4e8);color:#fff;border-radius:14px;padding:22px 18px}
+.bu-kicker{margin:0 0 6px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.9}
+.bu-gt{margin:0 0 8px;font-size:21px;line-height:1.4}
+.bu-gl{margin:0 0 12px;font-size:13.5px;line-height:1.7;opacity:.95}
+.bu-glist{margin:0 0 12px;padding-left:1.1em;font-size:13px;line-height:1.9}
+.bu-gate .bu-note{margin:0;font-size:12px;opacity:.85}
+.bu-code{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;color:inherit;font:inherit;font-size:16px;padding:10px 12px;min-height:44px;margin-bottom:10px}
+
+/* 期の進み */
+.bu-prog{background:var(--tint-bg);border-radius:14px;padding:14px}
+.bu-ptop{display:flex;gap:12px;align-items:stretch;margin-bottom:12px}
+.bu-pno{flex:0 0 auto;min-width:56px;padding-right:12px;border-right:1px solid #d8cbee;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--tint-d)}
+.bu-pno b{font-family:var(--serif);font-size:32px;font-weight:500;line-height:1}
+.bu-pno small{font-size:11px}
+.bu-pbody{min-width:0}
+.bu-pbody .lab{margin:0 0 2px;font-size:12px;color:var(--sub)}
+.bu-pbody .tt{margin:0;font-size:18px;font-weight:700;line-height:1.35}
+.bu-pbody .dt{margin:2px 0 0;font-size:12px;color:var(--sub)}
+.bu-bar{height:7px;border-radius:999px;background:#e0d5f2;overflow:hidden}
+.bu-barin{display:block;height:100%;background:var(--tint);border-radius:999px}
+.bu-steps{display:flex;justify-content:space-between;margin-top:7px}
+.bu-step{font-size:10.5px;color:var(--sub)}
+.bu-step.past{color:var(--tint-d)}
+.bu-step.now{color:var(--tint-d);font-weight:700}
+.bu-goal{margin:10px 0 0;font-size:13px;font-weight:600;line-height:1.6}
+.bu-more{border:0;background:none;color:var(--tint-d);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:10px 0 0;min-height:44px;text-align:left}
+
+/* 4ヶ月の地図 */
+.bu-mon{border:1px solid var(--line);border-radius:12px;padding:14px}
+.bu-mon.now{border-color:var(--tint);background:var(--tint-bg)}
+.bu-mon.past{opacity:.62}
+.bu-do{margin:8px 0 0;padding-left:1.1em;font-size:13px;line-height:1.85}
+.bu-mon .flabel{margin-top:12px}
+
+/* チェック */
+.bu-check{list-style:none;margin:6px 0 0;padding:0}
+.bu-check li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.bu-check li:last-child{border-bottom:none}
+.bu-check .tx{font-size:13.5px;line-height:1.6}
+.bu-check .tx b{display:block}
+.bu-check .tx small{color:var(--sub);font-size:12px}
+
+/* 面談 */
+.bu-mdate{margin:0;font-family:var(--serif);font-size:26px;font-weight:500;color:var(--tint-d);line-height:1.2}
+
+/* 数字 */
+.bu-chart{width:100%;height:auto;margin-top:4px}
+.bu-delta{margin:8px 0 0;font-size:13px;font-weight:600;color:var(--tint-d)}
+.bu-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.bu-tbl th{text-align:left;color:var(--sub);font-size:11.5px;font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.bu-tbl td{padding:8px;border-bottom:1px solid var(--line)}
+
+/* 修了 */
+.bu-grad{background:linear-gradient(140deg,#6d4aa8,#9b6fd4 60%,#c7a4e8);color:#fff;border-radius:14px;padding:22px 18px}
+
+/* 自分の面談を予定に出すとき */
+.events li.mine .t::after{content:"じぶん";margin-left:6px;font-size:10px;color:#fff;background:var(--tint);border-radius:4px;padding:1px 5px;vertical-align:1px}
+
+/* hidden が効くように（.tabs の display:flex に負けないため） */
+.tabs[hidden],main[hidden],section[hidden]{display:none!important}

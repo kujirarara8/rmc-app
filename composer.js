@@ -24,6 +24,14 @@
   function room(id){return "https://discord.com/channels/"+D.guild+"/"+id;}
   function roomId(label){for(var i=0;i<D.rooms.length;i++)if(D.rooms[i].label===label)return D.rooms[i].id;}
 
+  // ブライトあっぷで使うときの行き先。opt.bu が true のときだけ使う
+  function buRoom(kind){
+    var B=window.BU; if(!B) return null;
+    if(kind==="nippo") return "https://discord.com/channels/"+B.guild+"/"+B.roomIds.nippo;
+    try{ var v=localStorage.getItem("bu.myroom"); if(v) return JSON.parse(v)||null; }catch(_){}
+    return null;
+  }
+
   // ---------- 共通の入力部品 ----------
   function textField(label,get,set,opt){
     opt=opt||{};
@@ -44,27 +52,53 @@
     list.forEach(function(t){row.appendChild(h("button",{type:"button",class:"chip"+(isOn&&isOn(t)?" on":""),onclick:function(){onpick(t);},text:t}));});
     return row;
   }
-  function outputBox(getText,discordLabel){
+  // keep: 控えを残す関数（Promiseを返す）。渡すと、コピーのたびに「わたしの記録」へ控えが残る
+  // dest: 文字列ならRMCの部屋の名前、{label,url} なら好きな行き先。url が無ければコピーだけにする
+  function outputBox(getText,dest,keep){
     var pre=h("pre",{class:"out"});
     var msg=h("p",{class:"note-s"});
+    var label = typeof dest==="string" ? dest : (dest&&dest.label)||"";
+    var url   = typeof dest==="string" ? room(roomId(dest)) : (dest&&dest.url)||"";
+    function remember(after){
+      if(!keep){ msg.textContent=after; return; }
+      keep(getText()).then(function(){ msg.textContent=after+"　控えも残しました"; },
+                           function(){ msg.textContent=after; });
+    }
     var wrap=h("div",{},[
       h("p",{class:"flabel",text:"できあがり"}),pre,
-      h("button",{type:"button",class:"btn",text:"コピーして"+discordLabel+"を開く",onclick:function(){
-        copy(getText(),function(){msg.textContent="コピーしました。Discordの入力欄に貼って送ってください";});
-        window.open(room(roomId(discordLabel)),"_blank","noopener");
-      }}),
-      h("button",{type:"button",class:"btn sub",text:"コピーだけする",onclick:function(){copy(getText(),function(){msg.textContent="コピーしました";});}}),
+      url?h("button",{type:"button",class:"btn",text:"コピーして"+label+"を開く",onclick:function(){
+        copy(getText(),function(){remember("コピーしました。Discordの入力欄に貼って送ってください。");});
+        window.open(url,"_blank","noopener");
+      }}):h("span"),
+      h("button",{type:"button",class:"btn sub",text:"コピーだけする",onclick:function(){copy(getText(),function(){remember("コピーしました。");});}}),
+      keep?h("button",{type:"button",class:"btn sub",text:"控えだけ残す",onclick:function(){
+        keep(getText()).then(function(){msg.textContent="控えに残しました。ホームの「わたしの記録」で見られます";},
+                             function(){msg.textContent="残せませんでした。通信を確かめてください";});
+      }}):h("span"),
       msg]);
     wrap.refresh=function(){pre.textContent=getText();};
     wrap.refresh();
     return wrap;
   }
+  function todayKey(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function thisMonthKey(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
+  function monthKey(){
+    var s=(D.report&&D.report.start)||"";
+    if(/^\d{4}-\d{2}/.test(s)) return s.slice(0,7);
+    var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+  }
 
   // ============ 日報 ============
-  var NS="rmc-nippo-v1";
   var SLOTS=["朝活","am","pm","夜活"];
   var PRESET=["フィード制作","フィード投稿","リール制作","リール投稿","ストーリーズ投稿","撮影","制作","梱包・発送","広告の確認","授業・教材","添削会に参加","資材調査","事務作業"];
-  var nip=load(NS,{name:"",day:"today",slot:"am",today:{},tomorrow:{},notes:"",compass:""});
+  var NS="rmc-nippo-v1", nipCache={};
+  var nip=null;
+  function useNippo(bu){
+    NS = bu ? "bu-nippo-v1" : "rmc-nippo-v1";
+    if(!nipCache[NS]) nipCache[NS]=load(NS,{name:"",day:"today",slot:"am",today:{},tomorrow:{},notes:"",compass:""});
+    nip=nipCache[NS];
+  }
+  useNippo(false);
   function nsave(){save(NS,nip);}
   function dateLabel(offset){
     var d=new Date();d.setDate(d.getDate()+offset);
@@ -88,7 +122,9 @@
     if(tail.length){out.push(SEP);out=out.concat(tail);}
     return out.join("\n").replace(/\n+$/,"");
   }
-  function renderNippo(root){
+  function renderNippo(root,opt){
+    opt=opt||{}; useNippo(!!opt.bu);
+    var re=function(){ renderNippo(root,opt); };
     root.textContent="";
     var box=h("div",{class:"card"});
     box.appendChild(h("div",{class:"chead"},[h("span",{text:"自己紹介（1行）"})]));
@@ -99,11 +135,11 @@
     c2.appendChild(h("div",{class:"chead"},[h("span",{text:"やること・やったこと"})]));
     var seg=h("div",{class:"seg"});
     [["today","今日"],["tomorrow","明日"]].forEach(function(p){
-      seg.appendChild(h("button",{type:"button",class:nip.day===p[0]?"on":"",onclick:function(){nip.day=p[0];nsave();renderNippo(root);},text:p[1]}));
+      seg.appendChild(h("button",{type:"button",class:nip.day===p[0]?"on":"",onclick:function(){nip.day=p[0];nsave();re();},text:p[1]}));
     });
     c2.appendChild(seg);
     var sseg=h("div",{class:"seg"});
-    SLOTS.forEach(function(s){sseg.appendChild(h("button",{type:"button",class:nip.slot===s?"on":"",onclick:function(){nip.slot=s;nsave();renderNippo(root);},text:s}));});
+    SLOTS.forEach(function(s){sseg.appendChild(h("button",{type:"button",class:nip.slot===s?"on":"",onclick:function(){nip.slot=s;nsave();re();},text:s}));});
     c2.appendChild(h("p",{class:"flabel",text:"いつの分？"}));c2.appendChild(sseg);
     c2.appendChild(h("p",{class:"flabel",text:"タップで追加"}));
     c2.appendChild(chipRow(PRESET,function(t){addItem(t);}));
@@ -112,7 +148,7 @@
     c2.appendChild(h("div",{class:"addrow"},[custom,addBtn]));
     function addItem(t){
       var data=nip[nip.day];(data[nip.slot]=data[nip.slot]||[]).push({t:t,done:nip.day==="today"});
-      nsave();renderNippo(root);
+      nsave();re();
     }
     // 追加済みの一覧
     var data=nip[nip.day],any=false;
@@ -122,9 +158,9 @@
       var ul=h("ul",{class:"items"});
       items.forEach(function(it,i){
         ul.appendChild(h("li",{},[
-          h("button",{type:"button",class:"mk"+(it.done?" done":""),"aria-label":it.t+"を"+(it.done?"未完了に":"完了に"),onclick:function(){it.done=!it.done;nsave();renderNippo(root);},text:it.done?"✓":""}),
+          h("button",{type:"button",class:"mk"+(it.done?" done":""),"aria-label":it.t+"を"+(it.done?"未完了に":"完了に"),onclick:function(){it.done=!it.done;nsave();re();},text:it.done?"✓":""}),
           h("span",{class:"tx",text:it.t}),
-          h("button",{type:"button",class:"rm","aria-label":it.t+"を消す",onclick:function(){items.splice(i,1);nsave();renderNippo(root);},text:"×"})]));
+          h("button",{type:"button",class:"rm","aria-label":it.t+"を消す",onclick:function(){items.splice(i,1);nsave();re();},text:"×"})]));
       });
       c2.appendChild(ul);
     });
@@ -136,23 +172,35 @@
     var ta=textField("",function(){return nip.notes;},function(v){nip.notes=v;nsave();refresh();},{area:true,ph:"今日の気づき、できなかったこと、ひとこと など"});
     c3.appendChild(ta);
     c3.appendChild(chipRow(["【今日の気づき】","【できなかったこと】","【ひとこと】","今日はここまでやれた！"],function(t){
-      nip.notes=(nip.notes?nip.notes+"\n":"")+t+(t.charAt(0)==="【"?"\n":"");nsave();renderNippo(root);}));
-    c3.appendChild(stepField("2週間コンパス（参加中の人だけ・Day）",function(){return nip.compass;},function(v){nip.compass=v;nsave();refresh();},refresh));
+      nip.notes=(nip.notes?nip.notes+"\n":"")+t+(t.charAt(0)==="【"?"\n":"");nsave();re();}));
+    if(!opt.bu) c3.appendChild(stepField("2週間コンパス（参加中の人だけ・Day）",function(){return nip.compass;},function(v){nip.compass=v;nsave();refresh();},refresh));
     root.appendChild(c3);
 
     var c4=h("div",{class:"card"});
-    var ob=outputBox(nippoText,"日報タスク部屋");
+    var dest = opt.bu ? {label:"日報タスク部屋",url:buRoom("nippo")} : "日報タスク部屋";
+    var ob=outputBox(nippoText,dest,function(text){
+      if(nip.name&&nip.name.trim()&&window.RMCDB) RMCDB.setMyName(nip.name.trim());
+      return window.RMCDB ? RMCDB.reports.save(opt.bu?"bu-nippo":"nippo",todayKey(),text,{nippo:nip}) : Promise.resolve();
+    });
     c4.appendChild(ob);root.appendChild(c4);
     function refresh(){ob.refresh();}
-    root.appendChild(h("button",{type:"button",class:"btn sub",text:"入力を空にする",onclick:function(){if(confirm("今日の入力を空にします。自己紹介は残ります。")){nip.today={};nip.tomorrow={};nip.notes="";nip.compass="";nsave();renderNippo(root);}}}));
+    root.appendChild(h("button",{type:"button",class:"btn sub",text:"入力を空にする",onclick:function(){if(confirm("今日の入力を空にします。自己紹介は残ります。")){nip.today={};nip.tomorrow={};nip.notes="";nip.compass="";nsave();re();}}}));
   }
 
   // ============ 月報 ============
-  var GS="rmc-geppo-v1";
-  var g=load(GS,{name:"",f:{},good:"",bad:"",improve:"",nextDo:"",last:""});
+  var GS="rmc-geppo-v1", gCache={}, g=null, GBU=false;
+  function useGeppo(bu){
+    GBU=!!bu; GS = bu ? "bu-sheet-v1" : "rmc-geppo-v1";
+    if(!gCache[GS]) gCache[GS]=load(GS,{name:"",f:{},good:"",bad:"",improve:"",nextDo:"",last:""});
+    g=gCache[GS];
+  }
+  useGeppo(false);
   function gsave(){save(GS,g);}
   function gv(k){return num(g.f[k]);}
-  function monthNum(){var m=(D.report.month||"").match(/(\d+)/);return m?+m[1]:new Date().getMonth()+1;}
+  function monthNum(){
+    if(GBU) return new Date().getMonth()+1;
+    var m=(D.report.month||"").match(/(\d+)/);return m?+m[1]:new Date().getMonth()+1;
+  }
   function mark(actual,goal){if(actual==null||goal==null)return "";return actual>=goal?"◯":"×";}
   function geppoText(){
     var M=monthNum(),N=M===12?1:M+1,L=[];
@@ -192,10 +240,13 @@
     if(g.last&&g.last.trim()){L.push("","【最後に】",g.last.trim());}
     return L.join("\n").replace(/\n+$/,"");
   }
-  function renderGeppo(root){
+  function renderGeppo(root,opt){
+    opt=opt||{}; useGeppo(!!opt.bu);
+    var reg=function(){ renderGeppo(root,opt); };
     root.textContent="";
     var M=monthNum(),N=M===12?1:M+1;
     var refresh=function(){ob&&ob.refresh();},ob=null;
+    if(opt.bu) root.appendChild(h("p",{class:"note-s",text:"面談の前に、今月の数字と振り返りを入れてください。入れた数字は「わたしの数字」でグラフになります。"}));
     function F(k){return {get:function(){return g.f[k];},set:function(v){g.f[k]=v;gsave();}};}
     function step(label,k){var f=F(k);return stepField(label,f.get,f.set,refresh);}
     function money(label,k){var f=F(k);return textField(label,function(){return g.f[k];},f.set,{numeric:true,ph:"0",onchange:refresh});}
@@ -230,7 +281,7 @@
     function reflect(title,key,chips){
       var c=h("div",{class:"card"});
       c.appendChild(h("div",{class:"chead"},[h("span",{text:title})]));
-      c.appendChild(chipRow(chips,function(t){g[key]=(g[key]?g[key]+"\n":"")+t;gsave();renderGeppo(root);}));
+      c.appendChild(chipRow(chips,function(t){g[key]=(g[key]?g[key]+"\n":"")+t;gsave();reg();}));
       c.appendChild(textField("",function(){return g[key];},function(v){g[key]=v;gsave();refresh();},{area:true,ph:"ボタンで下書き→自分の言葉に直してください"}));
       root.appendChild(c);
     }
@@ -243,14 +294,20 @@
     c8.appendChild(h("div",{class:"grid2"},[money("売上（円）","nextSales"),money("広告費（円）","nextAd")]));
     c8.appendChild(h("div",{class:"grid2"},[step("フィード","nextFeed"),step("リール","nextReel")]));
     c8.appendChild(step("ストーリーズ","nextStory"));
-    c8.appendChild(chipRow(["販売会を◯回開く","広告用のリールを作る","毎日ストーリーズを出す","1ヶ月シートを作る","新作を出す"],function(t){g.nextDo=(g.nextDo?g.nextDo+"\n":"")+"・"+t;gsave();renderGeppo(root);}));
+    c8.appendChild(chipRow(["販売会を◯回開く","広告用のリールを作る","毎日ストーリーズを出す","1ヶ月シートを作る","新作を出す"],function(t){g.nextDo=(g.nextDo?g.nextDo+"\n":"")+"・"+t;gsave();reg();}));
     c8.appendChild(textField("やること",function(){return g.nextDo;},function(v){g.nextDo=v;gsave();refresh();},{area:true}));
     c8.appendChild(textField("最後にひとこと",function(){return g.last;},function(v){g.last=v;gsave();refresh();},{area:true,ph:"意気込みなど"}));
     root.appendChild(c8);
 
     var c9=h("div",{class:"card"});
-    ob=outputBox(geppoText,"月報報告部屋");c9.appendChild(ob);root.appendChild(c9);
-    root.appendChild(h("button",{type:"button",class:"btn sub",text:"入力を空にする",onclick:function(){if(confirm("月報の入力を空にします。自己紹介は残ります。")){var nm=g.name;g={name:nm,f:{},good:"",bad:"",improve:"",nextDo:"",last:""};gsave();renderGeppo(root);}}}));
+    var gdest = opt.bu ? {label:"自分の個別部屋",url:buRoom("sheet")} : "月報報告部屋";
+    var gkey  = opt.bu ? thisMonthKey() : monthKey();
+    ob=outputBox(geppoText,gdest,function(text){
+      if(g.name&&g.name.trim()&&window.RMCDB) RMCDB.setMyName(g.name.trim());
+      return window.RMCDB ? RMCDB.reports.save(opt.bu?"bu":"geppo",gkey,text,{geppo:g}) : Promise.resolve();
+    });c9.appendChild(ob);root.appendChild(c9);
+    if(opt.bu&&!buRoom("sheet")) root.appendChild(h("p",{class:"note-s",text:"自分の個別部屋を「面談」のページで登録すると、ここから直接ひらけるようになります。"}));
+    root.appendChild(h("button",{type:"button",class:"btn sub",text:"入力を空にする",onclick:function(){if(confirm((opt.bu?"面談前シート":"月報")+"の入力を空にします。自己紹介は残ります。")){var nm=g.name;g={name:nm,f:{},good:"",bad:"",improve:"",nextDo:"",last:""};gCache[GS]=g;gsave();reg();}}}));
   }
 
   window.RMCComposer={renderNippo:renderNippo,renderGeppo:renderGeppo};

@@ -74,8 +74,10 @@
   var tiles=document.getElementById("tiles");
   function tile(text,onclick,main){var b=el("button","tile"+(main?" main":""),text);b.type="button";b.addEventListener("click",onclick);tiles.appendChild(b);}
   function tileLink(text,url){if(url)tiles.appendChild(link("tile",text,url));else tiles.appendChild(el("span","tile off",text+"（準備中）"));}
-  tiles.appendChild(link("tile main","日報を書く",roomUrl(D.rooms[0].id)));
+  tile("日報を書く",function(){go("nippo");},true);
   tile("月報を出す",function(){go("geppo");},true);
+  tile("授業をさがす",function(){go("lessons");});
+  tile("わたしの記録",function(){go("mylog");});
   tile("今月のスケジュール",function(){go("schedule");});
   tile("メタ作業会に入る",function(){go("meta");});
   var vid=D.links.filter(function(x){return x.label==="動画教材";})[0];
@@ -125,9 +127,30 @@
   card.appendChild(m.url?link("go",m.button,m.url):el("div","go off","準備中"));
   mc.appendChild(card);
 
+  // ログインの行（置き場の鍵が入っている時だけ出す）
+  var signRow=el("div","signrow");
+  function drawSign(){
+    signRow.textContent="";
+    if(!window.RMCDB||!RMCDB.cloud) return;
+    if(RMCDB.user){
+      signRow.appendChild(el("span","sgname",RMCDB.user.name+" でログイン中"));
+      var out=el("button","sgbtn","ログアウト"); out.type="button";
+      out.addEventListener("click",function(){ RMCDB.signOut().then(function(){ drawSign(); }); });
+      signRow.appendChild(out);
+    } else {
+      signRow.appendChild(el("span","sgname","お気に入り・記録を端末の中に残しています"));
+      var inb=el("button","sgbtn","Discordでログイン"); inb.type="button";
+      inb.addEventListener("click",function(){ RMCDB.signIn(); });
+      signRow.appendChild(inb);
+    }
+  }
+  document.getElementById("home").appendChild(signRow);
+  if(window.RMCDB){ RMCDB.on("auth",drawSign); (RMCDB.ready||Promise.resolve()).then(drawSign); drawSign(); }
+
   // 画面の切り替え
-  var titles={home:"",chat:"チャット",board:"お知らせ・アーカイブ",schedule:"スケジュール",meta:"メタ空間",geppo:"月報を出す"};
-  var TABS=["home","chat","board","schedule","meta"], ALL=TABS.concat(["geppo"]), from="home";
+  var titles={home:"",chat:"チャット",board:"お知らせ・アーカイブ",schedule:"スケジュール",meta:"メタ空間",
+    geppo:"月報を出す",nippo:"日報を書く",lessons:"授業をさがす",mylog:"わたしの記録"};
+  var TABS=["home","chat","board","schedule","meta"], ALL=TABS.concat(["geppo","nippo","lessons","mylog"]), from="home";
   function go(id){
     ALL.forEach(function(k){document.getElementById(k).hidden=(k!==id);});
     var tabId=TABS.indexOf(id)>=0?id:from;
@@ -135,6 +158,10 @@
     document.getElementById("screen-title").textContent=titles[id];
     if(TABS.indexOf(id)>=0) from=id;
     if(id==="geppo") window.RMCComposer.renderGeppo(document.getElementById("geppo-root"));
+    if(id==="nippo") window.RMCComposer.renderNippo(document.getElementById("nippo-root"));
+    if(id==="lessons") window.RMCLibrary.render(document.getElementById("lessons-root"));
+    if(id==="mylog") window.RMCMyLog.render(document.getElementById("mylog-root"));
+    if(id==="meta") window.RMCMeetups.render(document.getElementById("meetups-root"));
     window.scrollTo(0,0);
     try{history.replaceState(null,"","#"+id);}catch(_){}
   }

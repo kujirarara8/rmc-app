@@ -1,0 +1,146 @@
+// 「いっしょに作業する人を募集」。メタ空間タブに出る掲示板。
+// 置き場は db.js。ログインしていると、立てた募集がみんなに見える。
+(function(){
+  var DOW=["日","月","火","水","木","金","土"];
+  function el(t,c,x){ var e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e; }
+  function pad(n){ return String(n).padStart(2,"0"); }
+  function ymd(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+
+  var PLACES=["メタ空間","朝・夜活部屋","それぞれ"];
+  var LENGTHS=[[30,"30分"],[60,"1時間"],[120,"2時間"],[180,"3時間"]];
+  var form={ day:0, time:"22:00", minutes:60, place:"メタ空間", note:"" };
+
+  function times(){
+    var out=[];
+    for(var h=5;h<24;h++){ out.push(pad(h)+":00"); out.push(pad(h)+":30"); }
+    return out;
+  }
+  function startsAt(){
+    var d=new Date(); d.setDate(d.getDate()+form.day);
+    var p=form.time.split(":");
+    d.setHours(+p[0],+p[1],0,0);
+    return d;
+  }
+  function when(iso,minutes){
+    var s=new Date(iso), e=new Date(s.getTime()+(minutes||60)*60000);
+    var today=ymd(new Date()), d=ymd(s), tomorrow=ymd(new Date(Date.now()+86400000));
+    var day = d===today ? "今日" : (d===tomorrow ? "明日" : (s.getMonth()+1)+"/"+s.getDate()+"（"+DOW[s.getDay()]+"）");
+    return day+" "+pad(s.getHours())+":"+pad(s.getMinutes())+"〜"+pad(e.getHours())+":"+pad(e.getMinutes());
+  }
+
+  function render(root){
+    root.textContent="";
+    var list=el("div");
+
+    // ── 募集を立てる ──
+    var card=el("div","card");
+    var hd=el("div","chead"); hd.appendChild(el("span",null,"いっしょに作業する人を募集")); card.appendChild(hd);
+
+    if(RMCDB.cloud && !RMCDB.user){
+      card.appendChild(el("p","note-s","募集を出すには、Discordでログインしてください。みんなに見える掲示板なので、だれの募集か分かるようにしています。"));
+      var si=el("button","btn","Discordでログインする"); si.type="button";
+      si.addEventListener("click",function(){ RMCDB.signIn(); });
+      card.appendChild(si);
+    } else {
+      card.appendChild(el("p","flabel","いつから"));
+      var dseg=el("div","seg");
+      [[0,"今日"],[1,"明日"],[2,"あさって"]].forEach(function(p){
+        var b=el("button",form.day===p[0]?"on":"",p[1]); b.type="button";
+        b.addEventListener("click",function(){ form.day=p[0]; render(root); });
+        dseg.appendChild(b);
+      });
+      card.appendChild(dseg);
+
+      var row=el("div","mrow");
+      var ts=document.createElement("select"); ts.className="msel";
+      times().forEach(function(t){ var o=document.createElement("option"); o.value=t; o.textContent=t; if(t===form.time)o.selected=true; ts.appendChild(o); });
+      ts.addEventListener("change",function(){ form.time=ts.value; });
+      var ls=document.createElement("select"); ls.className="msel";
+      LENGTHS.forEach(function(p){ var o=document.createElement("option"); o.value=p[0]; o.textContent=p[1]; if(p[0]===form.minutes)o.selected=true; ls.appendChild(o); });
+      ls.addEventListener("change",function(){ form.minutes=+ls.value; });
+      row.appendChild(ts); row.appendChild(ls);
+      card.appendChild(row);
+
+      card.appendChild(el("p","flabel","どこで"));
+      var pseg=el("div","seg");
+      PLACES.forEach(function(p){
+        var b=el("button",form.place===p?"on":"",p); b.type="button";
+        b.addEventListener("click",function(){ form.place=p; render(root); });
+        pseg.appendChild(b);
+      });
+      card.appendChild(pseg);
+
+      var note=document.createElement("input");
+      note.type="text"; note.className="minput"; note.value=form.note;
+      note.placeholder="ひとこと（例：フィード作ります／黙々でOK）";
+      note.addEventListener("input",function(){ form.note=note.value; });
+      card.appendChild(note);
+
+      var go=el("button","btn","この時間で募集する"); go.type="button";
+      var msg=el("p","note-s","");
+      go.addEventListener("click",function(){
+        var at=startsAt();
+        if(at.getTime() < Date.now()-60000){ msg.textContent="過ぎた時間です。日と時間を確かめてください"; return; }
+        go.disabled=true; msg.textContent="出しています…";
+        RMCDB.meetups.create({ starts_at:at.toISOString(), minutes:form.minutes, place:form.place, note:form.note.trim() })
+          .then(function(){ form.note=""; render(root); })
+          .catch(function(){ go.disabled=false; msg.textContent="出せませんでした。もう一度押してください"; });
+      });
+      card.appendChild(go); card.appendChild(msg);
+    }
+    root.appendChild(card);
+
+    // ── 出ている募集 ──
+    root.appendChild(list);
+    RMCDB.meetups.list().then(function(rows){
+      list.textContent="";
+      var c=el("div","card");
+      var h2=el("div","chead");
+      h2.appendChild(el("span",null,"これからの募集"));
+      h2.appendChild(el("span","when",rows.length+"件"));
+      c.appendChild(h2);
+
+      if(!rows.length){
+        c.appendChild(el("p","note-s","いまは募集がありません。上から出してみてください。だれかが「行く」を押してくれます。"));
+      } else {
+        var ul=el("ul","mlist");
+        rows.forEach(function(m){
+          var li=el("li","mcard");
+          li.appendChild(el("p","mwhen",when(m.starts_at,m.minutes)));
+          li.appendChild(el("p","mwho",(m.name||"RMC生")+"　/　"+(m.place||"メタ空間")));
+          if(m.note) li.appendChild(el("p","mnote",m.note));
+
+          var foot=el("div","mfoot");
+          var count=el("span","mcount", m.joins ? "🙋 "+m.joins+"人" : "まだ0人");
+          foot.appendChild(count);
+          if(!RMCDB.cloud || RMCDB.user){
+            var j=el("button","mjoin"+(m.joined?" on":""), m.joined?"行く（取り消す）":"行く"); j.type="button";
+            j.addEventListener("click",function(){
+              j.disabled=true;
+              (m.joined?RMCDB.meetups.leave(m.id):RMCDB.meetups.join(m.id)).then(function(){ render(root); })
+                .catch(function(){ j.disabled=false; });
+            });
+            foot.appendChild(j);
+          }
+          if(m.mine){
+            var rm=el("button","mdel","取り消す"); rm.type="button";
+            rm.addEventListener("click",function(){
+              if(!confirm("この募集を取り消します。")) return;
+              RMCDB.meetups.remove(m.id).then(function(){ render(root); });
+            });
+            foot.appendChild(rm);
+          }
+          li.appendChild(foot);
+          ul.appendChild(li);
+        });
+        c.appendChild(ul);
+      }
+      list.appendChild(c);
+    }, function(){
+      list.textContent="";
+      list.appendChild(el("p","note-s","募集を読み込めませんでした。通信を確かめてください。"));
+    });
+  }
+
+  window.RMCMeetups = { render: render };
+})();

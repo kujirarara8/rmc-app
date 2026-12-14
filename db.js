@@ -1,0 +1,184 @@
+// データの置き場。data.js の supabase に url と anonKey が入っていれば Supabase を使い、
+// 空のあいだは「この端末の中だけ」で同じように動く（あとから鍵を入れると、端末の中身を引き継ぐ）。
+// 使い方はどのモードでも同じ： await RMCDB.favorites.list() のように Promise で返る。
+(function(){
+  var CFG = (window.RMC && window.RMC.supabase) || {};
+  var CLOUD = !!(CFG.url && CFG.anonKey);
+  var LS = { fav:"rmc.fav", rep:"rmc.reports", meet:"rmc.meetups", join:"rmc.joins", name:"rmc.name" };
+
+  function load(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(_){ return d; } }
+  function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} }
+  function uid(){ return "x"+Math.random().toString(36).slice(2)+Date.now().toString(36); }
+  function now(){ return new Date().toISOString(); }
+
+  var listeners = {};
+  function emit(ev){ (listeners[ev]||[]).forEach(function(f){ try{f();}catch(_){} }); }
+
+  var DB = {
+    cloud: CLOUD,
+    user: null,          // {id,name,avatar} ログインしている時だけ
+    ready: null,         // 読み込み完了のPromise
+    on: function(ev,fn){ (listeners[ev]=listeners[ev]||[]).push(fn); },
+    myName: function(){ return (DB.user && DB.user.name) || load(LS.name,"") || ""; },
+    setMyName: function(n){ save(LS.name,n); }
+  };
+
+  // ───────── この端末の中だけ（鍵が無い時／ログイン前） ─────────
+  var local = {
+    favorites: {
+      list: function(){ var m=load(LS.fav,{}); return Promise.resolve(Object.keys(m).map(function(id){
+        return {lesson_id:id, course_id:m[id].c||"", title:m[id].t||"", created_at:m[id].at||""}; })
+        .sort(function(a,b){ return (b.created_at||"").localeCompare(a.created_at||""); })); },
+      add: function(l){ var m=load(LS.fav,{}); m[l.lesson_id]={c:l.course_id,t:l.title,at:now()}; save(LS.fav,m); emit("fav"); return Promise.resolve(); },
+      remove: function(id){ var m=load(LS.fav,{}); delete m[id]; save(LS.fav,m); emit("fav"); return Promise.resolve(); }
+    },
+    reports: {
+      list: function(kind){ var m=load(LS.rep,{})[kind]||{};
+        return Promise.resolve(Object.keys(m).sort().reverse().map(function(k){
+          return {kind:kind, key:k, body:m[k].body||"", data:m[k].data||{}, updated_at:m[k].at||""}; })); },
+      get: function(kind,key){ var m=(load(LS.rep,{})[kind]||{})[key];
+        return Promise.resolve(m?{kind:kind,key:key,body:m.body||"",data:m.data||{},updated_at:m.at||""}:null); },
+      save: function(kind,key,body,data){ var all=load(LS.rep,{}); all[kind]=all[kind]||{};
+        all[kind][key]={body:body,data:data||{},at:now()}; save(LS.rep,all); emit("rep"); return Promise.resolve(); },
+      remove: function(kind,key){ var all=load(LS.rep,{}); if(all[kind]) delete all[kind][key]; save(LS.rep,all); emit("rep"); return Promise.resolve(); }
+    },
+    meetups: {
+      list: function(){ var a=load(LS.meet,[]), j=load(LS.join,{}), t=Date.now()-3*3600000;
+        return Promise.resolve(a.filter(function(m){ return new Date(m.starts_at).getTime()>t; })
+          .sort(function(x,y){ return new Date(x.starts_at)-new Date(y.starts_at); })
+          .map(function(m){ return Object.assign({},m,{joined:!!j[m.id], joins:(j[m.id]?1:0)+(m.seed||0), mine:true}); })); },
+      create: function(m){ var a=load(LS.meet,[]);
+        a.push({id:uid(), name:DB.myName()||"わたし", starts_at:m.starts_at, minutes:m.minutes||60, place:m.place||"メタ空間", note:m.note||"", created_at:now(), seed:0});
+        save(LS.meet,a); emit("meet"); return Promise.resolve(); },
+      remove: function(id){ save(LS.meet, load(LS.meet,[]).filter(function(m){return m.id!==id;})); emit("meet"); return Promise.resolve(); },
+      join: function(id){ var j=load(LS.join,{}); j[id]=true; save(LS.join,j); emit("meet"); return Promise.resolve(); },
+      leave: function(id){ var j=load(LS.join,{}); delete j[id]; save(LS.join,j); emit("meet"); return Promise.resolve(); }
+    }
+  };
+
+  // ───────── Supabase ─────────
+  function cloudStore(sb){
+    function me(){ return DB.user ? DB.user.id : null; }
+    function rows(r){ if(r.error) throw r.error; return r.data||[]; }
+    return {
+      favorites: {
+        list: function(){ return sb.from("favorites").select("lesson_id,course_id,title,created_at")
+          .order("created_at",{ascending:false}).then(rows); },
+        add: function(l){ return sb.from("favorites").upsert({user_id:me(), lesson_id:l.lesson_id, course_id:l.course_id||"", title:l.title||""})
+          .then(function(r){ if(r.error) throw r.error; emit("fav"); }); },
+        remove: function(id){ return sb.from("favorites").delete().eq("lesson_id",id)
+          .then(function(r){ if(r.error) throw r.error; emit("fav"); }); }
+      },
+      reports: {
+        list: function(kind){ return sb.from("reports").select("kind,key,body,data,updated_at").eq("kind",kind)
+          .order("key",{ascending:false}).then(rows); },
+        get: function(kind,key){ return sb.from("reports").select("kind,key,body,data,updated_at")
+          .eq("kind",kind).eq("key",key).maybeSingle()
+          .then(function(r){ if(r.error&&r.error.code!=="PGRST116") throw r.error; return r.data||null; }); },
+        save: function(kind,key,body,data){ return sb.from("reports")
+          .upsert({user_id:me(), kind:kind, key:key, body:body, data:data||{}}, {onConflict:"user_id,kind,key"})
+          .then(function(r){ if(r.error) throw r.error; emit("rep"); }); },
+        remove: function(kind,key){ return sb.from("reports").delete().eq("kind",kind).eq("key",key)
+          .then(function(r){ if(r.error) throw r.error; emit("rep"); }); }
+      },
+      meetups: {
+        list: function(){
+          var from = new Date(Date.now()-3*3600000).toISOString();
+          return Promise.all([
+            sb.from("meetups").select("id,user_id,name,starts_at,minutes,place,note").gte("starts_at",from).order("starts_at").then(rows),
+            sb.from("meetup_joins").select("meetup_id,user_id,name").then(rows)
+          ]).then(function(a){
+            var list=a[0], joins=a[1], my=me();
+            return list.map(function(m){
+              var js=joins.filter(function(j){ return j.meetup_id===m.id; });
+              return Object.assign({},m,{
+                joins: js.length,
+                joinNames: js.map(function(j){ return j.name; }),
+                joined: js.some(function(j){ return j.user_id===my; }),
+                mine: m.user_id===my
+              });
+            });
+          });
+        },
+        create: function(m){ return sb.from("meetups").insert({
+            user_id:me(), name:DB.myName()||"RMC生", starts_at:m.starts_at,
+            minutes:m.minutes||60, place:m.place||"メタ空間", note:m.note||""
+          }).select("id,starts_at,minutes,place,note,name").single()
+          .then(function(r){ if(r.error) throw r.error; emit("meet"); notifyDiscord(sb,r.data); }); },
+        remove: function(id){ return sb.from("meetups").delete().eq("id",id)
+          .then(function(r){ if(r.error) throw r.error; emit("meet"); }); },
+        join: function(id){ return sb.from("meetup_joins").upsert({meetup_id:id, user_id:me(), name:DB.myName()||"RMC生"})
+          .then(function(r){ if(r.error) throw r.error; emit("meet"); }); },
+        leave: function(id){ return sb.from("meetup_joins").delete().eq("meetup_id",id).eq("user_id",me())
+          .then(function(r){ if(r.error) throw r.error; emit("meet"); }); }
+      }
+    };
+  }
+
+  // 募集ができたら、Discordの部屋にも1行流す（Edge Functionが受けて投げる）
+  function notifyDiscord(sb,m){
+    try{ sb.functions.invoke("notify-meetup",{body:{meetup:m}}).catch(function(){}); }catch(_){}
+  }
+
+  // 端末の中にあるものを、ログインした先へ引き継ぐ（1回だけ）
+  function liftLocal(store){
+    var fav=load(LS.fav,{}), rep=load(LS.rep,{}), jobs=[];
+    Object.keys(fav).forEach(function(id){ jobs.push(store.favorites.add({lesson_id:id, course_id:fav[id].c, title:fav[id].t})); });
+    Object.keys(rep).forEach(function(kind){ Object.keys(rep[kind]||{}).forEach(function(k){
+      var r=rep[kind][k]; jobs.push(store.reports.save(kind,k,r.body||"",r.data||{}));
+    });});
+    if(!jobs.length) return Promise.resolve();
+    return Promise.all(jobs).then(function(){
+      try{ localStorage.removeItem(LS.fav); localStorage.removeItem(LS.rep); }catch(_){}
+    }).catch(function(){});
+  }
+
+  function useLocal(){
+    DB.mode="local";
+    DB.favorites=local.favorites; DB.reports=local.reports; DB.meetups=local.meetups;
+    DB.signIn=function(){ return Promise.resolve(); };
+    DB.signOut=function(){ return Promise.resolve(); };
+  }
+
+  function loadScript(src){
+    return new Promise(function(ok,ng){
+      var s=document.createElement("script"); s.src=src; s.async=true;
+      s.onload=ok; s.onerror=ng; document.head.appendChild(s);
+    });
+  }
+
+  if(!CLOUD){
+    useLocal();
+    DB.ready = Promise.resolve();
+  } else {
+    useLocal(); // 読み込みが終わるまでは端末の中で動かす
+    DB.ready = loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js")
+      .then(function(){
+        var sb = window.supabase.createClient(CFG.url, CFG.anonKey, {
+          auth:{ persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:"pkce" }
+        });
+        DB.sb = sb; DB.mode="cloud";
+        DB.signIn=function(){
+          var back = location.origin + location.pathname;
+          return sb.auth.signInWithOAuth({ provider:"discord", options:{ redirectTo: back } });
+        };
+        DB.signOut=function(){ return sb.auth.signOut().then(function(){ DB.user=null; useLocal(); emit("auth"); }); };
+        function apply(session){
+          if(session && session.user){
+            var u=session.user, m=u.user_metadata||{};
+            DB.user={ id:u.id, name:m.global_name||m.full_name||m.name||m.user_name||"RMC生", avatar:m.avatar_url||"" };
+            var store=cloudStore(sb);
+            DB.favorites=store.favorites; DB.reports=store.reports; DB.meetups=store.meetups;
+            return liftLocal(store).then(function(){ emit("auth"); emit("fav"); emit("rep"); emit("meet"); });
+          }
+          DB.user=null; useLocal(); emit("auth");
+          return Promise.resolve();
+        }
+        sb.auth.onAuthStateChange(function(_e,session){ apply(session); });
+        return sb.auth.getSession().then(function(r){ return apply(r.data&&r.data.session); });
+      })
+      .catch(function(){ useLocal(); });   // 通信できない時も、端末の中で動く
+  }
+
+  window.RMCDB = DB;
+})();

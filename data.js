@@ -71,8 +71,15 @@ window.RMC = {
     { label: "作業会部屋", note: "作業会の案内", id: "1523546883828748369" }
   ],
   guild: "1400630282964701254",
-  // Discordでログイン。clientIdが空のあいだは、ログインなしで表示される（開発中）
-  auth: { clientId: "1573892854823256085", requiredRoleIds: [], recheckDays: 3 },
+  // データの置き場（Supabase）。この2つが空のあいだは、お気に入り・記録はその端末の中だけに残り、
+  // 募集掲示板は自分にしか見えない。鍵を入れると、ログインした人みんなで使えるようになる。
+  supabase: {
+    url: "https://sugmlhmtfaxdaamvzjcl.supabase.co",
+    // 公開してよい鍵（publishable key）。秘密鍵（sb_secret_…）は絶対にここに書かない
+    anonKey: "sb_publishable_A_vjs00dWbzMd2cerWgJ5g_xr_pMcg9"
+  },
+  // 旧・Discordログイン（clientIdが空のあいだは動かない）。Supabaseのログインに引っ越し済み
+  auth: { clientId: "", requiredRoleIds: [], recheckDays: 3 },
   community: [
     { kind: "discord", label: "Discord", url: "https://discord.com/channels/1400630282964701254", note: "質問・雑談・月報の提出はこちら", button: "Discordを開く" },
     { kind: "meta", label: "作業場（メタ作業会）", url: "https://metalife-space.onrender.com/", note: "黙々と作業しても、おしゃべりしながらでもOK。夜23:00から、1回30人まで。日程は決まり次第ここに載せます", button: "メタ空間に入る" }
