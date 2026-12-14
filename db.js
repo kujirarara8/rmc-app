@@ -136,8 +136,11 @@
   function useLocal(){
     DB.mode="local";
     DB.favorites=local.favorites; DB.reports=local.reports; DB.meetups=local.meetups;
-    DB.signIn=function(){ return Promise.resolve(); };
-    DB.signOut=function(){ return Promise.resolve(); };
+    // Supabaseにつながっている時は、ログアウト中でも「Discordでログイン」を使えるように残す
+    if(!DB.sb){
+      DB.signIn=function(){ return Promise.resolve(); };
+      DB.signOut=function(){ return Promise.resolve(); };
+    }
   }
 
   function loadScript(src){
