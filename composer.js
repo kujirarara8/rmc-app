@@ -24,7 +24,7 @@
   function room(id){return "https://discord.com/channels/"+D.guild+"/"+id;}
   function roomId(label){for(var i=0;i<D.rooms.length;i++)if(D.rooms[i].label===label)return D.rooms[i].id;}
 
-  // ブライトあっぷで使うときの行き先。opt.bu が true のときだけ使う
+  // ブライトアップで使うときの行き先。opt.bu が true のときだけ使う
   function buRoom(kind){
     var B=window.BU; if(!B) return null;
     if(kind==="nippo") return "https://discord.com/channels/"+B.guild+"/"+B.roomIds.nippo;

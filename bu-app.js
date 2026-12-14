@@ -1,4 +1,4 @@
-// RMCとブライトあっぷの切り替え、ブライトあっぷ側の画面の出し入れ。
+// RMCとブライトアップの切り替え、ブライトアップ側の画面の出し入れ。
 (function(){
   var M = window.BUModule, B = window.BU;
   var MODE="rmc.mode";
@@ -83,7 +83,8 @@
     var head=document.querySelector("header.top");
     var sw=el("div","modeswitch"); sw.id="modeswitch";
     var b1=el("button",null,"RMC"); b1.type="button"; b1.dataset.mode="rmc";
-    var b2=el("button",null,"ブライトあっぷ"); b2.type="button"; b2.dataset.mode="bu";
+    var b2=el("button",null,"BU"); b2.type="button"; b2.dataset.mode="bu";
+    b2.setAttribute("aria-label","ブライトアップ");
     var lk=el("span","lockmark","🔒"); lk.id="bu-lockmark"; b2.appendChild(lk);
     b1.addEventListener("click",toRMC); b2.addEventListener("click",toBU);
     sw.appendChild(b1); sw.appendChild(b2);
@@ -104,7 +105,7 @@
     document.body.insertBefore(main, document.querySelector("nav.tabs"));
 
     var nav=el("nav","tabs"); nav.id="bu-tabs"; nav.hidden=true;
-    nav.setAttribute("aria-label","ブライトあっぷのメニュー");
+    nav.setAttribute("aria-label","ブライトアップのメニュー");
     [["home","ホーム","M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"],
      ["curriculum","地図","M4 5l5-2 6 2 5-2v16l-5 2-6-2-5 2zM9 3v16M15 5v16"],
      ["meeting","面談","M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"],

@@ -191,7 +191,7 @@ body.locked .top,body.locked main,body.locked .tabs{visibility:hidden}
 .sgname{flex:1;font-size:12px;color:var(--sub)}
 .sgbtn{border:0;border-radius:7px;background:var(--tint-bg);color:var(--tint-d);font:inherit;font-size:12.5px;font-weight:600;min-height:38px;padding:0 14px;cursor:pointer}
 
-/* ===== ブライトあっぷ ===== */
+/* ===== ブライトアップ ===== */
 /* 色を差し替えるだけで、カード・ボタン・予定などは同じ部品が使える */
 body.bu{--tint:#6d4aa8;--tint-d:#5a3b90;--tint-bg:#f2ecfa}
 body.bu .brand{color:var(--tint-d)}
@@ -265,3 +265,4 @@ body.bu .next .nd{border-right-color:#d8cbee}
 
 /* hidden が効くように（.tabs の display:flex に負けないため） */
 .tabs[hidden],main[hidden],section[hidden]{display:none!important}
+.bu-who{margin:0 0 -6px;font-size:12px;font-weight:600;color:var(--tint-d);letter-spacing:.02em}

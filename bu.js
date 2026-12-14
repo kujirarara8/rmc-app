@@ -1,4 +1,4 @@
-// ブライトあっぷ（Bright Up）の画面。RMCと同じアプリの中にあり、合言葉で開く。
+// ブライトアップ（Bright Up）の画面。RMCと同じアプリの中にあり、合言葉で開く。
 // 開く前は、RMCの人にも「こういう講座がある」と分かるロック画面が出る。
 (function(){
   var B = window.BU, L = window.BU_LESSONS;
@@ -32,8 +32,33 @@
     var buf=await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
     return [].map.call(new Uint8Array(buf),function(b){return b.toString(16).padStart(2,"0");}).join("");
   }
-  function isOpen(){ return load(LS.open,false)===true; }
-  function openUp(){ save(LS.open,true); }
+  // 「bu.open」には、入れた合言葉の期の番号が入る（7 なら7期生）。
+  // 古い作りでは true だけを入れていたので、その場合は一番新しい期として扱う。
+  function myNo(){
+    var v=load(LS.open,null);
+    if(v===true) return (B.terms[B.terms.length-1]||{}).no;
+    return (typeof v==="number")?v:null;
+  }
+  function isOpen(){ return myTerm()!=null; }
+  function openUp(no){ save(LS.open,no); }
+  function myTerm(){
+    var no=myNo(), t=null;
+    if(no==null) return null;
+    B.terms.forEach(function(x){ if(x.no===no) t=x; });
+    return t;
+  }
+  // 自分の期が終わっていれば修了生
+  function isAlum(){ var t=myTerm(); return !!(t && new Date()>parseD(t.end)); }
+  // いま募集している（まだ始まっていない）期
+  function comingTerm(){
+    var now=new Date(), c=null;
+    B.terms.forEach(function(x){ if(parseD(x.start)>now && (!c||parseD(x.start)<parseD(c.start))) c=x; });
+    return c;
+  }
+  function termRoom(){
+    var t=myTerm();
+    return (t&&t.roomTerm)?t.roomTerm:B.roomIds.member;
+  }
 
   function renderGate(root){
     root.textContent="";
@@ -61,7 +86,9 @@
       btn.disabled=true;
       sha256(v).then(function(hash){
         btn.disabled=false;
-        if(B.gate.hashes.indexOf(hash)>=0){ openUp(); window.BUApp.paint(); window.BUApp.show("home"); }
+        var hit=null;
+        B.terms.forEach(function(t){ if(t.hash===hash) hit=t; });
+        if(hit){ openUp(hit.no); window.BUApp.paint(); window.BUApp.show("home"); }
         else { msg.textContent="合言葉がちがうようです"; }
       },function(){ btn.disabled=false; msg.textContent="開けませんでした。通信を確かめてください"; });
     }});
@@ -70,14 +97,16 @@
     f.appendChild(h("p",{class:"note-s",text:B.gate.note}));
     root.appendChild(f);
 
-    var g=h("div",{class:"card"});
-    g.appendChild(h("p",{class:"note-s",text:"ブライトあっぷは、年に3回（1月・5月・9月）RMCの中だけで募集しています。次は"+B.nextTerm.label+"（"+B.nextTerm.start.slice(0,4)+"年"+(+B.nextTerm.start.slice(5,7))+"月〜）です。"}));
+    var nx=comingTerm(), g=h("div",{class:"card"});
+    g.appendChild(h("p",{class:"note-s",text:"ブライトアップは、年に3回（1月・5月・9月）RMCの中だけで募集しています。"+
+      (nx?("次は"+nx.label+"（"+nx.start.slice(0,4)+"年"+(+nx.start.slice(5,7))+"月〜）です。"):"次の期はこれから決まります。")}));
     root.appendChild(g);
   }
 
   // ───────── 期の進み ─────────
   function progress(){
-    var s=parseD(B.term.start), e=parseD(B.term.end), now=new Date();
+    var t=myTerm()||B.terms[0];
+    var s=parseD(t.start), e=parseD(t.end), now=new Date();
     var all=(e-s)/86400000+1, done=(now-s)/86400000;
     var pct=Math.max(0,Math.min(100,Math.round(done/all*1000)/10));
     var monthN=Math.min(B.months.length,Math.max(1,(now.getFullYear()-s.getFullYear())*12+(now.getMonth()-s.getMonth())+1));
@@ -85,12 +114,12 @@
     return { pct:pct, month:monthN, daysLeft:left, weeksLeft:Math.max(0,Math.ceil(left/7)), ended:now>e, started:now>=s };
   }
   function progressCard(){
-    var p=progress(), m=B.months[p.month-1]||B.months[0];
+    var p=progress(), m=B.months[p.month-1]||B.months[0], t=myTerm()||B.terms[0];
     var c=h("div",{class:"card bu-prog"});
     var top=h("div",{class:"bu-ptop"},[
       h("span",{class:"bu-pno"},[h("b",{text:String(p.month)}),h("small",{text:"ヶ月目"})]),
       h("div",{class:"bu-pbody"},[
-        h("p",{class:"lab",text:B.term.label+"・"+B.term.note}),
+        h("p",{class:"lab",text:t.label+(isAlum()?" 修了生":"生")+"・"+t.note}),
         h("p",{class:"tt",text:m.title}),
         h("p",{class:"dt",text:p.ended?"4ヶ月が終わりました":("のこり "+p.weeksLeft+"週間（"+p.daysLeft+"日）")})
       ])
@@ -105,7 +134,6 @@
     });
     c.appendChild(steps);
     c.appendChild(h("p",{class:"bu-goal",text:"この月のゴール：" + m.goal}));
-    c.appendChild(h("button",{type:"button",class:"bu-more",text:"4ヶ月の地図を見る ›",onclick:function(){ window.BUApp.show("curriculum"); }}));
     return c;
   }
 
@@ -138,20 +166,24 @@
   }
   function renderMeeting(root){
     root.textContent="";
-    var mi=meetInfo();
+    var mi=meetInfo(), alum=isAlum();
 
-    var c1=h("div",{class:"card"});
-    c1.appendChild(h("div",{class:"chead"},[h("span",{text:"自分の面談の日"})]));
-    c1.appendChild(h("p",{class:"note-s",text:B.meetingNote}));
-    var dz=h("input",{type:"date"}); dz.value=mi.date||"";
-    var tz=h("input",{type:"time"}); tz.value=mi.time||"";
-    dz.addEventListener("change",function(){ mi.date=dz.value; save(LS.meet,mi); });
-    tz.addEventListener("change",function(){ mi.time=tz.value; save(LS.meet,mi); });
-    c1.appendChild(h("div",{class:"grid2"},[
-      h("div",{class:"field"},[h("label",{text:"日にち"}),dz]),
-      h("div",{class:"field"},[h("label",{text:"時間"}),tz])
-    ]));
-    root.appendChild(c1);
+    if(!alum){
+      var c1=h("div",{class:"card"});
+      c1.appendChild(h("div",{class:"chead"},[h("span",{text:"自分の面談の日"})]));
+      c1.appendChild(h("p",{class:"note-s",text:B.meetingNote}));
+      var dz=h("input",{type:"date"}); dz.value=mi.date||"";
+      var tz=h("input",{type:"time"}); tz.value=mi.time||"";
+      dz.addEventListener("change",function(){ mi.date=dz.value; save(LS.meet,mi); });
+      tz.addEventListener("change",function(){ mi.time=tz.value; save(LS.meet,mi); });
+      c1.appendChild(h("div",{class:"grid2"},[
+        h("div",{class:"field"},[h("label",{text:"日にち"}),dz]),
+        h("div",{class:"field"},[h("label",{text:"時間"}),tz])
+      ]));
+      root.appendChild(c1);
+    } else {
+      root.appendChild(h("p",{class:"note-s",text:"4ヶ月が終わったので、面談の予定はもうありません。面談で決めたことと、自分の個別部屋はそのまま残ります。"}));
+    }
 
     var prep=load(LS.prep,{});
     var c2=h("div",{class:"card"});
@@ -167,7 +199,7 @@
     });
     c2.appendChild(ul);
     c2.appendChild(h("button",{type:"button",class:"btn sub",text:"チェックを空にする",onclick:function(){ save(LS.prep,{}); renderMeeting(root); }}));
-    root.appendChild(c2);
+    if(!alum) root.appendChild(c2);
 
     var memo=load(LS.memo,{last:"",ask:""});
     var c3=h("div",{class:"card"});
@@ -185,12 +217,12 @@
     ta2.value=memo.ask||"";
     ta2.addEventListener("input",function(){ memo.ask=ta2.value; save(LS.memo,memo); });
     c4.appendChild(h("div",{class:"field"},[ta2]));
-    root.appendChild(c4);
+    if(!alum) root.appendChild(c4);
 
     var c5=h("div",{class:"card"});
     c5.appendChild(h("div",{class:"chead"},[h("span",{text:"面談の前に出すもの"})]));
     c5.appendChild(subList());
-    root.appendChild(c5);
+    if(!alum) root.appendChild(c5);
 
     root.appendChild(myRoomCard());
   }
@@ -239,6 +271,7 @@
   function renderCurriculum(root){
     root.textContent="";
     var p=progress();
+    root.appendChild(progressCard());
     root.appendChild(h("p",{class:"note-s",text:"4ヶ月で、どこに向かって何をやるかの地図です。"}));
     B.months.forEach(function(m){
       var state=m.n<p.month?"past":(m.n===p.month?"now":"next");
@@ -345,9 +378,9 @@
   // ───────── 修了 ─────────
   function renderGrad(root){
     root.textContent="";
-    var g=B.graduation, p=progress();
+    var g=B.graduation, p=progress(), t=myTerm()||B.terms[0];
     var c=h("div",{class:"card bu-grad"});
-    c.appendChild(h("p",{class:"bu-kicker",text:B.term.label+"　"+B.term.note}));
+    c.appendChild(h("p",{class:"bu-kicker",text:t.label+(isAlum()?" 修了生":"")+"　"+t.note}));
     c.appendChild(h("h2",{class:"bu-gt",text:g.title}));
     c.appendChild(h("p",{class:"bu-gl",text:g.body}));
     root.appendChild(c);
@@ -364,17 +397,34 @@
     r.appendChild(h("p",{class:"note-s",text:"RMCは、このアプリの上の「RMC」から開けます。"}));
     r.appendChild(h("button",{type:"button",class:"btn",text:g.button,onclick:function(){ window.BUApp.toRMC(); }}));
     root.appendChild(r);
-    if(!p.ended) root.appendChild(h("p",{class:"note-s",text:"※ 修了は"+md(B.term.end)+"です。いまは"+p.month+"ヶ月目です。"}));
+    if(!p.ended) root.appendChild(h("p",{class:"note-s",text:"※ 修了は"+md(t.end)+"です。いまは"+p.month+"ヶ月目です。"}));
+    else root.appendChild(h("p",{class:"note-s",text:B.graduation.note}));
   }
 
   // ───────── ホーム ─────────
   function renderHome(root){
     root.textContent="";
-    root.appendChild(progressCard());
+    var alum=isAlum(), T=myTerm()||B.terms[0];
 
-    // 次の予定
+    // 自分がどの期の人か（合言葉で決まる）
+    var p0=progress();
+    root.appendChild(h("p",{class:"bu-who",text:alum
+      ? (T.label+" 修了生　"+T.note)
+      : (T.label+"生　"+(p0.started?(p0.month+"ヶ月目／のこり"+p0.weeksLeft+"週間"):("開講は"+md(T.start))))}));
+
+    // 修了生には、まずここが終わったことを出す
+    if(alum){
+      var gc=h("div",{class:"card bu-grad"});
+      gc.appendChild(h("p",{class:"bu-kicker",text:T.label+" 修了生"}));
+      gc.appendChild(h("h2",{class:"bu-gt",text:B.graduation.title}));
+      gc.appendChild(h("p",{class:"bu-gl",text:T.note+"の4ヶ月が終わりました。"}));
+      gc.appendChild(h("button",{type:"button",class:"bu-more",text:"修了のページを見る ›",onclick:function(){ window.BUApp.show("grad"); }}));
+      root.appendChild(gc);
+    }
+
+    // 次の予定（いまの期の授業。修了生には出さない）
     var now=new Date();
-    var evs=B.events.slice().sort(function(a,b){ return parseD(a.date)-parseD(b.date); });
+    var evs=alum?[]:B.events.slice().sort(function(a,b){ return parseD(a.date)-parseD(b.date); });
     var next=evs.filter(function(e){ return parseD(e.date).getTime()+86400000>=now.getTime(); })[0];
     var nc=h("div",{class:"card next"});
     if(next){
@@ -395,17 +445,18 @@
     }
     root.appendChild(nc);
 
-    root.appendChild(meetCard());
+    if(!alum) root.appendChild(meetCard());
 
     // ボタン
     var tiles=h("div",{class:"tiles"});
     function tile(text,fn,main){ tiles.appendChild(h("button",{type:"button",class:"tile"+(main?" main":""),text:text,onclick:fn})); }
-    tile("日報を書く",function(){ window.BUApp.show("nippo"); },true);
-    tile("面談前シートを作る",function(){ window.BUApp.show("sheet"); },true);
-    tile("授業をさがす",function(){ window.BUApp.show("lessons"); });
-    tile("わたしの数字",function(){ window.BUApp.show("numbers"); });
+    if(!alum){
+      tile("日報を書く",function(){ window.BUApp.show("nippo"); },true);
+      tile("面談前シートを作る",function(){ window.BUApp.show("sheet"); },true);
+    }
+    tile("授業をさがす",function(){ window.BUApp.show("lessons"); },alum);
+    tile("わたしの数字",function(){ window.BUApp.show("numbers"); },alum);
     tile("わたしの記録",function(){ window.BUApp.show("mylog"); });
-    tile("4ヶ月の地図",function(){ window.BUApp.show("curriculum"); });
     var myroom=load(LS.room,"");
     if(myroom) tiles.appendChild(link("tile","自分の個別部屋",myroom));
     else tile("自分の個別部屋",function(){ window.BUApp.show("meeting"); });
@@ -418,15 +469,17 @@
     var p=progress();
     var sc=h("div",{class:"card"});
     sc.appendChild(h("div",{class:"chead"},[h("span",{text:"同期のみんな"})]));
-    sc.appendChild(h("p",{class:"meta-l",text:B.term.label+"は"+B.term.members+"人。審査を通ったメンバーで、同じ4ヶ月を走っています。"}));
+    sc.appendChild(h("p",{class:"meta-l",text:alum
+      ? (T.label+"は"+(T.members?T.members+"人。":"")+"修了したあとも、部屋はそのまま残ります。")
+      : (T.label+"は"+T.members+"人。審査を通ったメンバーで、同じ4ヶ月を走っています。")}));
     var chips=h("div",{class:"chips"});
-    [link("chip",B.term.label+"の部屋",room(B.roomIds.term)),
-     link("chip","日報タスク部屋",room(B.roomIds.nippo)),
-     link("chip","実績報告部屋",room("1256762380860395521"))].forEach(function(x){ x.style.textDecoration="none"; chips.appendChild(x); });
+    [link("chip",T.label+"の部屋",room(termRoom())),
+     link("chip",alum?"ネクストステージ":"日報タスク部屋",room(alum?B.roomIds.next:B.roomIds.nippo)),
+     link("chip","実績報告部屋",room(B.roomIds.jisseki))].forEach(function(x){ x.style.textDecoration="none"; chips.appendChild(x); });
     sc.appendChild(chips);
     root.appendChild(sc);
 
-    // メタ作業会（RMCの仕組み。ブライトあっぷ生はRMC会員なので入れる）
+    // メタ作業会（RMCの仕組み。ブライトアップ生はRMC会員なので入れる）
     var R=window.RMC, meta=R&&R.community&&R.community[1];
     if(meta){
       var mc=h("div",{class:"card"});
@@ -438,7 +491,7 @@
        link("chip","作業会の部屋","https://discord.com/channels/"+R.guild+"/"+R.roomIds.work)]
         .forEach(function(x){ x.style.textDecoration="none"; mchips.appendChild(x); });
       mc.appendChild(mchips);
-      mc.appendChild(h("p",{class:"note-s",text:"メタ作業会はRMCの集まりです。ブライトあっぷ生もそのまま入れます。"}));
+      mc.appendChild(h("p",{class:"note-s",text:"メタ作業会はRMCの集まりです。ブライトアップ生もそのまま入れます。"}));
       root.appendChild(mc);
     }
 
@@ -448,7 +501,7 @@
     (B.notices||[]).forEach(function(t){ ul.appendChild(h("li",{text:t})); });
     root.appendChild(ul);
 
-    if(p.month>=4||p.ended){
+    if(!alum && (p.month>=4||p.ended)){
       root.appendChild(h("button",{type:"button",class:"btn sub",text:"修了のページを見る",onclick:function(){ window.BUApp.show("grad"); }}));
     }
   }
@@ -456,6 +509,13 @@
   // ───────── 予定 ─────────
   function renderSchedule(root){
     root.textContent="";
+    if(isAlum()){
+      var t0=myTerm();
+      root.appendChild(h("h2",{class:"sec first",text:"予定"}));
+      root.appendChild(h("p",{class:"note-s",text:t0.label+"の4ヶ月は"+md(t0.end)+"で終わりました。ここから先の授業・面談はありません。RMCの予定は、上の「RMC」から見られます。"}));
+      root.appendChild(link("more-link","アーカイブ部屋をひらく ›",room(B.roomIds.archive)));
+      return;
+    }
     root.appendChild(h("h2",{class:"sec first",text:B.month+"の授業・面談"}));
     var now=new Date(), today=ymd(now);
     var ul=h("ul",{class:"events"});

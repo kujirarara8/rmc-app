@@ -1,7 +1,7 @@
 // 「授業をさがす」画面。コースごとの一覧＋お気に入り（★）。
 // 授業のデータは lessons.js、お気に入りの置き場は db.js。
 (function(){
-  var L = window.RMC_LESSONS || {site:"",groups:[]};   // 既定はRMC。render の第2引数でブライトあっぷに差し替える
+  var L = window.RMC_LESSONS || {site:"",groups:[]};   // 既定はRMC。render の第2引数でブライトアップに差し替える
   function el(t,c,x){ var e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e; }
   function url(courseId,lessonId){ return "https://utage-system.com/members/"+L.site+"/course/"+courseId+"/lesson/"+lessonId; }
 
