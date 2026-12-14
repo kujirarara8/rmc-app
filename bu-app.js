@@ -15,10 +15,15 @@
   function mode(){ try{ return localStorage.getItem(MODE)||"rmc"; }catch(_){ return "rmc"; } }
   function setMode(m){ try{ localStorage.setItem(MODE,m); }catch(_){} }
 
+  // ブライトアップだけの人（RMCに入っていないと答えた人）。RMC側は出さない
+  function onlyBU(){ return M.isOpen() && M.inRMC()===false; }
+
   function paintSwitch(){
     document.querySelectorAll("#modeswitch button").forEach(function(b){
       b.classList.toggle("on", b.dataset.mode===mode());
     });
+    var sw=$("modeswitch");
+    if(sw){ sw.hidden = onlyBU(); sw.style.display = onlyBU() ? "none" : ""; }
     var lock=$("bu-lockmark");
     if(lock) lock.hidden = M.isOpen();
   }
@@ -30,6 +35,7 @@
     document.title = (m==="bu") ? "ブライトアップ" : "RMC";
   }
   function toRMC(){
+    if(onlyBU()){ toBU(); return; }   // RMCに入っていない人には、RMC側を出さない
     setMode("rmc");
     $("bu-main").hidden=true; $("bu-tabs").hidden=true;
     document.querySelector("main").hidden=false;
@@ -85,7 +91,7 @@
     if(id==="mylog") window.RMCMyLog.render(root,{bu:true});
     window.scrollTo(0,0);
   }
-  function refresh(){ show(cur); }
+  function refresh(){ paintSwitch(); show(cur); }
 
   // 画面の組み立て
   function build(){
@@ -135,6 +141,6 @@
   build();
   paintSwitch();
   // 「…/#bu」で開くと、最初からブライトアップの画面で始まる（案内文のリンクに使う）
-  var wantBU = (location.hash==="#bu") || mode()==="bu";
+  var wantBU = (location.hash==="#bu") || mode()==="bu" || onlyBU();
   if(wantBU) toBU(); else M.rmcNote();
 })();

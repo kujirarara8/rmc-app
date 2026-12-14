@@ -428,9 +428,9 @@
     var r=h("div",{class:"card"});
     r.appendChild(h("div",{class:"chead"},[h("span",{text:"このあと"})]));
     r.appendChild(h("p",{class:"note-s",text:inRMC()===false
-      ? "RMCに入ると、毎月の添削会・月報会・夜の作業会が続きます。中がどんな場所かは、上の「RMC」から見られます（部屋やZoomは、入ってから開けるようになります）。"
+      ? "RMCに入ると、毎月の添削会・月報会・夜の作業会が続きます。くわしくは、はなにお声がけください。"
       : "RMCは、このアプリの上の「RMC」から開けます。"}));
-    r.appendChild(h("button",{type:"button",class:"btn",text:inRMC()===false?"RMCがどんな場所か見る":g.button,onclick:function(){ window.BUApp.toRMC(); }}));
+    if(inRMC()!==false) r.appendChild(h("button",{type:"button",class:"btn",text:g.button,onclick:function(){ window.BUApp.toRMC(); }}));
     root.appendChild(r);
     if(!p.ended) root.appendChild(h("p",{class:"note-s",text:"※ 修了は"+md(t.end)+"です。いまは"+p.month+"ヶ月目です。"}));
     else root.appendChild(h("p",{class:"note-s",text:B.graduation.note}));
@@ -568,7 +568,7 @@
     if(isAlum()){
       var t0=myTerm();
       root.appendChild(h("h2",{class:"sec first",text:"予定"}));
-      root.appendChild(h("p",{class:"note-s",text:t0.label+"の4ヶ月は"+md(t0.end)+"で終わりました。ここから先の授業・面談はありません。RMCの予定は、上の「RMC」から見られます。"}));
+      root.appendChild(h("p",{class:"note-s",text:t0.label+"の4ヶ月は"+md(t0.end)+"で終わりました。ここから先の授業・面談はありません。"+(inRMC()===false?"":"RMCの予定は、上の「RMC」から見られます。")}));
       root.appendChild(link("more-link","アーカイブ部屋をひらく ›",room(B.roomIds.archive)));
       return;
     }
@@ -617,6 +617,7 @@
 
   window.BUModule = {
     isOpen: isOpen,
+    inRMC: inRMC,
     rmcNote: rmcNote,
     renderGate: renderGate,
     renderHome: renderHome,

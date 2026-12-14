@@ -203,6 +203,7 @@ body.bu .next .nd{border-right-color:#d8cbee}
 .modeswitch button.on{background:#fff;color:var(--tint-d);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .modeswitch .lockmark{font-size:10px}
 .modeswitch .lockmark[hidden]{display:none}
+.modeswitch[hidden]{display:none}
 
 /* ロック画面 */
 .bu-gate{background:linear-gradient(140deg,#6d4aa8,#9b6fd4 60%,#c7a4e8);color:#fff;border-radius:14px;padding:22px 18px}
