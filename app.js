@@ -65,6 +65,7 @@
 
   // 作業会・朝夜活のいま
   var wc=document.getElementById("worknow-card"), wh=el("div","chead"); wh.appendChild(el("span",null,"作業会のいま")); wh.appendChild(el("span","when",md(D.workNow.asOf)+"時点")); wc.appendChild(wh);
+  var mnow=el("p","meta-l now-line"); mnow.hidden=true; wc.appendChild(mnow); // メタ空間のいまの人数（取れた時だけ出す）
   D.workNow.lines.forEach(function(t){wc.appendChild(el("p","meta-l",t));});
   var wr=el("div","chips"); 
   var w1=link("chip","メタ空間に入る",D.community[1].url||"#"); var w2=link("chip","朝・夜活の部屋",roomUrl(D.roomIds.morning)); var w3=link("chip","作業会の部屋",roomUrl(D.roomIds.work));
@@ -83,6 +84,24 @@
   var vid=D.links.filter(function(x){return x.label==="動画教材";})[0];
   tileLink("動画教材を探す",vid&&vid.url);
   tileLink("Discordを開く",D.community[0]&&D.community[0].url);
+  tile("資料室",function(){go("shiryo");});
+  tileLink("ラジオを聴く",D.radioRoom&&roomUrl(D.radioRoom));
+
+  // 資料室（コピーして使うテンプレ）
+  (function(){
+    var root=document.getElementById("shiryo-root"); if(!root) return;
+    var c=el("div","next");
+    c.appendChild(el("p","tt","コピーして使えるテンプレ"));
+    c.appendChild(el("p","nt","開いたら、パソコンは「ファイル → コピーを作成」、スマホのアプリは「…」→「共有とエクスポート」→「コピーを作成」で、自分用のシートを作ってから書いてください。"));
+    root.appendChild(c);
+    var ul=el("ul","plain shiryo");
+    (D.templates||[]).forEach(function(t){
+      var li=el("li"); li.appendChild(el("div","t",t.title)); if(t.note) li.appendChild(el("div","s",t.note));
+      li.appendChild(t.url?link("btn sub","開く",t.url):el("span","btn sub off","準備中"));
+      ul.appendChild(li);
+    });
+    root.appendChild(ul);
+  })();
 
   // お知らせ
   var nu=document.getElementById("notices"); D.notices.forEach(function(t){nu.appendChild(el("li",null,t));});
@@ -123,6 +142,7 @@
   // メタ空間
   var mc=document.getElementById("meta-card"), m=D.community[1], card=el("div","card");
   var mh=el("div","chead"); mh.appendChild(el("span",null,"売上別メタ作業会")); card.appendChild(mh);
+  var mnow2=el("p","meta-l now-line"); mnow2.hidden=true; card.appendChild(mnow2);
   card.appendChild(el("p","meta-l",m.note));
   card.appendChild(m.url?link("go",m.button,m.url):el("div","go off","準備中"));
   mc.appendChild(card);
@@ -147,10 +167,25 @@
   document.getElementById("home").appendChild(signRow);
   if(window.RMCDB){ RMCDB.on("auth",drawSign); (RMCDB.ready||Promise.resolve()).then(drawSign); drawSign(); }
 
+  // メタ空間に、いま何人いるか（名前は出さず人数だけ。メタ空間のサーバーの /presence/count を読む）
+  function metaNow(){
+    if(!D.metaPresence||document.hidden) return;
+    var ctl=window.AbortController?new AbortController():null, t=setTimeout(function(){if(ctl)ctl.abort();},60000);
+    fetch(D.metaPresence,{cache:"no-store",signal:ctl&&ctl.signal}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+      var n=+j.total||0, txt=n?"メタ空間：いま"+n+"人が作業中です":"メタ空間：いまは誰もいません";
+      [mnow,mnow2].forEach(function(x){x.textContent=txt;x.hidden=false;x.classList.toggle("on",n>0);});
+    }).catch(function(){[mnow,mnow2].forEach(function(x){x.hidden=true;});}).then(function(){clearTimeout(t);});
+  }
+  metaNow(); setInterval(metaNow,60000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)metaNow();});
+
   // 画面の切り替え
   var titles={home:"",chat:"チャット",board:"お知らせ・アーカイブ",schedule:"スケジュール",meta:"メタ空間",
-    geppo:"月報を出す",nippo:"日報を書く",lessons:"授業をさがす",mylog:"わたしの記録"};
-  var TABS=["home","chat","board","schedule","meta"], ALL=TABS.concat(["geppo","nippo","lessons","mylog"]), from="home";
+    geppo:"月報を出す",nippo:"日報を書く",lessons:"授業をさがす",mylog:"わたしの記録",
+    road:"ロードマップシート",shiryo:"資料室"};
+  var ALIAS={goal:"road",quiz:"road",ayumi:"road"}; // 前のLINEのリンク（#goal など）も、シートを開く
+  var TABS=["home","chat","board","schedule","meta"],
+      ALL=TABS.concat(["geppo","nippo","lessons","mylog","road","shiryo"]), from="home";
   function go(id){
     ALL.forEach(function(k){document.getElementById(k).hidden=(k!==id);});
     var tabId=TABS.indexOf(id)>=0?id:from;
@@ -164,8 +199,10 @@
     if(id==="meta") window.RMCMeetups.render(document.getElementById("meetups-root"));
     window.scrollTo(0,0);
     try{history.replaceState(null,"","#"+id);}catch(_){}
+    document.dispatchEvent(new CustomEvent("rmc-screen",{detail:id}));
   }
+  window.RMCGo=go;
   document.querySelectorAll("[data-go]").forEach(function(b){b.addEventListener("click",function(){go(b.dataset.go);});});
   document.querySelectorAll("[data-back]").forEach(function(b){b.addEventListener("click",function(){go(from);});});
-  var h=(location.hash||"").slice(1); if(h&&titles.hasOwnProperty(h)) go(h);
+  var h=(location.hash||"").slice(1); h=ALIAS[h]||h; if(h&&titles.hasOwnProperty(h)) go(h);
 })();

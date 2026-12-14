@@ -1,37 +1,42 @@
 // 毎月ここだけ書き換えれば画面が変わる。表示に使う言葉は「授業」「添削会」「月報会」「作業会」。
 window.RMC = {
-  month: "2026年11月",
-  // 確定：10/18の講師MT。時間が null のものは終日扱い
+  month: "2026年12月",
+  // 予定は Discord「スケジュール」から自動で入る（feed.js）。ここには「手直し」だけ書く。
+  // 同じ日・同じ時間の予定があれば、ここに書いたほうが優先される（延期・Zoomのリンクを足すなど）
+  // 例：zoom: "https://..." を足すと「Zoomに入る」が出る。zoomRoles: ["役割ID"] でその役割の人にだけ出る
   events: [
-    // zoom: "https://..." を足すと、予定のカードに「Zoomに入る」が出る。zoomRoles: ["役割ID"] を足すと、その役割の人にだけ出る（ログイン設定後）
-    { date: "2026-11-22", time: "10:00", title: "全体の添削会", who: "しほ", kind: "添削会" },
-    { date: "2026-11-24", time: "22:00", title: "売上別添削会（10〜30万円）", who: "おとよ", kind: "添削会", bands: ["10-20","20-30"], note: "最後の15分は録画なしのアフタートーク" },
-    { date: "2026-11-25", time: "22:00", title: "売上別添削会（30万円以上）", who: "はな", kind: "添削会", bands: ["30-50","50+"], note: "最後の15分は録画なしのアフタートーク" },
-    { date: "2026-11-26", time: "22:00", title: "月報会（10〜30万円）", who: "おとよ", kind: "月報会", bands: ["10-20","20-30"] },
-    { date: "2026-11-28", time: "13:00", end: "17:00", title: "大阪オフ会", who: "全員", kind: "オフ会", note: "勉強会13:00〜・食事交流15:00〜／リストランテ クロノス" },
-    { date: "2026-11-29", time: "22:00", title: "月報会（0〜10万円）", who: "しほ", kind: "月報会", bands: ["0-5","5-10"] },
-    { date: "2026-11-30", time: "22:00", title: "月報会（30万円以上）", who: "はな", kind: "月報会", bands: ["30-50","50+"] }
+    { date: "2026-12-02", time: "10:00", title: "全体授業「ジャーナリングで自分を知る」（延期）", who: "おとよ", kind: "授業", note: "延期になりました。新しい日程は決まり次第お知らせします" }
   ],
-  countdown: { date: "2026-11-28", title: "大阪オフ会" },
+  countdown: { date: "2026-12-30", title: "3人で話す会" },
   report: { month: "11月分", start: "2026-11-25", deadline: "2026-12-05" },
   notices: [
-    "11/28（土）大阪オフ会｜13:00〜17:00｜リストランテ クロノス（北区堂島）｜参加費0円",
-    "12月の授業・添削会は、確定したらここに載せます"
+    "12/2（水）おとよさんの全体授業は延期になりました。新しい日程は決まり次第お知らせします",
+    "11月分の月報は12/5（土）締切。12月分は12/25スタートです",
+    "12/30（水）22:00〜 今年最後のZoom「3人で話す会」"
   ],
   // URLが空のものは「準備中」と表示される。URLが決まったらここに入れる
   links: [
     { label: "スタンプカード", url: "https://rmc-stampcard.netlify.app", note: "授業の最後のQRでスタンプがたまる" },
     { label: "動画教材", url: "https://utage-system.com/members/yHt4Gm9Qmskm/login", note: "授業の録画・ノウハウ動画" }
   ],
+  // 資料室：コピーして使うテンプレ。url を入れると「開く」ボタンが出る（空なら準備中）。受講生は開いて「ファイル → コピーを作成」で自分用にする
+  templates: [
+    { title: "ロードマップシート", note: "「次に何をやるか」を自分で決めるシート。授業を見たら、つながるワークを書く", url: "https://docs.google.com/spreadsheets/d/1farWRXlAaqNXgeu-NzKttWUi8zPwOpbgHcJOT2OKdwQ/edit?usp=sharing" },
+    { title: "1ヶ月シート", note: "1ヶ月の投稿と販売の予定を立てるシート", url: "" },
+    { title: "分析シート", note: "インスタと売上の数字を記録して振り返るシート", url: "" }
+  ],
+  metaPresence: "https://metalife-space.onrender.com/presence/count", // メタ空間の在室人数（人数だけ）
+  radioRoom: "1400788472658264104", // Discordのラジオ部屋
   // 掲示板（運営が書き換える）
   posts: [
-    { tag: "イベント", title: "11/28（土）大阪オフ会", body: "13:00〜15:00 勉強会／15:00〜17:00 食事交流（17:00終了）\n会場：リストランテ クロノス（大阪市北区堂島2-1-31 京阪堂島ビル1階）\n参加費は勉強会・食事交流とも0円です。個別相談（10分）は、当日じゃんけんで決めます。" },
-    { tag: "月報", title: "11月分の月報は11/25スタート", body: "締切は12/5です。月報会でその場で書いて出せます。" },
-    { tag: "募集", title: "10万円達成した先輩に聞いてみたいこと", body: "1つ上の売上帯の人に聞きたいことを募集しています。" }
+    { tag: "お知らせ", title: "12/2（水）おとよさん授業は延期です", body: "おとよさんのご家庭の事情により延期になりました。新しい日程は決まり次第お知らせします。ほかの12月の授業は予定どおりです。" },
+    { tag: "イベント", title: "12/30（水）22:00〜 3人で話す会", body: "はな・しほさん・おとよさんの3人で話す、今年最後のZoomです。\n11月に集めた「先輩に聞いてみた」の回答もここで公開します。" },
+    { tag: "月報", title: "11月分の月報は12/5（土）締切", body: "12月分は12/25からスタートします。月末の月報会で、講師が自分の月報を作るところも見られます。" }
   ],
-  // 最新のアーカイブ（新しい順）。yt＝YouTube動画ID（サムネ用。無いものは日付のカードが出る）。date＝授業の日、posted＝Discordに出した日。Discordのアーカイブ部屋と同じものを入れる
+  // 最新のアーカイブ。Discordのアーカイブ部屋から自動で入る（feed.js）。ここは「手直し」用：同じURLのものを書くと、題名や yt（YouTube動画ID＝サムネ）がこちらになる
   archivesRoom: "1400788451900526702",
   archives: [
+    { date: "2026-11-22", posted: "2026-11-25", title: "しほ 添削会", url: "https://utage-system.com/members/yHt4Gm9Qmskm/course/3JrVuvRfDNQi/lesson/15iXeS7pBwiw" },
     { date: "2026-11-19", posted: "2026-11-20", title: "おとよ ストーリーズ添削会", url: "https://utage-system.com/members/yHt4Gm9Qmskm/course/3JrVuvRfDNQi/lesson/oVFSaVlbA1Pe" },
     { date: "2026-11-17", posted: "2026-11-17", title: "おとよ授業「AIで仕事を減らす」", url: "https://utage-system.com/members/yHt4Gm9Qmskm/course/oD0BVKOUNDfc/lesson/8SLdX8j7IHeE" },
     { date: "2026-11-11", posted: "2026-11-12", title: "はな 添削会", yt: "cJ_WV6SmWck", url: "https://utage-system.com/members/yHt4Gm9Qmskm/course/3JrVuvRfDNQi/lesson/enfRCVqVpPQp" },

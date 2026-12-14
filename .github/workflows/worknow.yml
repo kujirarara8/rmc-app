@@ -1,0 +1,34 @@
+name: 作業会のいま・アーカイブ・予定（自動更新）
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # 15分ごと（GitHubの予約実行は遅れたり飛ばされたりするので、こまめに回す）
+  workflow_dispatch: {}    # 手動でも動かせる
+permissions:
+  contents: write
+concurrency: worknow
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/worknow.mjs
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      - name: アーカイブと予定
+        if: always()
+        run: node scripts/feed.mjs
+        env:
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+      - name: 変わっていたら保存
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain worknow.js feed.js)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add worknow.js feed.js
+            git commit -m "作業会のいま・アーカイブ・予定を自動更新"
+            git push
+          fi
