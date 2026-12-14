@@ -15,15 +15,17 @@
   function mode(){ try{ return localStorage.getItem(MODE)||"rmc"; }catch(_){ return "rmc"; } }
   function setMode(m){ try{ localStorage.setItem(MODE,m); }catch(_){} }
 
-  // ブライトアップだけの人（RMCに入っていないと答えた人）。RMC側は出さない
-  function onlyBU(){ return M.isOpen() && M.inRMC()===false; }
+  // 上の切り替えは、両方の合言葉を入れた人にだけ出す（料金が別なので、入っている側だけ見せる）
+  var G=function(){ return window.RMCGate; };
+  function bothOpen(){ return G() ? G().bothOpen() : true; }
+  function onlyBU(){ return G() ? (G().buOpen() && !G().rmcOpen()) : false; }
 
   function paintSwitch(){
     document.querySelectorAll("#modeswitch button").forEach(function(b){
       b.classList.toggle("on", b.dataset.mode===mode());
     });
     var sw=$("modeswitch");
-    if(sw){ sw.hidden = onlyBU(); sw.style.display = onlyBU() ? "none" : ""; }
+    if(sw){ sw.hidden = !bothOpen(); sw.style.display = bothOpen() ? "" : "none"; }
     var lock=$("bu-lockmark");
     if(lock) lock.hidden = M.isOpen();
   }
@@ -35,7 +37,7 @@
     document.title = (m==="bu") ? "ブライトアップ" : "RMC";
   }
   function toRMC(){
-    if(onlyBU()){ toBU(); return; }   // RMCに入っていない人には、RMC側を出さない
+    if(G() && !G().rmcOpen()){ toBU(); return; }   // RMCの合言葉を入れていない人には、RMC側を出さない
     setMode("rmc");
     $("bu-main").hidden=true; $("bu-tabs").hidden=true;
     document.querySelector("main").hidden=false;
@@ -141,6 +143,6 @@
   build();
   paintSwitch();
   // 「…/#bu」で開くと、最初からブライトアップの画面で始まる（案内文のリンクに使う）
-  var wantBU = (location.hash==="#bu") || mode()==="bu" || onlyBU();
+  var wantBU = onlyBU() || ((location.hash==="#bu") || mode()==="bu");
   if(wantBU) toBU(); else M.rmcNote();
 })();

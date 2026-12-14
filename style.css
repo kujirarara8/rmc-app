@@ -342,3 +342,14 @@ body.bu .next .nd{border-right-color:#d8cbee}
 .bu-xnote{border-left:4px solid #6d4aa8;background:#faf7ff}
 .bu-xnote .tt{margin:0 0 4px;font-size:15px;font-weight:700;color:#5a3b90}
 .bu-xnote .btn{margin-top:10px}
+
+/* いちばん最初の入口（RMC／ブライトアップを合言葉で分ける） */
+.entry{position:fixed;left:50%;transform:translateX(-50%);top:0;width:100%;max-width:540px;min-height:100vh;background:var(--bg);z-index:60;overflow-y:auto;padding:28px 16px calc(32px + env(safe-area-inset-bottom))}
+.entry .card{margin-bottom:12px}
+.entry-card{background:linear-gradient(140deg,#1d4f47,#2b6c60 60%,#3f8a7b);color:#fff;border-radius:14px;padding:24px 20px}
+.entry.bu .entry-card{background:linear-gradient(140deg,#6d4aa8,#9b6fd4 60%,#c7a4e8)}
+.entry-kicker{margin:0 0 6px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.9}
+.entry-t{margin:0 0 8px;font-size:21px;line-height:1.4}
+.entry-card .note-s{color:#fff;opacity:.9}
+.entry-card .bu-note{margin:10px 0 0;font-size:12px;opacity:.85}
+.entry-x{border:0;background:none;color:var(--sub);font:inherit;font-size:12px;cursor:pointer;padding:8px 0;min-height:40px}

@@ -63,20 +63,16 @@
 
   // ───────── RMCにも入っているか ─────────
   // ブライトアップだけの人もいる。メタ作業会などRMCの場所は、入っている人にだけ出す。
-  function inRMC(){ return load(LS.rmc,null); }          // true / false / null（まだ聞いていない）
-  function setInRMC(v){ save(LS.rmc,v); }
+  // RMCの合言葉を入れているかどうかで決まる（前は自己申告だった。2026-12-15 変更）
+  function inRMC(){ return window.RMCGate ? window.RMCGate.rmcOpen() : (load(LS.rmc,null)===true); }
 
-  function askRMCCard(){
-    var c=h("div",{class:"card bu-ask"});
-    c.appendChild(h("div",{class:"chead"},[h("span",{text:"RMCにも入っていますか？"})]));
-    c.appendChild(h("p",{class:"note-s",text:"RMC（Rebel Muses Craft）は、ブライトアップとは別の月額のサロンです。入っている方には、メタ作業会や添削会の案内もここに出します。"}));
-    var g=h("div",{class:"grid2"},[
-      h("button",{type:"button",class:"btn",text:"入っています",onclick:function(){ setInRMC(true); window.BUApp.refresh(); }}),
-      h("button",{type:"button",class:"btn sub",text:"入っていません",onclick:function(){ setInRMC(false); window.BUApp.refresh(); }})
+  // RMCにも入っている人が、あとからRMC側を開けるようにする
+  function addRMCRow(){
+    var sg=h("div",{class:"signrow"},[
+      h("span",{class:"sgname",text:"RMCにも入っている方へ"}),
+      h("button",{type:"button",class:"sgbtn",text:"合言葉を入れる",onclick:function(){ window.RMCGate.ask("rmc"); }})
     ]);
-    c.appendChild(g);
-    c.appendChild(h("p",{class:"note-s",text:"あとから変えられます（この下の「設定」から）。"}));
-    return c;
+    return sg;
   }
 
   // RMC側の画面のいちばん上に出す一行（ブライトアップだけの人に、ここが別の場所だと分かるように）
@@ -448,7 +444,6 @@
       : (T.label+"生　"+(p0.started?(p0.month+"ヶ月目／のこり"+p0.weeksLeft+"週間"):("開講は"+md(T.start))))}));
 
     // はじめに1回だけ、RMCにも入っているかを聞く
-    if(inRMC()===null){ root.appendChild(askRMCCard()); }
 
     // 修了生には、まずここが終わったことを出す
     if(alum){
@@ -552,14 +547,9 @@
       root.appendChild(h("button",{type:"button",class:"btn sub",text:"修了のページを見る",onclick:function(){ window.BUApp.show("grad"); }}));
     }
 
-    // 設定（RMCに入っているかの答えを変える）
-    if(inRMC()!==null){
-      var sg=h("div",{class:"signrow"},[
-        h("span",{class:"sgname",text:inRMC()?"RMCにも入っている設定です":"RMCには入っていない設定です"}),
-        h("button",{type:"button",class:"sgbtn",text:"変える",onclick:function(){ setInRMC(null); window.BUApp.refresh(); }})
-      ]);
-      root.appendChild(sg);
-    }
+    // RMCにも入っている人は、ここから合言葉を入れるとRMC側も開く
+    if(!inRMC()) root.appendChild(addRMCRow());
+    else root.appendChild(h("div",{class:"signrow"},[h("span",{class:"sgname",text:"RMCも開いています（上の切り替えから）"})]));
   }
 
   // ───────── 予定 ─────────

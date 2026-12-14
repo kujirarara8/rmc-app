@@ -85,6 +85,15 @@ window.RMC = {
   },
   // 旧・Discordログイン（clientIdが空のあいだは動かない）。Supabaseのログインに引っ越し済み
   auth: { clientId: "", requiredRoleIds: [], recheckDays: 3 },
+  // RMCの合言葉。RMC会員だけが開けるようにする（ブライトアップとは料金が別なので、入口で分ける）
+  //   合言葉を変えるときは、ターミナルで： printf '新しい合言葉' | shasum -a 256
+  //   その結果を hash に入れる（合言葉そのものはコードに入らない）
+  gate: {
+    // ↓ 合言葉から作った値。合言葉そのものはここに書かない（公開リポジトリなので誰でも読めてしまう）
+    hash: "d53d8552e9771a037524144f8b0c1ee2614c055e26cf998fc1411b051e62419f",
+    lead: "RMCの会員だけが開けます",
+    note: "合言葉は、入会のときのご案内に書いてあります"
+  },
   community: [
     { kind: "discord", label: "Discord", url: "https://discord.com/channels/1400630282964701254", note: "質問・雑談・月報の提出はこちら", button: "Discordを開く" },
     { kind: "meta", label: "作業場（メタ作業会）", url: "https://metalife-space.onrender.com/", note: "黙々と作業しても、おしゃべりしながらでもOK。夜23:00から、1回30人まで。日程は決まり次第ここに載せます", button: "メタ空間に入る" }

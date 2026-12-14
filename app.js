@@ -167,6 +167,21 @@
   document.getElementById("home").appendChild(signRow);
   if(window.RMCDB){ RMCDB.on("auth",drawSign); (RMCDB.ready||Promise.resolve()).then(drawSign); drawSign(); }
 
+  // ブライトアップにも入っている人は、ここから合言葉を入れるとブライトアップ側も開く
+  var buRow=el("div","signrow");
+  function drawBU(){
+    buRow.textContent="";
+    var G=window.RMCGate; if(!G) return;
+    if(G.buOpen()){ buRow.appendChild(el("span","sgname","ブライトアップも開いています（上の切り替えから）")); return; }
+    buRow.appendChild(el("span","sgname","ブライトアップの受講生の方へ"));
+    var b=el("button","sgbtn","合言葉を入れる"); b.type="button";
+    b.addEventListener("click",function(){ window.RMCGate.ask("bu"); });
+    buRow.appendChild(b);
+  }
+  document.getElementById("home").appendChild(buRow);
+  window.RMCApp = { refresh: drawBU };
+  drawBU();
+
   // メタ空間に、いま何人いるか（名前は出さず人数だけ。メタ空間のサーバーの /presence/count を読む）
   function metaNow(){
     if(!D.metaPresence||document.hidden) return;
