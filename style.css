@@ -335,3 +335,9 @@ body.bu .next .nd{border-right-color:#d8cbee}
 /* メタ空間のいまの人数 */
 .now-line{font-weight:600}
 .now-line.on{color:var(--tint-d)}
+/* RMCにも入っているか／RMC側の注記 */
+.bu-ask .grid2{margin-top:10px}
+.bu-ask .grid2 .btn{margin-top:0}
+.bu-xnote{border-left:4px solid #6d4aa8;background:#faf7ff}
+.bu-xnote .tt{margin:0 0 4px;font-size:15px;font-weight:700;color:#5a3b90}
+.bu-xnote .btn{margin-top:10px}

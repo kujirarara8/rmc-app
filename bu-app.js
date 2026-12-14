@@ -23,6 +23,12 @@
     if(lock) lock.hidden = M.isOpen();
   }
 
+  // ヘッダーの名前。ブライトアップだけの人もいるので、いる場所の名前を出す
+  function paintBrand(m){
+    var b=document.querySelector(".brand");
+    if(b) b.textContent = (m==="bu") ? "Bright Up" : "RMC";
+    document.title = (m==="bu") ? "ブライトアップ" : "RMC";
+  }
   function toRMC(){
     setMode("rmc");
     $("bu-main").hidden=true; $("bu-tabs").hidden=true;
@@ -30,7 +36,9 @@
     document.querySelector("nav.tabs").hidden=false;
     $("hello").hidden=false;
     document.body.classList.remove("bu");
+    paintBrand("rmc");
     paintSwitch();
+    M.rmcNote();
     window.scrollTo(0,0);
   }
   function toBU(){
@@ -40,6 +48,7 @@
     $("hello").hidden=true;
     $("bu-main").hidden=false;
     document.body.classList.add("bu");
+    paintBrand("bu");
     paintSwitch();
     if(!M.isOpen()){ $("bu-tabs").hidden=true; showGate(); }
     else { $("bu-tabs").hidden=false; show(cur||"home"); }
@@ -125,5 +134,7 @@
 
   build();
   paintSwitch();
-  if(mode()==="bu") toBU();
+  // 「…/#bu」で開くと、最初からブライトアップの画面で始まる（案内文のリンクに使う）
+  var wantBU = (location.hash==="#bu") || mode()==="bu";
+  if(wantBU) toBU(); else M.rmcNote();
 })();

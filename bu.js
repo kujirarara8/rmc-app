@@ -3,7 +3,8 @@
 (function(){
   var B = window.BU, L = window.BU_LESSONS;
   var DOW = ["日","月","火","水","木","金","土"];
-  var LS = { open:"bu.open", room:"bu.myroom", prep:"bu.prep", meet:"bu.meet", memo:"bu.memo", sub:"bu.sub" };
+  var LS = { open:"bu.open", room:"bu.myroom", prep:"bu.prep", meet:"bu.meet", memo:"bu.memo", sub:"bu.sub",
+             rmc:"bu.rmc" };   // RMCにも入っているか（true / false / 未回答）
 
   function el(t,c,x){ var e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e; }
   function h(tag,attrs,kids){
@@ -58,6 +59,38 @@
   function termRoom(){
     var t=myTerm();
     return (t&&t.roomTerm)?t.roomTerm:B.roomIds.member;
+  }
+
+  // ───────── RMCにも入っているか ─────────
+  // ブライトアップだけの人もいる。メタ作業会などRMCの場所は、入っている人にだけ出す。
+  function inRMC(){ return load(LS.rmc,null); }          // true / false / null（まだ聞いていない）
+  function setInRMC(v){ save(LS.rmc,v); }
+
+  function askRMCCard(){
+    var c=h("div",{class:"card bu-ask"});
+    c.appendChild(h("div",{class:"chead"},[h("span",{text:"RMCにも入っていますか？"})]));
+    c.appendChild(h("p",{class:"note-s",text:"RMC（Rebel Muses Craft）は、ブライトアップとは別の月額のサロンです。入っている方には、メタ作業会や添削会の案内もここに出します。"}));
+    var g=h("div",{class:"grid2"},[
+      h("button",{type:"button",class:"btn",text:"入っています",onclick:function(){ setInRMC(true); window.BUApp.refresh(); }}),
+      h("button",{type:"button",class:"btn sub",text:"入っていません",onclick:function(){ setInRMC(false); window.BUApp.refresh(); }})
+    ]);
+    c.appendChild(g);
+    c.appendChild(h("p",{class:"note-s",text:"あとから変えられます（この下の「設定」から）。"}));
+    return c;
+  }
+
+  // RMC側の画面のいちばん上に出す一行（ブライトアップだけの人に、ここが別の場所だと分かるように）
+  function rmcNote(){
+    var home=document.getElementById("home");
+    var old=document.getElementById("bu-rmcnote");
+    if(old) old.remove();
+    if(!home || !isOpen() || inRMC()!==false) return;
+    var p=h("div",{class:"card bu-xnote",id:"bu-rmcnote"},[
+      h("p",{class:"tt",text:"ここはRMCの画面です"}),
+      h("p",{class:"note-s",text:"RMC（Rebel Muses Craft）は、ブライトアップとは別の月額のサロンです。入っていない方は、ここのDiscordの部屋やZoomは開けません。ブライトアップは、上の「BU」から戻れます。"}),
+      h("button",{type:"button",class:"btn sub",text:"ブライトアップに戻る",onclick:function(){ window.BUApp.toBU(); }})
+    ]);
+    home.insertBefore(p, home.firstChild);
   }
 
   function renderGate(root){
@@ -394,8 +427,10 @@
     root.appendChild(n);
     var r=h("div",{class:"card"});
     r.appendChild(h("div",{class:"chead"},[h("span",{text:"このあと"})]));
-    r.appendChild(h("p",{class:"note-s",text:"RMCは、このアプリの上の「RMC」から開けます。"}));
-    r.appendChild(h("button",{type:"button",class:"btn",text:g.button,onclick:function(){ window.BUApp.toRMC(); }}));
+    r.appendChild(h("p",{class:"note-s",text:inRMC()===false
+      ? "RMCに入ると、毎月の添削会・月報会・夜の作業会が続きます。中がどんな場所かは、上の「RMC」から見られます（部屋やZoomは、入ってから開けるようになります）。"
+      : "RMCは、このアプリの上の「RMC」から開けます。"}));
+    r.appendChild(h("button",{type:"button",class:"btn",text:inRMC()===false?"RMCがどんな場所か見る":g.button,onclick:function(){ window.BUApp.toRMC(); }}));
     root.appendChild(r);
     if(!p.ended) root.appendChild(h("p",{class:"note-s",text:"※ 修了は"+md(t.end)+"です。いまは"+p.month+"ヶ月目です。"}));
     else root.appendChild(h("p",{class:"note-s",text:B.graduation.note}));
@@ -411,6 +446,9 @@
     root.appendChild(h("p",{class:"bu-who",text:alum
       ? (T.label+" 修了生　"+T.note)
       : (T.label+"生　"+(p0.started?(p0.month+"ヶ月目／のこり"+p0.weeksLeft+"週間"):("開講は"+md(T.start))))}));
+
+    // はじめに1回だけ、RMCにも入っているかを聞く
+    if(inRMC()===null){ root.appendChild(askRMCCard()); }
 
     // 修了生には、まずここが終わったことを出す
     if(alum){
@@ -479,9 +517,9 @@
     sc.appendChild(chips);
     root.appendChild(sc);
 
-    // メタ作業会（RMCの仕組み。ブライトアップ生はRMC会員なので入れる）
+    // メタ作業会（RMCの仕組み。RMCにも入っている人にだけ出す）
     var R=window.RMC, meta=R&&R.community&&R.community[1];
-    if(meta){
+    if(meta && inRMC()===true){
       var mc=h("div",{class:"card"});
       mc.appendChild(h("div",{class:"chead"},[h("span",{text:"メタ作業会"})]));
       mc.appendChild(h("p",{class:"meta-l",text:meta.note}));
@@ -491,8 +529,17 @@
        link("chip","作業会の部屋","https://discord.com/channels/"+R.guild+"/"+R.roomIds.work)]
         .forEach(function(x){ x.style.textDecoration="none"; mchips.appendChild(x); });
       mc.appendChild(mchips);
-      mc.appendChild(h("p",{class:"note-s",text:"メタ作業会はRMCの集まりです。ブライトアップ生もそのまま入れます。"}));
+      mc.appendChild(h("p",{class:"note-s",text:"メタ作業会はRMCの集まりです。RMCに入っている方は、そのまま入れます。"}));
       root.appendChild(mc);
+    }
+
+    // RMCに入っていない人には、どんな場所かだけ案内する（リンクは出さない）
+    if(inRMC()===false){
+      var rc=h("div",{class:"card"});
+      rc.appendChild(h("div",{class:"chead"},[h("span",{text:"RMCについて"})]));
+      rc.appendChild(h("p",{class:"meta-l",text:"RMC（Rebel Muses Craft）は、ブライトアップとは別の月額のサロンです。毎月の添削会・月報会・夜の作業会が続きます。ブライトアップが終わったあとも、ひとりにならずに続けたい方のための場所です。"}));
+      rc.appendChild(h("p",{class:"note-s",text:"入っていない方は、RMCの部屋やZoomは開けません。くわしくは、はなにお声がけください。"}));
+      root.appendChild(rc);
     }
 
     // お知らせ
@@ -503,6 +550,15 @@
 
     if(!alum && (p.month>=4||p.ended)){
       root.appendChild(h("button",{type:"button",class:"btn sub",text:"修了のページを見る",onclick:function(){ window.BUApp.show("grad"); }}));
+    }
+
+    // 設定（RMCに入っているかの答えを変える）
+    if(inRMC()!==null){
+      var sg=h("div",{class:"signrow"},[
+        h("span",{class:"sgname",text:inRMC()?"RMCにも入っている設定です":"RMCには入っていない設定です"}),
+        h("button",{type:"button",class:"sgbtn",text:"変える",onclick:function(){ setInRMC(null); window.BUApp.refresh(); }})
+      ]);
+      root.appendChild(sg);
     }
   }
 
@@ -561,6 +617,7 @@
 
   window.BUModule = {
     isOpen: isOpen,
+    rmcNote: rmcNote,
     renderGate: renderGate,
     renderHome: renderHome,
     renderCurriculum: renderCurriculum,
