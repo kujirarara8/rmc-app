@@ -62,7 +62,8 @@
   }
   function termRoom(){
     var t=myTerm();
-    return (t&&t.roomTerm)?t.roomTerm:B.roomIds.member;
+    // 期の部屋がまだ無いときは、全員が入れる日報タスク部屋に出す
+    return (t&&t.roomTerm)?t.roomTerm:B.roomIds.nippo;
   }
 
   // ───────── RMCにも入っているか ─────────
