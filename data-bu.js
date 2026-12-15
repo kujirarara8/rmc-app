@@ -18,7 +18,7 @@ window.BU = {
       members: 0,
       note: "2027年2月〜5月",
       // ↓ 合言葉から作った値。合言葉そのものはここに書かない
-      hash: "41df64c4f10a31a7f103d855b5d4362fb453033939658aa34fe59f068885ff9c",
+      hash: "8c725f0c9a8cd17d2686bf8ea8afa86d7a1f9cbcc7800ffc87c83ddf06f93d28",
       // 期の部屋。できたらここにIDを入れる（空なら日報タスク部屋に出る）
       roomTerm: ""
     },
@@ -30,7 +30,7 @@ window.BU = {
       members: 21,
       note: "2026年9月〜12月",
       // ↓ 合言葉から作った値。合言葉そのものはここに書かない
-      hash: "d67e4f0437d2141d115df5387e49f02d48870cc38362b324389212f634c90f87",
+      hash: "d1e5fe1703c6e26f04770cb6ed7d7bab4c42652d1a20988525c72710ba08edfd",
       roomTerm: "1540170015217819729"
     },
     {
@@ -44,7 +44,7 @@ window.BU = {
       members: 0,
       note: "1〜6期の卒業生",
       // ↓ 合言葉から作った値。合言葉そのものはここに書かない
-      hash: "2e4dea105b5a723e38ba857c4110dfa8e6492b00bf06dd2529ee81daa1fb11ea",
+      hash: "22c19c48868e8539acad67e0e1d5fe70ecfaf7c9760eada420a65f85d978cd48",
       // 卒業生部屋🎓
       roomTerm: "1322412338527207424"
     }

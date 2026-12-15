@@ -115,7 +115,11 @@
     var inp=h("input",{type:"text",class:"bu-code",placeholder:"合言葉",autocapitalize:"off",autocorrect:"off",spellcheck:"false"});
     var msg=h("p",{class:"note-s"});
     var btn=h("button",{type:"button",class:"btn",text:"開く",onclick:function(){
-      var v=(inp.value||"").trim();
+      // 大文字で打っても、全角で打っても通るようにそろえる
+      var v=(inp.value||"").trim()
+        .replace(/[Ａ-Ｚａ-ｚ０-９]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0); })
+        .replace(/[\s　]/g,"")
+        .toLowerCase();
       if(!v){ msg.textContent="合言葉を入れてください"; return; }
       btn.disabled=true;
       sha256(v).then(function(hash){

@@ -97,7 +97,11 @@
     var btn=el("button","btn","開く"); btn.type="button";
 
     function tryOpen(){
-      var v=(inp.value||"").trim();
+      // 大文字で打っても、全角で打っても通るようにそろえる
+      var v=(inp.value||"").trim()
+        .replace(/[Ａ-Ｚａ-ｚ０-９]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0); })
+        .replace(/[\s　]/g,"")
+        .toLowerCase();
       if(!v){ msg.textContent="合言葉を入れてください"; return; }
       btn.disabled=true; msg.textContent="";
       sha256(v).then(function(hash){
