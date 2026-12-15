@@ -400,14 +400,14 @@
     svg.setAttribute("aria-label","売上の動きのグラフ");
     var n=pts.length, bw=Math.min(44,(W-P*2)/Math.max(n,1)*0.62), gap=(W-P*2)/Math.max(n,1);
     function mk(tag,at){ var e=document.createElementNS("http://www.w3.org/2000/svg",tag); for(var k in at)e.setAttribute(k,at[k]); return e; }
-    svg.appendChild(mk("line",{x1:P-6,y1:H-24,x2:W-P+6,y2:H-24,stroke:"#dcdfe4","stroke-width":1}));
+    svg.appendChild(mk("line",{x1:P-6,y1:H-24,x2:W-P+6,y2:H-24,stroke:"#CCD4E0","stroke-width":1}));
     pts.forEach(function(p,i){
       var hgt=Math.max(3,(p.sales/max)*(H-56));
       var x=P+gap*i+(gap-bw)/2, y=H-24-hgt;
-      svg.appendChild(mk("rect",{x:x,y:y,width:bw,height:hgt,rx:4,fill:"#9b6fd4"}));
-      var t=mk("text",{x:x+bw/2,y:H-10,"text-anchor":"middle","font-size":"10",fill:"#5d6575"});
+      svg.appendChild(mk("rect",{x:x,y:y,width:bw,height:hgt,rx:4,fill:"#1C2C44"}));
+      var t=mk("text",{x:x+bw/2,y:H-10,"text-anchor":"middle","font-size":"10",fill:"#6B6762"});
       t.textContent=(+p.key.slice(5,7))+"月"; svg.appendChild(t);
-      var v=mk("text",{x:x+bw/2,y:y-5,"text-anchor":"middle","font-size":"9.5",fill:"#4a5262"});
+      var v=mk("text",{x:x+bw/2,y:y-5,"text-anchor":"middle","font-size":"9.5",fill:"#2C2C2A"});
       v.textContent=Math.round(p.sales/10000)+"万"; svg.appendChild(v);
     });
     return svg;
