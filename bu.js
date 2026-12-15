@@ -511,7 +511,7 @@
       : (T.label+"は"+T.members+"人。審査を通ったメンバーで、同じ4ヶ月を走っています。")}));
     var chips=h("div",{class:"chips"});
     [link("chip",T.alumni?"卒業生部屋":(T.label+"の部屋"),room(termRoom())),
-     link("chip",alum?"ネクストステージ":"日報タスク部屋",room(alum?B.roomIds.next:B.roomIds.nippo)),
+     link("chip",alum?"アーカイブ部屋":"日報タスク部屋",room(alum?B.roomIds.archive:B.roomIds.nippo)),
      link("chip","実績報告部屋",room(B.roomIds.jisseki))].forEach(function(x){ x.style.textDecoration="none"; chips.appendChild(x); });
     sc.appendChild(chips);
     root.appendChild(sc);
