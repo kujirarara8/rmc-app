@@ -198,12 +198,12 @@
   document.addEventListener("visibilitychange",function(){if(!document.hidden)metaNow();});
 
   // 画面の切り替え
-  var titles={home:"",chat:"チャット",board:"お知らせ・アーカイブ",schedule:"スケジュール",meta:"メタ空間",kisekae:"きせかえ",
+  var titles={home:"",chat:"チャット",board:"お知らせ・アーカイブ",schedule:"スケジュール",meta:"メタ空間",kisekae:"きせかえ",shopadmin:"お店の管理",
     geppo:"月報を出す",nippo:"日報を書く",lessons:"授業をさがす",mylog:"わたしの記録",
     road:"ロードマップシート",shiryo:"資料室"};
   var ALIAS={goal:"road",quiz:"road",ayumi:"road"}; // 前のLINEのリンク（#goal など）も、シートを開く
   var TABS=["home","chat","board","schedule","meta"],
-      ALL=TABS.concat(["geppo","nippo","lessons","mylog","road","shiryo","kisekae"]), from="home";
+      ALL=TABS.concat(["geppo","nippo","lessons","mylog","road","shiryo","kisekae","shopadmin"]), from="home";
   function go(id){
     ALL.forEach(function(k){document.getElementById(k).hidden=(k!==id);});
     var tabId=TABS.indexOf(id)>=0?id:from;

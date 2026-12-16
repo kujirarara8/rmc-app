@@ -23,6 +23,34 @@
     setMyName: function(n){ save(LS.name,n); }
   };
 
+  // ───────── きせかえのお店（みんな共通。管理者だけが変えられる） ─────────
+  // ほかの置き場とちがって、これは「人ごと」ではなく全員で同じものを見る。
+  // 読めなかったときは null を返す。呼ぶ側は kisekae-data.js の items を使う。
+  DB.shop = {
+    list: function(){
+      if(!DB.sb) return Promise.resolve(null);
+      return DB.sb.from("shop_items").select("id,label,folder,price,on_sale,sort").order("sort")
+        .then(function(r){ return r.error ? null : (r.data||[]); }, function(){ return null; });
+    },
+    save: function(it){
+      if(!DB.sb) return Promise.reject(new Error("まだつながっていません"));
+      return DB.sb.from("shop_items").upsert({
+        id: it.id, label: it.label, folder: it.folder,
+        price: it.price|0, on_sale: it.on_sale!==false, sort: it.sort|0, updated_at: now()
+      }).then(function(r){ if(r.error) throw r.error; emit("shop"); });
+    },
+    remove: function(id){
+      if(!DB.sb) return Promise.reject(new Error("まだつながっていません"));
+      return DB.sb.from("shop_items").delete().eq("id",id)
+        .then(function(r){ if(r.error) throw r.error; emit("shop"); });
+    },
+    amAdmin: function(){
+      if(!DB.sb || !DB.user) return Promise.resolve(false);
+      return DB.sb.from("shop_admins").select("user_id").eq("user_id",DB.user.id).limit(1)
+        .then(function(r){ return !r.error && (r.data||[]).length>0; }, function(){ return false; });
+    }
+  };
+
   // ───────── この端末の中だけ（鍵が無い時／ログイン前） ─────────
   var local = {
     favorites: {

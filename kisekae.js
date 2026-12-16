@@ -13,7 +13,20 @@
   var wearing = load(WEAR_KEY, K.free[0].id);
   var owned = load(OWNED_KEY, []);
 
-  function priceOf(id){ for(var i=0;i<K.items.length;i++) if(K.items[i].id===id) return K.items[i].price||0; return 0; }
+  // 売り物は、お店の表（Supabase）が読めればそれを使い、読めなければファイルのまま。
+  // 管理画面で変えた内容が、ここに出る。
+  var items = K.items;
+  function syncItems(){
+    var DB = window.RMCDB; if(!DB || !DB.ready) return;
+    DB.ready.then(function(){ return DB.shop.list(); }).then(function(list){
+      if(!list) return;
+      items = list.filter(function(r){ return r.on_sale !== false; })
+                  .map(function(r){ return {id:r.id, label:r.label, folder:r.folder, price:r.price||0}; });
+      render();
+    }).catch(function(){});
+  }
+
+  function priceOf(id){ for(var i=0;i<items.length;i++) if(items[i].id===id) return items[i].price||0; return 0; }
   function points(){ return K.points - owned.reduce(function(s,id){ return s+priceOf(id); },0); }
   function has(id){ return owned.indexOf(id)>=0; }
 
@@ -56,11 +69,11 @@
 
     // ポイントで買う服
     root.appendChild(el("h2","sec","ポイントで買える服"));
-    if(!K.items.length){
+    if(!items.length){
       root.appendChild(el("p","note","準備中です。新しい服ができたら、ここに並びます。"));
     } else {
       var g2 = el("div","ks-grid");
-      K.items.forEach(function(o){
+      items.forEach(function(o){
         var mine = has(o.id), poor = !mine && points() < o.price;
         var c = card(o, mine ? (wearing===o.id?"着ています":"持っています") : o.price+" pt", poor);
         c.addEventListener("click", function(){
@@ -101,6 +114,7 @@
          + "&owned=" + encodeURIComponent(mine.join(","));
   }
 
-  document.addEventListener("rmc-screen", function(e){ if(e.detail==="kisekae") render(); });
+  document.addEventListener("rmc-screen", function(e){ if(e.detail==="kisekae"){ render(); syncItems(); } });
   render();
+  syncItems();
 })();
