@@ -91,7 +91,8 @@ const row = (m, kind) => ({
   kind,
   author: m.author.global_name || m.author.username || "",
   posted_at: m.timestamp,
-  body: m.content
+  // ヌル文字（見えない文字）が混ざっていると置き場が受け取れないので、取り除く
+  body: m.content.replace(/\u0000/g, "")
 });
 
 async function put(rows) {
