@@ -6,7 +6,9 @@
   function el(t,c,x){ var e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e; }
 
   var state={ kind:"nippo", openKey:null, showHidden:false };
-  var ROOM={ nippo:"日報タスク部屋", geppo:"月報報告部屋", "bu-nippo":"日報タスク✍" };
+  // ブライトアップの日報タスク✍もつなぐときは "bu-nippo":"日報タスク✍" を足す。
+  // あわせて scripts/nippo.mjs の部屋も戻し、読み取り役のbotを bright up 講座サーバーに入れる。
+  var ROOM={ nippo:"日報タスク部屋", geppo:"月報報告部屋" };
 
   function label(kind,key){
     if(key&&key.length===7){ var m=key.split("-"); return (+m[0])+"年"+(+m[1])+"月分"; }
