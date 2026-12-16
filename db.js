@@ -55,11 +55,30 @@
   // 入れるのは1時間ごとに動く読み取り役（scripts/nippo.mjs）。ここからは自分の分しか読めない。
   // ログインしていない時・読めなかった時は、空っぽを返す。
   DB.discordPosts = {
-    list: function(kind){
-      if(!DB.sb || !DB.user) return Promise.resolve([]);
-      return DB.sb.from("discord_posts").select("message_id,kind,author,posted_at,body")
+    // 一度に取って、記録に出す分（shown）と、外した分（hidden）に分ける
+    load: function(kind){
+      if(!DB.sb || !DB.user) return Promise.resolve({shown:[],hidden:[]});
+      var posts = DB.sb.from("discord_posts").select("message_id,kind,author,posted_at,body")
         .eq("kind",kind).order("posted_at",{ascending:false}).limit(400)
         .then(function(r){ return r.error ? [] : (r.data||[]); }, function(){ return []; });
+      var hid = DB.sb.from("hidden_posts").select("message_id")
+        .then(function(r){ return r.error ? [] : (r.data||[]); }, function(){ return []; });
+      return Promise.all([posts,hid]).then(function(res){
+        var off={}; res[1].forEach(function(h){ off[h.message_id]=1; });
+        var shown=[], hidden=[];
+        res[0].forEach(function(p){ (off[p.message_id] ? hidden : shown).push(p); });
+        return { shown:shown, hidden:hidden };
+      });
+    },
+    // 日報ではないもの（お知らせ・コメント）を記録から外す。Discordの投稿は消えない
+    hide: function(messageId){
+      if(!DB.sb || !DB.user) return Promise.resolve();
+      return DB.sb.rpc("hide_my_post",{ mid: String(messageId) }).then(function(){}, function(){});
+    },
+    unhide: function(messageId){
+      if(!DB.sb || !DB.user) return Promise.resolve();
+      return DB.sb.from("hidden_posts").delete().eq("message_id",String(messageId))
+        .then(function(){}, function(){});
     }
   };
 

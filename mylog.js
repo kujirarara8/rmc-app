@@ -5,8 +5,8 @@
   var DOW=["日","月","火","水","木","金","土"];
   function el(t,c,x){ var e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e; }
 
-  var state={ kind:"nippo", openKey:null };
-  var ROOM={ nippo:"日報タスク部屋", geppo:"月報報告部屋" };
+  var state={ kind:"nippo", openKey:null, showHidden:false };
+  var ROOM={ nippo:"日報タスク部屋", geppo:"月報報告部屋", "bu-nippo":"日報タスク✍" };
 
   function label(kind,key){
     if(key&&key.length===7){ var m=key.split("-"); return (+m[0])+"年"+(+m[1])+"月分"; }
@@ -73,14 +73,14 @@
     KINDS.forEach(function(p){
       var b=el("button",state.kind===p[0]?"on":"",p[1]);
       b.type="button";
-      b.addEventListener("click",function(){ state.kind=p[0]; state.openKey=null; redraw(); });
+      b.addEventListener("click",function(){ state.kind=p[0]; state.openKey=null; state.showHidden=false; redraw(); });
       seg.appendChild(b);
     });
     root.appendChild(seg);
     var kindLabel=(KINDS.filter(function(p){return p[0]===state.kind;})[0]||["",""])[1];
 
-    // Discordの部屋から入ってくるのは、RMCの日報・月報だけ
-    var fromDiscord = !opt.bu && !!ROOM[state.kind];
+    // Discordの部屋から入ってくるもの（RMCの日報・月報と、ブライトアップの日報）
+    var fromDiscord = !!ROOM[state.kind];
 
     var where=el("p","note-s", RMCDB.user
       ? "Discordでログイン中です。"+(fromDiscord ? "Discordの"+ROOM[state.kind]+"に出した"+kindLabel+"も、ここに出ます。" : "どの端末からでも同じ記録が出ます。")
@@ -92,12 +92,13 @@
 
     Promise.all([
       RMCDB.reports.list(state.kind),
-      fromDiscord ? RMCDB.discordPosts.list(state.kind) : Promise.resolve([])
+      fromDiscord ? RMCDB.discordPosts.load(state.kind) : Promise.resolve({shown:[],hidden:[]})
     ]).then(function(res){
-      var mine=res[0], posts=res[1];
+      var mine=res[0], all=res[1];
+      var posts = state.showHidden ? all.hidden : all.shown;
       body.textContent="";
 
-      if(!mine.length && !posts.length){
+      if(!mine.length && !posts.length && !all.hidden.length){
         body.appendChild(el("p","note-s", fromDiscord
           ? "まだ何もありません。Discordの"+ROOM[state.kind]+"に出すと、1時間ほどでここに残ります。"
           : "まだ控えがありません。「"+kindLabel+"」を作ると、ここに残ります。"));
@@ -106,7 +107,12 @@
 
       // ① Discordに出した分（消せない。消したいときはDiscordで消す）
       if(posts.length){
-        var c1=card("Discordに出した"+kindLabel, posts.length, "Discordの"+ROOM[state.kind]+"に出したものです。ここから消すことはできません。");
+        var c1=card(
+          state.showHidden ? "記録から外した"+kindLabel : "Discordに出した"+kindLabel,
+          posts.length,
+          state.showHidden
+            ? "記録には出していません。Discordの投稿はそのまま残っています。"
+            : "Discordの"+ROOM[state.kind]+"に出したものです。"+kindLabel+"でないもの（お知らせ・コメントなど）は、開いて「記録から外す」を押してください。");
         var ul1=el("ul","lrows");
         posts.forEach(function(p){
           var li=el("li","logrow");
@@ -118,7 +124,17 @@
             redraw();
           });
           li.appendChild(btn);
-          if(state.openKey===p.message_id) li.appendChild(openBox(p.body,null,null,null,redraw));
+          if(state.openKey===p.message_id) li.appendChild(openBox(
+            p.body,
+            state.showHidden
+              ? function(){ return RMCDB.discordPosts.unhide(p.message_id); }
+              : function(){ return RMCDB.discordPosts.hide(p.message_id); },
+            state.showHidden ? "記録にもどす" : "記録から外す",
+            state.showHidden
+              ? "この投稿を記録にもどします。"
+              : "この投稿を記録から外します。Discordの投稿は消えません。あとでもどせます。",
+            redraw
+          ));
           ul1.appendChild(li);
         });
         c1.appendChild(ul1);
@@ -126,7 +142,7 @@
       }
 
       // ② このアプリで作った控え
-      if(mine.length){
+      if(mine.length && !state.showHidden){
         var c2=card("アプリで作った"+kindLabel+"の控え", mine.length);
         var ul2=el("ul","lrows");
         mine.forEach(function(r){
@@ -152,6 +168,16 @@
         });
         c2.appendChild(ul2);
         body.appendChild(c2);
+      }
+
+      // 記録から外したものの出し入れ
+      if(fromDiscord && (all.hidden.length || state.showHidden)){
+        var sw=el("button","btn sub", state.showHidden
+          ? "← 記録にもどる"
+          : "記録から外したもの（"+all.hidden.length+"件）を見る");
+        sw.type="button";
+        sw.addEventListener("click",function(){ state.showHidden=!state.showHidden; state.openKey=null; redraw(); });
+        body.appendChild(sw);
       }
     }, function(){
       body.textContent="";

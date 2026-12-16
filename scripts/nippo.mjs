@@ -13,7 +13,9 @@ const SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY;
 
 const ROOMS = [
   { kind: "nippo", id: "1400791174687490078", label: "日報タスク部屋" },
-  { kind: "geppo", id: "1408439269042950297", label: "月報報告部屋" }
+  { kind: "geppo", id: "1408439269042950297", label: "月報報告部屋" },
+  // ブライトアップ（別のサーバー）の日報。アプリのブライトアップ側に出る
+  { kind: "bu-nippo", id: "1256758046068179109", label: "ブライトアップの日報タスク✍" }
 ];
 const BACKFILL_FROM = "2025-01-01";  // さかのぼる下限
 const BACKFILL_MAX = 6000;           // 1回に取る上限（長く動かしすぎないため）
