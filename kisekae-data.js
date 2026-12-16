@@ -10,8 +10,12 @@
 //     price  … ねだん（ポイント）
 //
 // 新しい服を出すときの順番:
-//   1. Space に絵とIDを足す
-//   2. ここに1行足す
+//   1. Space に絵とIDを足す       (public/avatar-illustration/outfits/<ID>/ と outfits.js)
+//   2. Space で鍵をかける         (public/outfit-locks.js の LOCKED_OUTFITS に <ID> を足す)
+//   3. ここ（items）に1行足す     ← ねだんを決める場所
+//
+// 1と2は絵を入れる作業なので、絵ができたら一緒にやります。
+// ねだんを変えたい・売るのをやめたいだけなら、3だけを直してください。
 // -----------------------------------------------------------------------------
 window.RMCKisekae = {
   // メタ空間の場所（絵もここから見せています）
@@ -35,7 +39,10 @@ window.RMCKisekae = {
     { id: "yellow_raincoat",label: "黄色のレインコート",     folder: "outfits/yellow_raincoat" }
   ],
 
-  // これから増える、ポイントで買う服。まだ空です。
+  // ポイントで買う服。ここがねだんを決める場所です。
+  // 売るのをやめたいときは、その行を消すか、行の先頭に // を付けます。
   items: [
+    // ↓ 新しい服ができたら、この形で1行足します（いまは例として止めてあります）
+    // { id: "sakura_coat", label: "さくらのコート", folder: "outfits/sakura_coat", price: 500 },
   ]
 };
