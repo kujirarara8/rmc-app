@@ -34,6 +34,8 @@ grant  execute on function public.my_discord_id() to authenticated;
 -- ③ だれが読めるか -----------------------------------------------------
 alter table public.discord_posts enable row level security;
 grant select on public.discord_posts to authenticated;
+-- 読み取り役（秘密鍵で動く）が入れられるようにする。RLSは通らないので、きまりは要らない
+grant select, insert, update, delete on public.discord_posts to service_role;
 
 -- 読めるのは自分が書いたものだけ。
 -- 書き込みは読み取り役（秘密鍵）だけが行うので、入れる側のきまりはここに作らない。

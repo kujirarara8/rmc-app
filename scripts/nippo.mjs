@@ -57,11 +57,23 @@ async function already(kind) {
   return Number((range.split("/")[1] || "0")) || 0;
 }
 
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// Discordは続けて読むと「混んでいます（429）」と断ってくるので、言われた時間だけ待ってやり直す
 async function page(channel, before) {
   const q = before ? `&before=${before}` : "";
-  const r = await dc(`/channels/${channel}/messages?limit=100${q}`);
-  if (!r.ok) throw new Error(`Discord ${channel}: ${r.status} ${await r.text()}`);
-  return r.json(); // 新しい順
+  for (let i = 0; i < 8; i++) {
+    const r = await dc(`/channels/${channel}/messages?limit=100${q}`);
+    if (r.status === 429) {
+      const wait = Number((await r.json()).retry_after || 1);
+      await sleep((wait + 0.5) * 1000);
+      continue;
+    }
+    if (!r.ok) throw new Error(`Discord ${channel}: ${r.status} ${await r.text()}`);
+    await sleep(350);          // 次を読むまで少し置く
+    return r.json();           // 新しい順
+  }
+  throw new Error(`Discord ${channel}: 混み合っていて読めませんでした`);
 }
 
 // 日報として残すもの：人が書いた、本文のある投稿だけ

@@ -39,6 +39,11 @@ drop policy if exists "admins see themselves" on public.shop_admins;
 create policy "admins see themselves" on public.shop_admins
   for select to authenticated using (user_id = auth.uid());
 
+-- 表に触れる権限（これが無いと、上のきまりまで届かない）
+grant select on public.shop_items to anon, authenticated;
+grant insert, update, delete on public.shop_items to authenticated;
+grant select on public.shop_admins to authenticated;
+
 
 -- ───────────────────────────────────────────────────────────────
 -- ここから下は、自分を管理者にする1行。
