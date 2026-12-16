@@ -51,6 +51,18 @@
     }
   };
 
+  // ───────── Discordに貼った日報・月報（読むだけ） ─────────
+  // 入れるのは1時間ごとに動く読み取り役（scripts/nippo.mjs）。ここからは自分の分しか読めない。
+  // ログインしていない時・読めなかった時は、空っぽを返す。
+  DB.discordPosts = {
+    list: function(kind){
+      if(!DB.sb || !DB.user) return Promise.resolve([]);
+      return DB.sb.from("discord_posts").select("message_id,kind,author,posted_at,body")
+        .eq("kind",kind).order("posted_at",{ascending:false}).limit(400)
+        .then(function(r){ return r.error ? [] : (r.data||[]); }, function(){ return []; });
+    }
+  };
+
   // ───────── この端末の中だけ（鍵が無い時／ログイン前） ─────────
   var local = {
     favorites: {
