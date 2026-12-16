@@ -40,10 +40,11 @@
     return img;
   }
 
-  function card(outfit, note, locked){
+  function card(outfit, note, locked, nopic){
     var b = el("button", "ks-card" + (wearing===outfit.id ? " on" : "") + (locked ? " locked" : ""));
     b.type = "button";
-    b.appendChild(pic(outfit));
+    // 絵を出さないときは、同じ大きさの空の枠だけ置く（並びがそろう）
+    b.appendChild(nopic ? el("div","ks-pic") : pic(outfit));
     b.appendChild(el("span","ks-name",outfit.label));
     b.appendChild(el("span","ks-note",note));
     return b;
@@ -58,10 +59,11 @@
     root.appendChild(pt);
 
     // いまある服（ぜんぶ無料）
-    root.appendChild(el("h2","sec first","いまある服"));
+    root.appendChild(el("h2","sec first","服"));
+    root.appendChild(el("p","note","カミングスーン。デザインは変わるかもしれません。"));
     var g1 = el("div","ks-grid");
     K.free.forEach(function(o){
-      var c = card(o, wearing===o.id ? "着ています" : "むりょう", false);
+      var c = card(o, wearing===o.id ? "えらんでいます" : "準備中", false, true);
       c.addEventListener("click", function(){ wearing=o.id; save(WEAR_KEY,wearing); render(); });
       g1.appendChild(c);
     });
