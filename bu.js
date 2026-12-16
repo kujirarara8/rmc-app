@@ -80,12 +80,14 @@
     return sg;
   }
 
-  // 合言葉の打ち方のゆれをそろえる（大文字・全角・前後の空白）
+  // 合言葉の打ち方のゆれをそろえる（大文字・全角・空白）。
+  // 告知文の「⭐️: brightup7」のように飾りごとコピーされても通るよう、
+  // 英数字いがいは落とす（合言葉はどれも英数字だけでできている）。
   function norm(s){
     return (s||"").trim()
       .replace(/[Ａ-Ｚａ-ｚ０-９]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0); })
-      .replace(/[\s　]/g,"")
-      .toLowerCase();
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g,"");
   }
   // ハッシュから期を探す
   function termByHash(hash){

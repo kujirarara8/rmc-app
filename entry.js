@@ -97,11 +97,13 @@
     var btn=el("button","btn","開く"); btn.type="button";
 
     function tryOpen(){
-      // 大文字で打っても、全角で打っても通るようにそろえる
+      // 大文字で打っても、全角で打っても通るようにそろえる。
+      // 告知文の「⭐️: rebelmuses」のように飾りごとコピーされても通るよう、
+      // 英数字いがいは落とす（合言葉はどれも英数字だけでできている）。
       var v=(inp.value||"").trim()
         .replace(/[Ａ-Ｚａ-ｚ０-９]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0); })
-        .replace(/[\s　]/g,"")
-        .toLowerCase();
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g,"");
       if(!v){ msg.textContent="合言葉を入れてください"; return; }
       btn.disabled=true; msg.textContent="";
       sha256(v).then(function(hash){
