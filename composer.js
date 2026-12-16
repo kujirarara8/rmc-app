@@ -1,7 +1,7 @@
 // 日報・月報をポチポチで作る。入力は端末の中だけに保存し、Discordへはコピーして貼る
 (function(){
   var D = window.RMC;
-  var DOW=["sun","mon","tue","wed","thu","fri","sat"];
+  var DOW=["日","月","火","水","木","金","土"];
   function h(tag,attrs,kids){
     var e=document.createElement(tag);
     for(var k in (attrs||{})){
