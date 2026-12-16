@@ -2,7 +2,12 @@ name: 作業会のいま・アーカイブ・予定（自動更新）
 on:
   schedule:
     - cron: "*/15 * * * *"   # 15分ごと（GitHubの予約実行は遅れたり飛ばされたりするので、こまめに回す）
-  workflow_dispatch: {}    # 手動でも動かせる
+  workflow_dispatch:       # 手動でも動かせる
+    inputs:
+      backfill:
+        description: "日報・月報の古い分もさかのぼる（ふだんはオフ）"
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency: worknow
@@ -28,6 +33,7 @@ jobs:
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          BACKFILL_MORE: ${{ inputs.backfill && '1' || '0' }}
 
       - name: 変わっていたら保存
         if: always()

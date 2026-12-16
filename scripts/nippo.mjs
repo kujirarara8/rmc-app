@@ -15,9 +15,11 @@ const ROOMS = [
   { kind: "nippo", id: "1400791174687490078", label: "日報タスク部屋" },
   { kind: "geppo", id: "1408439269042950297", label: "月報報告部屋" }
 ];
-const BACKFILL_FROM = "2026-01-01";  // 初回にさかのぼる下限
-const BACKFILL_MAX = 6000;           // 初回に取る上限（念のため）
+const BACKFILL_FROM = "2025-01-01";  // さかのぼる下限
+const BACKFILL_MAX = 6000;           // 1回に取る上限（長く動かしすぎないため）
 const RECENT = 200;                  // ふだん取り直す件数（直しも拾えるように多めに）
+// 「古い分もさかのぼる」で手動で動かした時だけ、いま入っているいちばん古いものより前を取りにいく
+const MORE = process.env.BACKFILL_MORE === "1";
 
 if (!SERVICE_KEY) {
   console.log("SUPABASE_SERVICE_KEY がまだ無いので、日報の取り込みは行いません。");
@@ -104,13 +106,22 @@ async function put(rows) {
   }
 }
 
+// いま入っている中で、いちばん古いもののid
+async function oldest(kind) {
+  const r = await sb(`discord_posts?kind=eq.${kind}&select=message_id&order=message_id.asc&limit=1`);
+  if (!r.ok) return null;
+  const rows = await r.json();
+  return rows[0] ? rows[0].message_id : null;
+}
+
 async function run(room) {
   const have = await already(room.kind);
-  const limit = have ? RECENT : BACKFILL_MAX;
-  const floor = have ? null : new Date(BACKFILL_FROM).getTime();
+  const digging = !have || MORE;                       // さかのぼる回かどうか
+  const limit = digging ? BACKFILL_MAX : RECENT;
+  const floor = digging ? new Date(BACKFILL_FROM).getTime() : null;
 
   const rows = [];
-  let before = null;
+  let before = (MORE && have) ? await oldest(room.kind) : null;
   while (rows.length < limit) {
     const batch = await page(room.id, before);
     if (!batch.length) break;
@@ -120,7 +131,8 @@ async function run(room) {
     if (batch.length < 100) break;
   }
   await put(rows);
-  console.log(`${room.label}：${rows.length}件（${have ? "新しい分を取り直し" : "初回なのでさかのぼり"}／すでに ${have}件）`);
+  const how = !have ? "初回なのでさかのぼり" : (MORE ? "古い分をさかのぼり" : "新しい分を取り直し");
+  console.log(`${room.label}：${rows.length}件（${how}／すでに ${have}件）`);
 }
 
 let bad = 0;
