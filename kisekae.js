@@ -63,8 +63,9 @@
     root.appendChild(el("p","note","カミングスーン。デザインは変わるかもしれません。"));
     var g1 = el("div","ks-grid");
     K.free.forEach(function(o){
-      var c = card(o, wearing===o.id ? "えらんでいます" : "準備中", false, true);
-      c.addEventListener("click", function(){ wearing=o.id; save(WEAR_KEY,wearing); render(); });
+      // 準備中のあいだは、えらべないようにしておく
+      var c = card(o, wearing===o.id ? "これで入ります" : "準備中", false, true);
+      c.disabled = true;
       g1.appendChild(c);
     });
     root.appendChild(g1);
@@ -92,7 +93,7 @@
     }
 
     // メタ空間へ
-    var go = el("a","btn","この服でメタ空間に入る");
+    var go = el("a","btn","メタ空間に入る");
     go.href = metaUrl(); go.target="_blank"; go.rel="noopener";
     root.appendChild(go);
     root.appendChild(el("p","note","顔や髪は、メタ空間の「アバターをつくる・編集する」でととのえられます。"));
