@@ -80,6 +80,52 @@
     return sg;
   }
 
+  // 合言葉の打ち方のゆれをそろえる（大文字・全角・前後の空白）
+  function norm(s){
+    return (s||"").trim()
+      .replace(/[Ａ-Ｚａ-ｚ０-９]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0); })
+      .replace(/[\s　]/g,"")
+      .toLowerCase();
+  }
+  // ハッシュから期を探す
+  function termByHash(hash){
+    var hit=null;
+    B.terms.forEach(function(t){ if(t.hash===hash) hit=t; });
+    return hit;
+  }
+  // 期をまちがえた人が、合言葉を入れ直すところ（ホームのいちばん下）
+  function changeTermRow(){
+    var wrap=h("div");
+    var btn=h("button",{type:"button",class:"sgbtn",text:"入れ直す"});
+    wrap.appendChild(h("div",{class:"signrow"},[
+      h("span",{class:"sgname",text:"期がちがうときは、合言葉を入れ直せます"}),
+      btn
+    ]));
+    btn.addEventListener("click",function(){
+      btn.disabled=true;
+      var c=h("div",{class:"card"});
+      c.appendChild(h("div",{class:"chead"},[h("span",{text:"合言葉を入れ直す"})]));
+      c.appendChild(h("p",{class:"meta-l",text:"ご自分の期の合言葉を入れてください。入れ直すと、画面がその期のものに変わります。"}));
+      var inp=h("input",{type:"text",class:"bu-code",placeholder:"合言葉",autocapitalize:"off",autocorrect:"off",spellcheck:"false"});
+      var msg=h("p",{class:"note-s"});
+      var ok=h("button",{type:"button",class:"btn",text:"入れ直す",onclick:function(){
+        var v=norm(inp.value);
+        if(!v){ msg.textContent="合言葉を入れてください"; return; }
+        ok.disabled=true;
+        sha256(v).then(function(hash){
+          ok.disabled=false;
+          var hit=termByHash(hash);
+          if(hit){ openUp(hit.no); window.BUApp.paint(); window.BUApp.show("home"); }
+          else { msg.textContent="合言葉がちがうようです"; }
+        });
+      }});
+      c.appendChild(inp); c.appendChild(ok); c.appendChild(msg);
+      wrap.appendChild(c);
+      inp.focus();
+    });
+    return wrap;
+  }
+
   // RMC側の画面のいちばん上に出す一行（ブライトアップだけの人に、ここが別の場所だと分かるように）
   function rmcNote(){
     var home=document.getElementById("home");
@@ -116,16 +162,12 @@
     var msg=h("p",{class:"note-s"});
     var btn=h("button",{type:"button",class:"btn",text:"開く",onclick:function(){
       // 大文字で打っても、全角で打っても通るようにそろえる
-      var v=(inp.value||"").trim()
-        .replace(/[Ａ-Ｚａ-ｚ０-９]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0); })
-        .replace(/[\s　]/g,"")
-        .toLowerCase();
+      var v=norm(inp.value);
       if(!v){ msg.textContent="合言葉を入れてください"; return; }
       btn.disabled=true;
       sha256(v).then(function(hash){
         btn.disabled=false;
-        var hit=null;
-        B.terms.forEach(function(t){ if(t.hash===hash) hit=t; });
+        var hit=termByHash(hash);
         if(hit){ openUp(hit.no); window.BUApp.paint(); window.BUApp.show("home"); }
         else { msg.textContent="合言葉がちがうようです"; }
       },function(){ btn.disabled=false; msg.textContent="開けませんでした。通信を確かめてください"; });
@@ -561,6 +603,9 @@
     // RMCにも入っている人は、ここから合言葉を入れるとRMC側も開く
     if(!inRMC()) root.appendChild(addRMCRow());
     else root.appendChild(h("div",{class:"signrow"},[h("span",{class:"sgname",text:"RMCも開いています（上の切り替えから）"})]));
+
+    // 期をまちがえて入れた人が、自分で直せるように
+    root.appendChild(changeTermRow());
   }
 
   // ───────── 予定 ─────────
