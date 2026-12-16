@@ -139,6 +139,14 @@ async function run(room) {
 }
 
 let bad = 0;
+// どのbotで読んでいるか（部屋が読めない時の手がかり）
+try {
+  const me = await (await dc("/users/@me")).json();
+  const gs = await (await dc("/users/@me/guilds")).json();
+  console.log(`読み取り役：${me.username}（${me.id}）／入っているサーバー：` +
+    (Array.isArray(gs) ? gs.map(g => g.name).join("・") : "読めませんでした"));
+} catch { /* 分からなくても取り込みは続ける */ }
+
 for (const room of ROOMS) {
   try { await run(room); }
   catch (e) { bad++; console.error(`${room.label}：${e.message}`); }
