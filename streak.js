@@ -81,7 +81,10 @@
       if(s.now>0){
         t.appendChild(el("p","sl","つづけて日報を出しています"));
         if(s.writtenToday) t.appendChild(el("p","note-s","今日の分は出しました。"));
-        else t.appendChild(el("p","warnline","今日はまだ出していません（出すと"+(s.now+1)+"日目）"));
+        else {
+          t.appendChild(el("p","warnline","今日はまだ出していません"));
+          t.appendChild(el("p","note-s","今日出すと"+(s.now+1)+"日目です。"));
+        }
       } else if(s.total>0){
         t.appendChild(el("p","sl","出していません"));
         t.appendChild(el("p","note-s","最後に出したのは"+md(s.last)+"です。今日出すと、また1日目から。"));
