@@ -29,12 +29,15 @@
     var cur=0;
     if(start!==null){ var n=start; while(has[n]){ cur++; n--; } }
 
+    var lastNo = nums.length ? nums[nums.length-1] : null;
     return {
       total: nums.length,
       now: cur,
       best: best,
       writtenToday: !!has[today],
-      last: nums.length ? ymd(new Date(nums[nums.length-1]*86400000)) : null
+      // 最後に出した日から今日までの日数（今日出していれば0、昨日までなら1）
+      gap: lastNo===null ? null : (today - lastNo),
+      last: lastNo===null ? null : ymd(new Date(lastNo*86400000))
     };
   }
 
@@ -68,17 +71,19 @@
     var wrap=el("div","streak");
     load(opt).then(function(s){
       wrap.textContent="";
+      // 連続が途切れている時は、大きい数字を「何日間出していないか」に変えて色も変える
+      var broken = (s.now===0 && s.total>0);
+      wrap.className = "streak" + (broken ? " off" : "");
       var n=el("div","snum");
-      n.appendChild(el("b",null,String(s.now)));
+      n.appendChild(el("b",null,String(broken ? s.gap : s.now)));
       n.appendChild(el("small",null,"日"));
       var t=el("div","stx");
       if(s.now>0){
         t.appendChild(el("p","sl","つづけて日報を出しています"));
-        t.appendChild(el("p","note-s", s.writtenToday
-          ? "今日の分も出しました。"
-          : "今日の分を出すと、"+(s.now+1)+"日目です。"));
+        if(s.writtenToday) t.appendChild(el("p","note-s","今日の分は出しました。"));
+        else t.appendChild(el("p","warnline","今日はまだ出していません（出すと"+(s.now+1)+"日目）"));
       } else if(s.total>0){
-        t.appendChild(el("p","sl","連続はいったん途切れています"));
+        t.appendChild(el("p","sl","出していません"));
         t.appendChild(el("p","note-s","最後に出したのは"+md(s.last)+"です。今日出すと、また1日目から。"));
       } else {
         t.appendChild(el("p","sl","まだ日報がありません"));

@@ -61,6 +61,13 @@ main{padding:12px 20px 24px}
 .streak .stx{min-width:0}
 .streak .sl{margin:0;font-size:15px;font-weight:700;line-height:1.35}
 .streak .stx .note-s{margin:2px 0 0}
+.streak .warnline{margin:2px 0 0;font-size:13px;font-weight:700;color:var(--warn)}
+.streak.off{background:var(--warn-bg)}
+.streak.off .snum{color:var(--warn);border-right-color:#E6D5C4}
+/* ブライトアップ側は、共通の印のワインレッドで出す（テラコッタはネイビーに合わないため） */
+body.bu .streak.off{background:#F5EBEC}
+body.bu .streak.off .snum{color:#6B1E2E;border-right-color:#E0D7C6}
+body.bu .streak .warnline{color:#6B1E2E}
 .chead button.when{border:0;background:none;font:inherit;font-weight:500;color:var(--tint-d);font-size:12px;cursor:pointer;padding:0}
 
 /* アーカイブ（サムネ付き） */
