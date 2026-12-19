@@ -533,6 +533,17 @@
 
     if(!alum) root.appendChild(meetCard());
 
+    // 日報のつづき（何日つづけて出したか。修了生には出さない）
+    if(!alum && window.RMCStreak){
+      var sc=h("div",{class:"card streakcard"});
+      sc.appendChild(h("div",{class:"chead"},[
+        h("span",{text:"日報のつづき"}),
+        h("button",{type:"button",class:"when",text:"わたしの記録 ›",onclick:function(){ window.BUApp.show("mylog"); }})
+      ]));
+      sc.appendChild(RMCStreak.box({bu:true}));
+      root.appendChild(sc);
+    }
+
     // ボタン
     var tiles=h("div",{class:"tiles"});
     function tile(text,fn,main){ tiles.appendChild(h("button",{type:"button",class:"tile"+(main?" main":""),text:text,onclick:fn})); }

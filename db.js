@@ -70,6 +70,20 @@
         return { shown:shown, hidden:hidden };
       });
     },
+    // 連続日数を数えるための、日付だけの取り出し（本文は読まないので古い分まで見られる）
+    dates: function(kind){
+      if(!DB.sb || !DB.user) return Promise.resolve([]);
+      var posts = DB.sb.from("discord_posts").select("message_id,posted_at")
+        .eq("kind",kind).order("posted_at",{ascending:false}).limit(3000)
+        .then(function(r){ return r.error ? [] : (r.data||[]); }, function(){ return []; });
+      var hid = DB.sb.from("hidden_posts").select("message_id")
+        .then(function(r){ return r.error ? [] : (r.data||[]); }, function(){ return []; });
+      return Promise.all([posts,hid]).then(function(res){
+        var off={}; res[1].forEach(function(h){ off[h.message_id]=1; });
+        return res[0].filter(function(p){ return !off[p.message_id]; })
+                     .map(function(p){ return p.posted_at; });
+      });
+    },
     // 日報ではないもの（お知らせ・コメント）を記録から外す。Discordの投稿は消えない
     hide: function(messageId){
       if(!DB.sb || !DB.user) return Promise.resolve();

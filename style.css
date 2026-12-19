@@ -52,6 +52,17 @@ main{padding:12px 20px 24px}
 .note{margin:6px 0 0;font-size:12px;color:var(--sub)}
 .note-s{font-size:12px;color:var(--sub);margin:4px 0 0}
 
+/* 日報のつづき（何日つづけて出したか） */
+.streak{display:flex;align-items:center;gap:14px;background:var(--tint-bg);border-radius:14px;padding:14px}
+.streak:empty{display:none}
+.streak .snum{flex:0 0 auto;min-width:54px;padding-right:14px;border-right:1px solid #E0D7C6;display:flex;align-items:baseline;justify-content:center;gap:2px;color:var(--tint-d)}
+.streak .snum b{font-family:var(--serif);font-size:34px;font-weight:500;line-height:1}
+.streak .snum small{font-size:12px}
+.streak .stx{min-width:0}
+.streak .sl{margin:0;font-size:15px;font-weight:700;line-height:1.35}
+.streak .stx .note-s{margin:2px 0 0}
+.chead button.when{border:0;background:none;font:inherit;font-weight:500;color:var(--tint-d);font-size:12px;cursor:pointer;padding:0}
+
 /* アーカイブ（サムネ付き） */
 .rows{list-style:none;margin:0;padding:0}
 .rows li{border-bottom:1px solid var(--line)}

@@ -71,6 +71,21 @@
   var w1=link("chip","メタ空間に入る",D.community[1].url||"#"); var w2=link("chip","朝・夜活の部屋",roomUrl(D.roomIds.morning)); var w3=link("chip","作業会の部屋",roomUrl(D.roomIds.work));
   [w1,w2,w3].forEach(function(x){x.style.textDecoration="none";wr.appendChild(x);}); wc.appendChild(wr);
 
+  // 日報のつづき（何日つづけて出したか。数えるのは streak.js）
+  (function(){
+    if(!window.RMCStreak) return;
+    var sc=el("div","card streakcard");
+    var sh=el("div","chead"); sh.appendChild(el("span",null,"日報のつづき"));
+    var sa=el("a","when","わたしの記録 ›"); sa.href="#mylog";
+    sa.addEventListener("click",function(e){ e.preventDefault(); go("mylog"); });
+    sh.appendChild(sa); sc.appendChild(sh);
+    var holder=el("div"); sc.appendChild(holder);
+    function draw(){ holder.textContent=""; holder.appendChild(RMCStreak.box({})); }
+    draw();
+    if(window.RMCDB){ RMCDB.on("auth",draw); RMCDB.on("rep",draw); }
+    document.getElementById("home").insertBefore(sc, document.getElementById("tiles"));
+  })();
+
   // 4つのボタン（日報・月報・予定・メタ・動画教材・Discord）
   var tiles=document.getElementById("tiles");
   function tile(text,onclick,main){var b=el("button","tile"+(main?" main":""),text);b.type="button";b.addEventListener("click",onclick);tiles.appendChild(b);}

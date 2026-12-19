@@ -90,6 +90,10 @@
                      : "この端末の中に残しています。"));
     root.appendChild(where);
 
+    // 連続日数は、日報のときだけ（月報・面談前シートは日ごとではないので出さない）
+    if((state.kind==="nippo"||state.kind==="bu-nippo") && window.RMCStreak)
+      root.appendChild(RMCStreak.box({bu:!!opt.bu}));
+
     var body=el("div"); root.appendChild(body);
 
     Promise.all([
