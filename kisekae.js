@@ -13,6 +13,23 @@
   var wearing = load(WEAR_KEY, K.free[0].id);
   var owned = load(OWNED_KEY, []);
 
+  // 12/22〜12/31はお試し（1月1日に0から数えなおす）。本番は2027-01から、お店は2027-02オープン。
+  // それまでは見るだけで、買えない。
+  var TRIAL_FROM = "2026-12-22", START = "2027-01", SHOP_OPEN = "2027-02";
+  function ymdNow(){ var d=new Date();
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function ymNow(){ return ymdNow().slice(0,7); }
+  function trial(){ return ymdNow() >= TRIAL_FROM && ymNow() < START; }
+  function counting(){ return ymNow() >= START; }
+  function shopOpen(){ return ymNow() >= SHOP_OPEN; }
+
+  // ためた点（置き場から読む。読めていないあいだは null）
+  var earned = null;
+  function syncPoints(){
+    var DB = window.RMCDB; if(!DB || !DB.points || !counting()) return;
+    DB.points.total().then(function(n){ if(n!=null && n!==earned){ earned=n; render(); } }, function(){});
+  }
+
   // 売り物は、お店の表（Supabase）が読めればそれを使い、読めなければファイルのまま。
   // 管理画面で変えた内容が、ここに出る。
   var items = K.items;
@@ -27,7 +44,7 @@
   }
 
   function priceOf(id){ for(var i=0;i<items.length;i++) if(items[i].id===id) return items[i].price||0; return 0; }
-  function points(){ return K.points - owned.reduce(function(s,id){ return s+priceOf(id); },0); }
+  function points(){ return (earned==null ? K.points : earned) - owned.reduce(function(s,id){ return s+priceOf(id); },0); }
   function has(id){ return owned.indexOf(id)>=0; }
 
   // 服の絵。Space に置いてあるものをそのまま見せる
@@ -54,9 +71,24 @@
     root.textContent = "";
 
     var pt = el("p","ks-points");
-    pt.appendChild(el("span",null,"持っているポイント　"));
-    pt.appendChild(el("b",null,points()+" pt"));
-    root.appendChild(pt);
+    if(trial()){
+      pt.appendChild(el("b",null,"お店は2月オープン"));
+      root.appendChild(pt);
+      root.appendChild(el("p","note","いまはお試し期間です。点は1月1日に0から数えなおして、たまった点で2月から服が買えます。"));
+    } else if(!counting()){
+      pt.appendChild(el("b",null,"お店は2月オープン"));
+      root.appendChild(pt);
+      root.appendChild(el("p","note","ポイントは1月1日から数えはじめます。たまった点で、2月から服が買えます。"));
+    } else if(!shopOpen()){
+      pt.appendChild(el("span",null,"ためた点　"));
+      pt.appendChild(el("b",null,points()+" pt"));
+      root.appendChild(pt);
+      root.appendChild(el("p","note","お店は2月オープンです。1月はたまっていくのを見る月で、服はまだ買えません。"));
+    } else {
+      pt.appendChild(el("span",null,"ためた点　"));
+      pt.appendChild(el("b",null,points()+" pt"));
+      root.appendChild(pt);
+    }
 
     // いまある服（ぜんぶ無料）
     root.appendChild(el("h2","sec first","服"));
@@ -72,7 +104,9 @@
 
     // ポイントで買う服
     root.appendChild(el("h2","sec","ポイントで買える服"));
-    if(!items.length){
+    if(!shopOpen()){
+      root.appendChild(el("p","note","2月オープンです。1月はポイントがたまっていくのを見る月で、服はまだ買えません。"));
+    } else if(!items.length){
       root.appendChild(el("p","note","準備中です。新しい服ができたら、ここに並びます。"));
     } else {
       var g2 = el("div","ks-grid");
@@ -81,6 +115,7 @@
         var c = card(o, mine ? (wearing===o.id?"着ています":"持っています") : o.price+" pt", poor);
         c.addEventListener("click", function(){
           if(mine){ wearing=o.id; save(WEAR_KEY,wearing); render(); return; }
+          if(!shopOpen()){ alert("きせかえのお店は2月オープンです。"); return; }
           if(points() < o.price) return;
           if(!confirm(o.label+" を "+o.price+" pt で買いますか？")) return;
           owned = owned.concat([o.id]); save(OWNED_KEY, owned);
@@ -117,7 +152,8 @@
          + "&owned=" + encodeURIComponent(mine.join(","));
   }
 
-  document.addEventListener("rmc-screen", function(e){ if(e.detail==="kisekae"){ render(); syncItems(); } });
+  document.addEventListener("rmc-screen", function(e){ if(e.detail==="kisekae"){ render(); syncItems(); syncPoints(); } });
   render();
   syncItems();
+  syncPoints();
 })();

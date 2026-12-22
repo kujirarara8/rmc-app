@@ -1,4 +1,4 @@
-:root{--ink:#2C2C2A;--sub:#6B6762;--line:#E8E1D4;--soft:#F5EBEC;--tint:#6B1E2E;--tint-d:#551725;--tint-bg:#F5EBEC;--warn:#C06838;--warn-bg:#FAEFE6;--bg:#FAF6EC;--outer:#F1E9DA;--serif:Georgia,"Times New Roman","Hiragino Mincho ProN",serif}
+:root{--ink:#2C2C2A;--sub:#6B6762;--line:#E8E1D4;--soft:#F5EBEC;--tint:#6B1E2E;--cardline:#EFE7E8;--tint-d:#551725;--tint-bg:#F5EBEC;--warn:#C06838;--warn-bg:#FAEFE6;--bg:#FCFAF4;--outer:#F1E9DA;--serif:Georgia,"Times New Roman","Hiragino Mincho ProN",serif}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--outer)}
 body{max-width:540px;margin:0 auto;min-height:100vh;background:var(--bg);color:var(--ink);font-family:-apple-system,"system-ui","Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;font-size:14px;line-height:1.6;padding-bottom:calc(72px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
@@ -226,7 +226,7 @@ body.locked .top,body.locked main,body.locked .tabs{visibility:hidden}
 
 /* ===== ブライトアップ ===== */
 /* 色を差し替えるだけで、カード・ボタン・予定などは同じ部品が使える */
-body.bu{--tint:#1C2C44;--tint-d:#132038;--tint-bg:#ECEFF5;--bg:#FCF7F2;--outer:#EFE9E0;--soft:#F3F1EC;--line:#E4DFD6}
+body.bu{--tint:#1C2C44;--cardline:#E3E7EE;--tint-d:#132038;--tint-bg:#ECEFF5;--bg:#FDFBF8;--outer:#EFE9E0;--soft:#F3F1EC;--line:#E4DFD6}
 body.bu .brand{color:var(--tint-d)}
 /* ワインレッドは2つに共通の印。BU側は上の帯で入れる */
 body.bu .top{border-bottom:2px solid #6B1E2E}
@@ -391,3 +391,34 @@ body.bu .next .nd{border-right-color:#CCD4E0}
 /* どちらに入っていますか？の2つのボタンは、そのサービスの色にする */
 .entry-card .grid2 .btn{background:#FAF6EC;color:#6B1E2E}
 .entry-card .grid2 .btn.sub{background:#1C2C44;color:#FCF7F2}
+
+/* ポイント（ホームのカードと、くわしくの画面） */
+.ptcard .streak{margin-bottom:8px}
+.pt-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0;font-size:12px;color:var(--sub)}
+.pt-line .pt-go{color:var(--tint-d);text-decoration:none;font-weight:500;white-space:nowrap}
+.ptlist li{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.ptlist li.off{color:var(--sub)}
+.ptlist .pn{min-width:0}
+.ptlist .pp{flex:0 0 auto;font-family:var(--serif);font-size:16px;color:var(--tint-d);white-space:nowrap}
+.ptlist li.off .pp{color:var(--sub)}
+
+/* 白を基本にして、大事なところだけ色を付ける（2026-12-22）
+   ・かたまりの区切りは細い線のまま。箱にはしない（箱だらけにしないため）
+   ・白い箱にするのは「次の予定」と「日報・ポイントの数字」だけ
+   ・大きい数字と主なボタンだけが濃い色（RMC＝ワインレッド／BU＝濃紺）
+   ・ひとことの説明だけ、うすい色の小さい箱に入れる */
+.next{background:#fff;border:1px solid var(--cardline)}
+.streak:not(.off){background:#fff;border:1px solid var(--cardline)}
+#road-home .next{background:transparent;border:0;border-radius:0;padding:0}
+/* うすい色の面はなるべく置かず、白＋細い線にする（箱の中に箱を作らない） */
+.btn.sub{background:#fff;border:1px solid var(--cardline)}
+.next .btn.sub,.wk>li.now .btn.sub{background:#fff}
+.tile{background:#fff;border:1px solid var(--cardline)}
+.tile.main{background:var(--tint);border-color:var(--tint)}
+.chip{background:#fff;border:1px solid var(--cardline)}
+.chip.on{background:var(--tint);border-color:var(--tint)}
+.bu-xnote{background:#fff}
+.streak:not(.off) .snum{border-right-color:var(--cardline)}
+.streak:not(.off) .snum b{color:var(--tint);font-size:30px}
+.streak:not(.off) .stx .sl{color:var(--ink);font-weight:600}
+.streak:not(.off) .stx .note-s:last-child{margin-top:4px}

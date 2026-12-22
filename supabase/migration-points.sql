@@ -1,13 +1,16 @@
--- ポイント制度（2026-12-17 はなさん「go」。判断シートの推奨どおり）
+-- ポイント制度（2026-12-18 はなさん決定。10点単位・月報250点の形）
 --
--- 点のもと
---   月報を出す          15点（その月に1回でも出していれば）
---   添削に出す           5点（1日1回まで。QRで押す）
---   日報を出す           1点 × 日数（上限20点）
---   Zoomに出る           2点（1日1回まで。QRで押す）
---   クラスメイトへの返信  1点 × 件数（上限10点）
+-- 点のもと（1月の満点は840点）
+--   月報を出す          250点（その月に1回でも出していれば）
+--   日報を出す           10点 × 日数（上限200点＝20日）
+--   添削に出す           50点（1日1回まで。QRで押す）
+--   Zoomに出る           20点（1日1回まで。QRで押す）
+--   クラスメイトへの返信  10点 × 件数（上限100点）
 --
+-- 服のねだんは3段：小物100点・ふつうの服300点・限定の服800点。
 -- 月が変わると今月の点は0から。買った服のための「ためた点」は別に数えるので消えない。
+-- ためた点は2027-01から数える（過去の日報13,667件・月報1,170件まで点にすると、
+-- 長くいる人が初日から数千点になって、服が全部買えてしまうため）。
 -- 日報・月報・返信は、すでにDiscordから取り込んでいるものを数えるだけ。手で入れる所は無い。
 --
 -- Supabaseの SQL Editor に貼って実行する。何度流しても壊れない書き方にしてある。
@@ -99,8 +102,8 @@ language sql stable security definer set search_path = public, auth as $$
              where i.user_id = uid and i.provider = 'discord'
              limit 1) as did
   )
-  -- 日報：出した日の数。1日1点で、20点まで
-  select 'nippo'::text, c.n, least(c.n, 20)
+  -- 日報：出した日の数。1日10点で、200点まで
+  select 'nippo'::text, c.n, least(c.n * 10, 200)
     from (
       select count(distinct ((p.posted_at at time zone 'Asia/Tokyo')::date))::int as n
         from public.discord_posts p, me
@@ -112,8 +115,8 @@ language sql stable security definer set search_path = public, auth as $$
                             and h.message_id = p.message_id)
     ) c
   union all
-  -- 月報：その月に1回でも出していれば15点（複数の月をまとめて見るときは月の数ぶん）
-  select 'geppo', c.n, c.n * 15
+  -- 月報：その月に1回でも出していれば250点（複数の月をまとめて見るときは月の数ぶん）
+  select 'geppo', c.n, c.n * 250
     from (
       select count(distinct to_char((p.posted_at at time zone 'Asia/Tokyo'), 'YYYY-MM'))::int as n
         from public.discord_posts p, me
@@ -125,8 +128,8 @@ language sql stable security definer set search_path = public, auth as $$
                             and h.message_id = p.message_id)
     ) c
   union all
-  -- クラスメイトへの返信：1件1点で、10点まで
-  select 'henshin', c.n, least(c.n, 10)
+  -- クラスメイトへの返信：1件10点で、100点まで
+  select 'henshin', c.n, least(c.n * 10, 100)
     from (
       select count(*)::int as n
         from public.discord_replies r, me
@@ -135,8 +138,8 @@ language sql stable security definer set search_path = public, auth as $$
          and (r.posted_at at time zone 'Asia/Tokyo')::date <  m2
     ) c
   union all
-  -- Zoomに出た：1日2点
-  select 'zoom', c.n, c.n * 2
+  -- Zoomに出た：1日20点
+  select 'zoom', c.n, c.n * 20
     from (
       select count(distinct ((t.at at time zone 'Asia/Tokyo')::date))::int as n
         from public.point_taps t
@@ -145,8 +148,8 @@ language sql stable security definer set search_path = public, auth as $$
          and (t.at at time zone 'Asia/Tokyo')::date <  m2
     ) c
   union all
-  -- 添削に出した：1日5点
-  select 'tensaku', c.n, c.n * 5
+  -- 添削に出した：1日50点
+  select 'tensaku', c.n, c.n * 50
     from (
       select count(distinct ((t.at at time zone 'Asia/Tokyo')::date))::int as n
         from public.point_taps t
@@ -171,11 +174,18 @@ $$;
 revoke execute on function public.my_points(text) from public, anon;
 grant  execute on function public.my_points(text) to authenticated;
 
--- ためた点（はじめからの合計。服はここから買う。月が変わっても消えない）
+-- ためた点（2027-01からの合計。服はここから買う。月が変わっても消えない）
+-- 月ごとに数えて足す。まとめて1回で数えると、日報・返信の上限が全期間で1回しかかからない。
 create or replace function public.my_points_all() returns integer
 language sql stable security definer set search_path = public as $$
-  select coalesce(sum(pt), 0)::int
-    from public.points_of(auth.uid(), date '2025-01-01', date '2100-01-01')
+  select coalesce(sum(p.pt), 0)::int
+    from generate_series(
+           date '2027-01-01',
+           greatest(date '2027-01-01',
+                    date_trunc('month', (now() at time zone 'Asia/Tokyo'))::date),
+           interval '1 month') g(m),
+         lateral public.points_of(auth.uid(), g.m::date,
+                                  (g.m + interval '1 month')::date) p
 $$;
 revoke execute on function public.my_points_all() from public, anon;
 grant  execute on function public.my_points_all() to authenticated;
@@ -201,7 +211,7 @@ language sql stable security definer set search_path = public, auth as $$
   ),
   nip as (
     select p.user_id,
-           least(count(distinct ((d.posted_at at time zone 'Asia/Tokyo')::date)), 20)::int as pt
+           least(count(distinct ((d.posted_at at time zone 'Asia/Tokyo')::date)) * 10, 200)::int as pt
       from people p
       join public.discord_posts d on d.discord_id = p.did and d.kind = 'nippo'
       cross join win
@@ -213,7 +223,7 @@ language sql stable security definer set search_path = public, auth as $$
   ),
   gep as (
     select p.user_id,
-           (count(distinct to_char((d.posted_at at time zone 'Asia/Tokyo'), 'YYYY-MM')) * 15)::int as pt
+           (count(distinct to_char((d.posted_at at time zone 'Asia/Tokyo'), 'YYYY-MM')) * 250)::int as pt
       from people p
       join public.discord_posts d on d.discord_id = p.did and d.kind = 'geppo'
       cross join win
@@ -224,7 +234,7 @@ language sql stable security definer set search_path = public, auth as $$
      group by p.user_id
   ),
   hen as (
-    select p.user_id, least(count(*), 10)::int as pt
+    select p.user_id, least(count(*) * 10, 100)::int as pt
       from people p
       join public.discord_replies r on r.discord_id = p.did
       cross join win
@@ -235,9 +245,9 @@ language sql stable security definer set search_path = public, auth as $$
   tap as (
     select p.user_id,
            (count(distinct case when t.kind = 'zoom'
-                                then (t.at at time zone 'Asia/Tokyo')::date end) * 2
+                                then (t.at at time zone 'Asia/Tokyo')::date end) * 20
           + count(distinct case when t.kind = 'tensaku'
-                                then (t.at at time zone 'Asia/Tokyo')::date end) * 5)::int as pt
+                                then (t.at at time zone 'Asia/Tokyo')::date end) * 50)::int as pt
       from people p
       join public.point_taps t on t.user_id = p.user_id
       cross join win
@@ -262,3 +272,17 @@ $$;
 revoke execute on function public.class_board(text) from public, anon;
 grant  execute on function public.class_board(text) to authenticated;
 grant  execute on function public.class_board(text) to service_role;
+
+-- ⑥ お試し期間（2026-12-22〜12-31） --------------------------------------
+-- 1月の本番前に、点が入るところを受講生に見てもらうための仮運転。
+-- ・数えるのは 12/22 から 12/31 まで（それより前の日報・月報は入らない）。
+-- ・ここで入った点は「ためた点」には入らない（my_points_all は 2027-01 から数えるため）。
+--   つまり 1月1日に 0 から数えなおしになる。お試しの点で服は買えない。
+-- ・1月1日になると、アプリは my_points（その月）に切り替わるので、この関数は使わなくなる。
+create or replace function public.my_points_trial()
+returns table (kind text, n integer, pt integer)
+language sql stable security definer set search_path = public as $$
+  select * from public.points_of(auth.uid(), date '2026-12-22', date '2027-01-01')
+$$;
+revoke execute on function public.my_points_trial() from public, anon;
+grant  execute on function public.my_points_trial() to authenticated;

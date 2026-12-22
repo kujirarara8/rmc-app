@@ -51,6 +51,36 @@
     }
   };
 
+  // ───────── ポイント（読むだけ。数えるのは置き場の中の my_points） ─────────
+  // 日報・月報・返信はDiscordから取り込んだ分を自動で、Zoomと添削はQRで押した分を数える。
+  // ログインしていない時・置き場に表がまだ無い時は null を返す（画面は「1月から」と出す）。
+  DB.points = {
+    // 今月（または "2027-01" のような月）の内訳。[{kind,n,pt},…]
+    mine: function(ym){
+      if(!DB.sb || !DB.user) return Promise.resolve(null);
+      return DB.sb.rpc("my_points", { ym: ym || null })
+        .then(function(r){ return r.error ? null : (r.data||[]); }, function(){ return null; });
+    },
+    // お試し期間（2026-12-22〜12-31）の分だけ。1月1日からは使わない
+    trial: function(){
+      if(!DB.sb || !DB.user) return Promise.resolve(null);
+      return DB.sb.rpc("my_points_trial")
+        .then(function(r){ return r.error ? null : (r.data||[]); }, function(){ return null; });
+    },
+    // ためた点（2027-01からの合計。服はここから買う）
+    total: function(){
+      if(!DB.sb || !DB.user) return Promise.resolve(null);
+      return DB.sb.rpc("my_points_all")
+        .then(function(r){ return r.error ? null : (r.data|0); }, function(){ return null; });
+    },
+    // QRで押す（ev＝その回の合言葉。同じ回を二度押しても増えない）
+    tap: function(ev, kind){
+      if(!DB.sb || !DB.user) return Promise.reject(new Error("ログインしてください"));
+      return DB.sb.from("point_taps").upsert({ user_id: DB.user.id, ev: String(ev), kind: kind })
+        .then(function(r){ if(r.error) throw r.error; emit("points"); });
+    }
+  };
+
   // ───────── Discordに貼った日報・月報（読むだけ） ─────────
   // 入れるのは1時間ごとに動く読み取り役（scripts/nippo.mjs）。ここからは自分の分しか読めない。
   // ログインしていない時・読めなかった時は、空っぽを返す。
