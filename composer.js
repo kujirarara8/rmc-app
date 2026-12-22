@@ -89,32 +89,71 @@
   }
 
   // ============ 日報 ============
-  var SLOTS=["朝活","am","pm","夜活"];
+  var SLOTS=["🎧","朝活","am","pm","夜活"];
+  var SEED={"🎧":["ラジオ/教材"]};   // 新しい日を開いたとき、はじめから入れておくもの
   var PRESET=["フィード制作","フィード投稿","リール制作","リール投稿","ストーリーズ投稿","撮影","制作","梱包・発送","広告の確認","授業・教材","添削会に参加","資材調査","事務作業"];
   var NS="rmc-nippo-v1", nipCache={};
   var nip=null;
   function useNippo(bu){
     NS = bu ? "bu-nippo-v1" : "rmc-nippo-v1";
-    if(!nipCache[NS]) nipCache[NS]=load(NS,{name:"",day:"today",slot:"am",today:{},tomorrow:{},notes:"",compass:""});
+    if(!nipCache[NS]) nipCache[NS]=migrate(load(NS,null));
     nip=nipCache[NS];
   }
-  useNippo(false);
+  // 前の形（今日・明日の2つだけ）を、日付ごとの形に移す。中身は捨てない
+  function migrate(v){
+    var base={name:"",sel:todayKey(),slot:"am",days:{},notes:"",compass:"",words:[]};
+    if(!v) return base;
+    base.name=v.name||""; base.notes=v.notes||""; base.compass=v.compass||"";
+    base.words=v.words||[]; base.slot=v.slot||"am";
+    if(v.days){ base.days=v.days; base.sel=v.sel||todayKey(); return base; }
+    if(v.today && Object.keys(v.today).length) base.days[todayKey()]=v.today;
+    if(v.tomorrow && Object.keys(v.tomorrow).length) base.days[shiftKey(1)]=v.tomorrow;
+    return base;
+  }
   function nsave(){save(NS,nip);}
-  function dateLabel(offset){
-    var d=new Date();d.setDate(d.getDate()+offset);
-    return (d.getMonth()+1)+" / "+d.getDate()+" （ "+DOW[d.getDay()]+" ）";
+
+  // ---- 日付まわり（YYYY-MM-DD で持つ。並べ替えも比較も文字のままできる） ----
+  function keyOf(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function shiftKey(n){ var d=new Date(); d.setDate(d.getDate()+n); return keyOf(d); }
+  function addDays(key,n){ var p=key.split("-"); var d=new Date(+p[0],+p[1]-1,+p[2]); d.setDate(d.getDate()+n); return keyOf(d); }
+  function labelOf(key){ var p=key.split("-"); var d=new Date(+p[0],+p[1]-1,+p[2]); return (d.getMonth()+1)+" / "+d.getDate()+" （ "+DOW[d.getDay()]+" ）"; }
+  function shortLabel(key){ var p=key.split("-"); var d=new Date(+p[0],+p[1]-1,+p[2]); return (d.getMonth()+1)+"/"+d.getDate()+"（"+DOW[d.getDay()]+"）"; }
+  // ブライトアップには🎧（RMCのラジオ）は出さない
+  function isBU(){ return NS==="bu-nippo-v1"; }
+  function slots(){ return isBU()? SLOTS.slice(1) : SLOTS; }
+  function dayData(key,create){
+    if(!nip.days[key]){
+      if(!create) return null;
+      // ラジオ/教材は今日とこれからの日だけ最初から入れる。
+      // 過ぎた日を見にきただけで日報に混ざらないようにするため
+      var o={};
+      if(key>=todayKey() && !isBU()) for(var s in SEED) o[s]=SEED[s].map(function(t){return {t:t,done:false};});
+      nip.days[key]=o; nsave();
+    }
+    return nip.days[key];
+  }
+  function hasAny(key){
+    var d=nip.days[key]; if(!d) return false;
+    for(var s in d) if((d[s]||[]).length) return true;
+    return false;
+  }
+  // 出す日＝昨日・今日・明日と、いま開いている日のうち、中身があるもの
+  function outDays(){
+    var set={};
+    [shiftKey(-1),shiftKey(0),shiftKey(1),nip.sel].forEach(function(k){ if(hasAny(k)) set[k]=1; });
+    return Object.keys(set).sort();
   }
   function nippoText(){
     var out=[];
     if(nip.name&&nip.name.trim())out.push(nip.name.trim(),"");
     var SEP="┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈";
-    [["today",0],["tomorrow",1]].forEach(function(p){
-      var data=nip[p[0]],blocks=[];
-      SLOTS.forEach(function(s){
+    outDays().forEach(function(key){
+      var data=nip.days[key],blocks=[];
+      slots().forEach(function(s){
         var items=data[s]||[];
         if(items.length){blocks.push(s);items.forEach(function(it){blocks.push((it.done?"✔︎":"◻︎")+it.t);});}
       });
-      if(blocks.length){out.push(dateLabel(p[1]));out=out.concat(blocks);out.push("");}
+      if(blocks.length){out.push("__ "+labelOf(key)+" __");out=out.concat(blocks);out.push("");}
     });
     var tail=[];
     if(nip.compass&&String(nip.compass).trim())tail.push("2週間コンパス Day"+String(nip.compass).trim());
@@ -126,6 +165,9 @@
     opt=opt||{}; useNippo(!!opt.bu);
     var re=function(){ renderNippo(root,opt); };
     root.textContent="";
+    if(slots().indexOf(nip.slot)<0) nip.slot="am";
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(nip.sel||"")) nip.sel=todayKey();
+
     var box=h("div",{class:"card"});
     box.appendChild(h("div",{class:"chead"},[h("span",{text:"自己紹介（1行）"})]));
     box.appendChild(textField("お名前・ショップ名など（毎回同じなので端末に残ります）",function(){return nip.name;},function(v){nip.name=v;nsave();refresh();},{ph:"例）〇〇のみさきです"}));
@@ -133,26 +175,47 @@
 
     var c2=h("div",{class:"card"});
     c2.appendChild(h("div",{class:"chead"},[h("span",{text:"やること・やったこと"})]));
+
+    function go(k){ nip.sel=k; nsave(); re(); }
+    c2.appendChild(h("div",{class:"dayrow"},[
+      h("button",{type:"button",class:"dnav","aria-label":"前の日へ",text:"‹",onclick:function(){go(addDays(nip.sel,-1));}}),
+      h("button",{type:"button",class:"dnow",text:labelOf(nip.sel),"aria-label":labelOf(nip.sel)+"。押すと今日へ戻ります",onclick:function(){go(todayKey());}}),
+      h("button",{type:"button",class:"dnav","aria-label":"次の日へ",text:"›",onclick:function(){go(addDays(nip.sel,1));}})
+    ]));
     var seg=h("div",{class:"seg"});
-    [["today","今日"],["tomorrow","明日"]].forEach(function(p){
-      seg.appendChild(h("button",{type:"button",class:nip.day===p[0]?"on":"",onclick:function(){nip.day=p[0];nsave();re();},text:p[1]}));
+    [[-1,"昨日"],[0,"今日"],[1,"明日"]].forEach(function(p){
+      var k=shiftKey(p[0]);
+      seg.appendChild(h("button",{type:"button",class:nip.sel===k?"on":"",onclick:function(){go(k);},text:p[1]}));
     });
     c2.appendChild(seg);
-    var sseg=h("div",{class:"seg"});
-    SLOTS.forEach(function(s){sseg.appendChild(h("button",{type:"button",class:nip.slot===s?"on":"",onclick:function(){nip.slot=s;nsave();re();},text:s}));});
-    c2.appendChild(h("p",{class:"flabel",text:"いつの分？"}));c2.appendChild(sseg);
-    c2.appendChild(h("p",{class:"flabel",text:"タップで追加"}));
-    c2.appendChild(chipRow(PRESET,function(t){addItem(t);}));
-    var custom=h("input",{type:"text",placeholder:"自分の言葉で追加"});
-    var addBtn=h("button",{type:"button",class:"chip on",text:"追加",onclick:function(){if(custom.value.trim()){addItem(custom.value.trim());}}});
-    c2.appendChild(h("div",{class:"addrow"},[custom,addBtn]));
-    function addItem(t){
-      var data=nip[nip.day];(data[nip.slot]=data[nip.slot]||[]).push({t:t,done:nip.day==="today"});
+
+    var data=dayData(nip.sel,true);
+    function addItem(t,remember){
+      // 昨日までの分は「やったこと」なので✓付き、今日とこれからの分は「やること」なので空のまま
+      (data[nip.slot]=data[nip.slot]||[]).push({t:t,done:nip.sel<todayKey()});
+      if(remember){
+        nip.words=nip.words||[];
+        var i=nip.words.indexOf(t); if(i>=0) nip.words.splice(i,1);
+        nip.words.unshift(t); if(nip.words.length>24) nip.words.length=24;
+      }
       nsave();re();
     }
-    // 追加済みの一覧
-    var data=nip[nip.day],any=false;
-    SLOTS.forEach(function(s){
+
+    var sseg=h("div",{class:"seg"});
+    slots().forEach(function(s){sseg.appendChild(h("button",{type:"button",class:nip.slot===s?"on":"",onclick:function(){nip.slot=s;nsave();re();},text:s}));});
+    c2.appendChild(h("p",{class:"flabel",text:"どの時間の分？"}));c2.appendChild(sseg);
+    c2.appendChild(h("p",{class:"flabel",text:"タップで追加"}));
+    c2.appendChild(chipRow(PRESET,function(t){addItem(t);}));
+    if(nip.words&&nip.words.length){
+      c2.appendChild(h("p",{class:"flabel",text:"前に書いた言葉"}));
+      c2.appendChild(chipRow(nip.words,function(t){addItem(t);}));
+    }
+    var custom=h("input",{type:"text",placeholder:"自分の言葉で追加"});
+    var addBtn=h("button",{type:"button",class:"chip on",text:"追加",onclick:function(){if(custom.value.trim()){addItem(custom.value.trim(),true);}}});
+    c2.appendChild(h("div",{class:"addrow"},[custom,addBtn]));
+
+    var any=false;
+    slots().forEach(function(s){
       var items=data[s]||[];if(!items.length)return;any=true;
       c2.appendChild(h("p",{class:"slotname",text:s}));
       var ul=h("ul",{class:"items"});
@@ -165,6 +228,16 @@
       c2.appendChild(ul);
     });
     if(!any)c2.appendChild(h("p",{class:"note-s",text:"上のボタンを押すと、ここに並びます。○を押すと「やった」になります。"}));
+
+    var written=Object.keys(nip.days).filter(hasAny).sort().reverse();
+    if(written.length>1){
+      c2.appendChild(h("p",{class:"flabel",text:"書いた日"}));
+      var wrow=h("div",{class:"chips"});
+      written.slice(0,14).forEach(function(k){
+        wrow.appendChild(h("button",{type:"button",class:"chip"+(k===nip.sel?" on":""),onclick:function(){go(k);},text:shortLabel(k)}));
+      });
+      c2.appendChild(wrow);
+    }
     root.appendChild(c2);
 
     var c3=h("div",{class:"card"});
@@ -177,6 +250,8 @@
     root.appendChild(c3);
 
     var c4=h("div",{class:"card"});
+    var days=outDays();
+    c4.appendChild(h("p",{class:"note-s",text:days.length?"出るのは "+days.map(shortLabel).join("・")+" の分です":"まだ何も入っていません"}));
     var dest = opt.bu ? {label:"日報タスク部屋",url:buRoom("nippo")} : "日報タスク部屋";
     var ob=outputBox(nippoText,dest,function(text){
       if(nip.name&&nip.name.trim()&&window.RMCDB) RMCDB.setMyName(nip.name.trim());
@@ -184,7 +259,9 @@
     });
     c4.appendChild(ob);root.appendChild(c4);
     function refresh(){ob.refresh();}
-    root.appendChild(h("button",{type:"button",class:"btn sub",text:"入力を空にする",onclick:function(){if(confirm("今日の入力を空にします。自己紹介は残ります。")){nip.today={};nip.tomorrow={};nip.notes="";nip.compass="";nsave();re();}}}));
+    root.appendChild(h("button",{type:"button",class:"btn sub",text:shortLabel(nip.sel)+"の分を空にする",onclick:function(){
+      if(confirm(shortLabel(nip.sel)+" に入れたものを空にします。ひとことと自己紹介は残ります。")){delete nip.days[nip.sel];nsave();re();}
+    }}));
   }
 
   // ============ 月報 ============

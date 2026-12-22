@@ -422,3 +422,8 @@ body.bu .next .nd{border-right-color:#CCD4E0}
 .streak:not(.off) .snum b{color:var(--tint);font-size:30px}
 .streak:not(.off) .stx .sl{color:var(--ink);font-weight:600}
 .streak:not(.off) .stx .note-s:last-child{margin-top:4px}
+
+/* 日報：日付を選ぶ行（2026-12-22。昨日・前日の分も書けるようにした） */
+.dayrow{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.dayrow .dnav{flex:0 0 44px;min-height:44px;border:1px solid var(--cardline);background:#fff;border-radius:8px;font:inherit;font-size:20px;line-height:1;color:var(--tint);cursor:pointer}
+.dayrow .dnow{flex:1;min-height:44px;border:1px solid var(--cardline);background:#fff;border-radius:8px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}
