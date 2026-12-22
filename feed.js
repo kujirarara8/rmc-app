@@ -3,6 +3,18 @@ window.RMC = window.RMC || {};
 window.RMC.__feed = {
  "archives": [
   {
+   "date": "2026-12-21",
+   "posted": "2026-12-22",
+   "title": "おとよ授業　「ジャーナリングで『自分の本質』を知る」",
+   "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/jIF6zOPftRM5/lesson/8R0fBKQBFY0M"
+  },
+  {
+   "date": "2026-12-20",
+   "posted": "2026-12-22",
+   "title": "しほ授業「改めて、分析について学んでみよう」",
+   "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/oD0BVKOUNDfc/lesson/38ZQhSeVcOKD"
+  },
+  {
    "date": "2026-12-09",
    "posted": "2026-12-11",
    "title": "はな添削会",
@@ -234,18 +246,6 @@ window.RMC.__feed = {
    "posted": "2026-06-25",
    "title": "【売り上げ回復!!】売れる商品の考え方",
    "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/jIF6zOPftRM5/lesson/xB1BlnVTsvzU"
-  },
-  {
-   "date": "2026-06-24",
-   "posted": "2026-06-25",
-   "title": "しほ授業【AI基礎授業】",
-   "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/oD0BVKOUNDfc/lesson/HaKjEzOsqtUv"
-  },
-  {
-   "date": "2026-06-13",
-   "posted": "2026-06-15",
-   "title": "はな添削会",
-   "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/3JrVuvRfDNQi/lesson/YnwLH1KM340N"
   }
  ],
  "month": "2026年12月",
