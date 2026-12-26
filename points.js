@@ -57,6 +57,16 @@
                          p==="trial" ? Promise.resolve(0) : DB.points.total() ]);
   }
 
+  // 点が出せない理由
+  function why(){
+    var DB=window.RMCDB;
+    if(DB && DB.needLogin()) return { t:"ログインすると点が見られます", login:true,
+      s: phase()==="trial" ? "いまはお試し中です。日報・月報は、ログインする前に出した分も数えています"
+                           : "日報・月報は、ログインする前に出した分も数えています" };
+    if(DB && !DB.settled) return { t:"読み込んでいます" };
+    return { t:"ポイントを読み込めませんでした", s:"通信を確かめて、もう一度ひらいてください" };
+  }
+
   // ホームに出す1かたまり（日報のつづきと同じ形にして、2枚並んでも浮かないようにする）
   function card(){
     var c = el("div","card ptcard");
@@ -92,12 +102,23 @@
       box.appendChild(n); box.appendChild(t);
     }
 
+    // 点が読めない時：ログインしていない／つながらない／読み込み中 を分けて出す
+    function locked(){
+      var w=why();
+      box.textContent="";
+      var n=el("div","snum"); n.appendChild(el("b",null,"–")); n.appendChild(el("small",null,"点"));
+      var t=el("div","stx");
+      t.appendChild(el("p","sl",w.t));
+      if(w.s) t.appendChild(el("p","note-s",w.s));
+      if(w.login) t.appendChild(RMCDB.loginButton());
+      box.appendChild(n); box.appendChild(t);
+    }
     function fill(){
       if(phase()==="before"){ waiting(); return; }
       fetchRows().then(function(r){
-        if(r[0]==null){ waiting(); return; }   // ログイン前・置き場にまだ表が無い時
+        if(r[0]==null){ locked(); return; }
         draw(r[0], r[1]);
-      }, waiting);
+      }, locked);
     }
     fill();
     if(window.RMCDB){ RMCDB.on("auth",fill); RMCDB.on("points",fill); }
@@ -142,6 +163,10 @@
 
     function waiting(){
       headLine("1月","1","ポイント","1月1日から数えはじめます","12月までの日報・月報は点にしません");
+      rules();
+    }
+    // 何をすると何点か（自分の点が出せない時に見せる）
+    function rules(){
       list.textContent="";
       ORDER.forEach(function(k){
         var pt = k==="geppo" ? "250" : k==="nippo" ? "10" : k==="tensaku" ? "50" : k==="zoom" ? "20" : "10";
@@ -172,11 +197,23 @@
           + "きせかえの服はためた点で買えます（お店は2月オープン）。";
     }
 
+    function locked(){
+      var w=why();
+      headLine("ポイント","–",phase()==="trial" ? "お試し中のポイント" : "今月のポイント",w.t,w.s||"");
+      if(w.login) hb.appendChild(RMCDB.loginButton());
+      rules();
+    }
+
     if(phase()==="before"){ waiting(); return; }
-    fetchRows().then(function(r){
-      if(r[0]==null){ waiting(); return; }
-      draw(r[0], r[1]);
-    }, waiting);
+    function fill(){
+      fetchRows().then(function(r){
+        if(r[0]==null){ locked(); return; }
+        draw(r[0], r[1]);
+      }, locked);
+    }
+    fill();
+    // 直接この画面を開いた時は、ログインの確認が終わってからもう一度出す
+    if(window.RMCDB && !RMCDB.settled && RMCDB.ready) RMCDB.ready.then(fill);
   }
 
   window.RMCPoints = { card: card, renderDetail: renderDetail, phase: phase, full: FULL };

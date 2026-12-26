@@ -40,7 +40,7 @@
     steps.appendChild(step("1","ブラウザ右上の「⋮」を押します"));
   }
   steps.appendChild(step("2","「ホーム画面に追加」を選びます ","M4 4h16v16H4zM12 8v8M8 12h8"));
-  steps.appendChild(step("3","右上の「追加」を押します。ホーム画面に緑の「RMC」ができます"));
+  steps.appendChild(step("3","右上の「追加」を押します。ホーム画面にワインレッドの「RMC」ができます"));
   steps.appendChild(step("4","これからは、そのアイコンから開いてください"));
   card.appendChild(steps);
   btn.addEventListener("click",function(){

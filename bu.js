@@ -533,7 +533,7 @@
         ])
       ]));
       if(next.note) nc.appendChild(h("p",{class:"nt",text:next.note}));
-      nc.appendChild(link("zoom","ズームリンク部屋をひらく",room(B.roomIds.zoom)));
+      nc.appendChild(link("zoom",next.roomLabel||"ズームリンク部屋をひらく",room(next.roomId||B.roomIds.zoom)));
     } else {
       nc.appendChild(h("p",{class:"lab",text:"次の予定"}));
       nc.appendChild(h("p",{class:"tt",text:"いまの予定はすべて終わりました"}));
@@ -614,7 +614,8 @@
     if(!alum){
       root.appendChild(h("h2",{class:"sec",text:"お知らせ"}));
       var ul=h("ul",{class:"plain"});
-      (B.notices||[]).forEach(function(t){ ul.appendChild(h("li",{text:t})); });
+      var ns=RMCDB.live(B.notices); ns.forEach(function(t){ ul.appendChild(h("li",{text:t.text||t})); });
+      if(!ns.length) ul.appendChild(h("li",{text:"いまのお知らせはありません"}));
       root.appendChild(ul);
     }
 

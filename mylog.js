@@ -1,5 +1,5 @@
 // 「わたしの記録」画面。自分が出した日報・月報を、新しい順に見る。
-// 2とおりある：Discordの部屋に貼ったもの（1時間ごとに自動で入る）と、このアプリで作った控え。
+// 2とおりある：Discordの部屋に貼ったもの（数時間おきに自動で入る）と、このアプリで作った控え。
 // 置き場は db.js（鍵が入っていればSupabase、無ければこの端末の中）。
 (function(){
   var DOW=["日","月","火","水","木","金","土"];
@@ -106,7 +106,8 @@
 
       if(!mine.length && !posts.length && !all.hidden.length){
         body.appendChild(el("p","note-s", fromDiscord
-          ? "まだ何もありません。Discordの"+ROOM[state.kind]+"に出すと、1時間ほどでここに残ります。"
+          ? (RMCDB.user ? "まだ何もありません。Discordの"+ROOM[state.kind]+"に出すと、数時間後にここに残ります。"
+                        : "まだ何もありません。Discordでログインすると、"+ROOM[state.kind]+"に出した"+kindLabel+"がここに出ます。")
           : "まだ控えがありません。「"+kindLabel+"」を作ると、ここに残ります。"));
         return;
       }

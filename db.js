@@ -23,6 +23,21 @@
     setMyName: function(n){ save(LS.name,n); }
   };
 
+  // お知らせのうち、いま出す分だけ（from〜until。どちらも無ければいつも出す）
+  DB.live = function(list){
+    var d=new Date(), t=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    return (list||[]).filter(function(x){ return !(x.from && t<x.from) && !(x.until && t>x.until); });
+  };
+
+  // ログインしていないことが確かな時だけ true（読み込み中・つながらない時は false）
+  DB.settled = false;
+  DB.needLogin = function(){ return !!(DB.settled && DB.sb && !DB.user); };
+  DB.loginButton = function(){
+    var b=document.createElement("button"); b.type="button"; b.className="sgbtn loginbtn"; b.textContent="Discordでログイン";
+    b.addEventListener("click",function(){ DB.signIn(); });
+    return b;
+  };
+
   // ───────── きせかえのお店（みんな共通。管理者だけが変えられる） ─────────
   // ほかの置き場とちがって、これは「人ごと」ではなく全員で同じものを見る。
   // 読めなかったときは null を返す。呼ぶ側は kisekae-data.js の items を使う。
@@ -82,7 +97,7 @@
   };
 
   // ───────── Discordに貼った日報・月報（読むだけ） ─────────
-  // 入れるのは1時間ごとに動く読み取り役（scripts/nippo.mjs）。ここからは自分の分しか読めない。
+  // 入れるのは自動更新の読み取り役（予約は15分ごとだが、実際に動くのは数時間おき）（scripts/nippo.mjs）。ここからは自分の分しか読めない。
   // ログインしていない時・読めなかった時は、空っぽを返す。
   DB.discordPosts = {
     // 一度に取って、記録に出す分（shown）と、外した分（hidden）に分ける
@@ -255,6 +270,7 @@
 
   if(!CLOUD){
     useLocal();
+    DB.settled = true;
     DB.ready = Promise.resolve();
   } else {
     useLocal(); // 読み込みが終わるまでは端末の中で動かす
@@ -275,15 +291,15 @@
             DB.user={ id:u.id, name:m.global_name||m.full_name||m.name||m.user_name||"RMC生", avatar:m.avatar_url||"" };
             var store=cloudStore(sb);
             DB.favorites=store.favorites; DB.reports=store.reports; DB.meetups=store.meetups;
-            return liftLocal(store).then(function(){ emit("auth"); emit("fav"); emit("rep"); emit("meet"); });
+            return liftLocal(store).then(function(){ DB.settled=true; emit("auth"); emit("fav"); emit("rep"); emit("meet"); });
           }
-          DB.user=null; useLocal(); emit("auth");
+          DB.user=null; useLocal(); DB.settled=true; emit("auth");
           return Promise.resolve();
         }
         sb.auth.onAuthStateChange(function(_e,session){ apply(session); });
         return sb.auth.getSession().then(function(r){ return apply(r.data&&r.data.session); });
       })
-      .catch(function(){ useLocal(); });   // 通信できない時も、端末の中で動く
+      .catch(function(){ useLocal(); DB.settled=true; emit("auth"); });   // 通信できない時も、端末の中で動く
   }
 
   window.RMCDB = DB;

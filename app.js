@@ -125,7 +125,8 @@
   })();
 
   // お知らせ
-  var nu=document.getElementById("notices"); D.notices.forEach(function(t){nu.appendChild(el("li",null,t));});
+  var nu=document.getElementById("notices"); var ns=RMCDB.live(D.notices); ns.forEach(function(t){nu.appendChild(el("li",null,t.text||t));});
+  if(!ns.length) nu.appendChild(el("li",null,"いまのお知らせはありません"));
 
   // チャット（Discordの部屋）
   var rl=document.getElementById("rooms");
@@ -143,7 +144,7 @@
 
   // 掲示板
   var pb=document.getElementById("posts");
-  D.posts.forEach(function(p){var a=el("article","post");a.appendChild(el("span","tag",p.tag));a.appendChild(el("h3",null,p.title));a.appendChild(el("p",null,p.body));pb.appendChild(a);});
+  RMCDB.live(D.posts).forEach(function(p){var a=el("article","post");a.appendChild(el("span","tag",p.tag));a.appendChild(el("h3",null,p.title));a.appendChild(el("p",null,p.body));pb.appendChild(a);});
 
   // 予定
   document.getElementById("month-title").textContent=D.month+"の授業・添削会・月報会";
@@ -182,7 +183,7 @@
       out.addEventListener("click",function(){ RMCDB.signOut().then(function(){ drawSign(); }); });
       signRow.appendChild(out);
     } else {
-      signRow.appendChild(el("span","sgname","お気に入り・記録を端末の中に残しています"));
+      signRow.appendChild(el("span","sgname","ログインすると、ポイントと日報のつづきが出ます"));
       var inb=el("button","sgbtn","Discordでログイン"); inb.type="button";
       inb.addEventListener("click",function(){ RMCDB.signIn(); });
       signRow.appendChild(inb);
