@@ -81,12 +81,14 @@
     return wrap;
   }
   function todayKey(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-  function thisMonthKey(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
+  function ymOf(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
+  // どの月の月報か。提出は毎月25日〜翌月5日なので、25日からはその月、24日までは前の月の分にする
   function monthKey(){
-    var s=(D.report&&D.report.start)||"";
-    if(/^\d{4}-\d{2}/.test(s)) return s.slice(0,7);
-    var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+    var d=new Date();
+    return ymOf(d.getDate()>=25 ? d : new Date(d.getFullYear(),d.getMonth()-1,1));
   }
+  // 面談前シートの月（修了したあとの最後の面談では、最後の月のまま）
+  function sheetKey(){ return window.BUModule&&BUModule.sheetMonth ? BUModule.sheetMonth() : ymOf(new Date()); }
 
   // ============ 日報 ============
   var SLOTS=["🎧","朝活","am","pm","夜活"];
@@ -105,12 +107,28 @@
     if(!v) return base;
     base.name=v.name||""; base.notes=v.notes||""; base.compass=v.compass||"";
     base.words=v.words||[]; base.slot=v.slot||"am";
+    base.at=v.at||0; base.day=v.day||""; base.prevNotes=v.prevNotes||null;
     if(v.days){ base.days=v.days; base.sel=v.sel||todayKey(); return base; }
     if(v.today && Object.keys(v.today).length) base.days[todayKey()]=v.today;
     if(v.tomorrow && Object.keys(v.tomorrow).length) base.days[shiftKey(1)]=v.tomorrow;
     return base;
   }
-  function nsave(){save(NS,nip);}
+  function nsave(){nip.at=Date.now();if(!nip.day)nip.day=todayKey();save(NS,nip);}
+  // 日付が変わってから開いたら、今日の日報に切り替える。前の日のひとことは取っておき、ボタンで戻せる。
+  // 夜中に日付をまたいで書いている途中で消えないよう、最後にさわってから3時間たつまでは切り替えない
+  function isStale(){
+    if(!nip) return false;
+    if(!nip.day) return nip.sel!==todayKey();     // この仕組みの前から使っている人（ひとことは残す）
+    return nip.day!==todayKey() && Date.now()-nip.at>=3*3600000;   // day＝いま書いている日報の日
+  }
+  function rollDay(){
+    if(!isStale()) return;
+    if(nip.day && nip.notes && nip.notes.trim()){
+      nip.prevNotes={key:nip.day,text:nip.notes};
+      nip.notes="";
+    }
+    nip.sel=nip.day=todayKey(); nsave();
+  }
 
   // ---- 日付まわり（YYYY-MM-DD で持つ。並べ替えも比較も文字のままできる） ----
   function keyOf(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
@@ -161,9 +179,18 @@
     if(tail.length){out.push(SEP);out=out.concat(tail);}
     return out.join("\n").replace(/\n+$/,"");
   }
-  function renderNippo(root,opt){
+  var lastNippo=null;
+  // アプリを開いたまま日をまたいだ時も、戻ってきたら今日に切り替える
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden||!lastNippo||lastNippo.root.offsetParent===null) return;
+    if(isStale()) renderNippo(lastNippo.root,lastNippo.opt);
+  });
+  // keep：書いている途中の描き直し（日付は切り替えない）
+  function renderNippo(root,opt,keep){
     opt=opt||{}; useNippo(!!opt.bu);
-    var re=function(){ renderNippo(root,opt); };
+    lastNippo={root:root,opt:opt};
+    if(!keep) rollDay();
+    var re=function(){ renderNippo(root,opt,true); };
     root.textContent="";
     if(slots().indexOf(nip.slot)<0) nip.slot="am";
     if(!/^\d{4}-\d{2}-\d{2}$/.test(nip.sel||"")) nip.sel=todayKey();
@@ -244,6 +271,9 @@
     c3.appendChild(h("div",{class:"chead"},[h("span",{text:"ひとこと・気づき"})]));
     var ta=textField("",function(){return nip.notes;},function(v){nip.notes=v;nsave();refresh();},{area:true,ph:"今日の気づき、できなかったこと、ひとこと など"});
     c3.appendChild(ta);
+    if(nip.prevNotes && !(nip.notes&&nip.notes.trim()))
+      c3.appendChild(chipRow([shortLabel(nip.prevNotes.key)+"のひとことを戻す"],function(){
+        nip.notes=nip.prevNotes.text;nip.prevNotes=null;nsave();re();}));
     c3.appendChild(chipRow(["【今日の気づき】","【できなかったこと】","【ひとこと】","今日はここまでやれた！"],function(t){
       nip.notes=(nip.notes?nip.notes+"\n":"")+t+(t.charAt(0)==="【"?"\n":"");nsave();re();}));
     if(!opt.bu) c3.appendChild(stepField("2週間コンパス（参加中の人だけ・Day）",function(){return nip.compass;},function(v){nip.compass=v;nsave();refresh();},refresh));
@@ -266,17 +296,31 @@
 
   // ============ 月報 ============
   var GS="rmc-geppo-v1", gCache={}, g=null, GBU=false;
-  function useGeppo(bu){
+  function useGeppo(bu,keep){
     GBU=!!bu; GS = bu ? "bu-sheet-v1" : "rmc-geppo-v1";
     if(!gCache[GS]) gCache[GS]=load(GS,{name:"",f:{},good:"",bad:"",improve:"",nextDo:"",last:""});
     g=gCache[GS];
+    if(!keep||!g.month) rollMonth();              // 書いている途中の描き直しでは切り替えない
   }
-  useGeppo(false);
+  // 月が変わったら入力欄を新しくする。前の月の売上と、立てた目標は引き継ぐ
+  function rollMonth(){
+    var k=GBU?sheetKey():monthKey();
+    if(g.month===k) return;
+    if(g.month){
+      save(GS+":"+g.month,g);                     // 前の月の入力は端末に残しておく
+      var o=g.f||{}, f={};
+      [["sales","prevSales"],["nextSales","goalSales"],["nextFeed","feedGoal"],["nextReel","reelGoal"],["nextStory","storyGoal"]]
+        .forEach(function(p){ if(o[p[0]]!=null&&o[p[0]]!=="") f[p[1]]=o[p[0]]; });
+      g={name:g.name||"",f:f,good:"",bad:"",improve:"",nextDo:"",last:"",carried:Object.keys(f).length>0};
+    }
+    // この仕組みの前に入れた数字は、何月分か分からないので消さずに確かめてもらう
+    else if(!GBU && Object.keys(g.f||{}).some(function(x){return g.f[x]!=null&&g.f[x]!=="";})) g.check=true;
+    g.month=k; gCache[GS]=g; gsave();
+  }
   function gsave(){save(GS,g);}
   function gv(k){return num(g.f[k]);}
   function monthNum(){
-    if(GBU) return new Date().getMonth()+1;
-    var m=(D.report.month||"").match(/(\d+)/);return m?+m[1]:new Date().getMonth()+1;
+    return +g.month.slice(5,7);
   }
   function mark(actual,goal){if(actual==null||goal==null)return "";return actual>=goal?"◯":"×";}
   function geppoText(){
@@ -317,9 +361,9 @@
     if(g.last&&g.last.trim()){L.push("","【最後に】",g.last.trim());}
     return L.join("\n").replace(/\n+$/,"");
   }
-  function renderGeppo(root,opt){
-    opt=opt||{}; useGeppo(!!opt.bu);
-    var reg=function(){ renderGeppo(root,opt); };
+  function renderGeppo(root,opt,keep){
+    opt=opt||{}; useGeppo(!!opt.bu,keep);
+    var reg=function(){ renderGeppo(root,opt,true); };
     root.textContent="";
     var M=monthNum(),N=M===12?1:M+1;
     var refresh=function(){ob&&ob.refresh();},ob=null;
@@ -335,6 +379,8 @@
 
     var c2=h("div",{class:"card"});
     c2.appendChild(h("div",{class:"chead"},[h("span",{text:M+"月の売上"})]));
+    if(g.carried) c2.appendChild(h("p",{class:"note-s",text:"前の月に入れた売上と目標を、先に入れてあります。ちがう時は直してください。"}));
+    if(g.check) c2.appendChild(h("p",{class:"note-s",text:"前に入れた数字が残っています。"+M+"月分の数字か確かめてください。"}));
     c2.appendChild(h("div",{class:"grid2"},[money("目標（円）","goalSales"),money("実績（円）","sales")]));
     c2.appendChild(money("前の月の実績（円・あれば）","prevSales"));
     c2.appendChild(h("div",{class:"grid2"},[step("注文数","orders"),money("客単価（空なら自動）","avgPrice")]));
@@ -378,13 +424,13 @@
 
     var c9=h("div",{class:"card"});
     var gdest = opt.bu ? {label:"自分の個別部屋",url:buRoom("sheet")} : "月報報告部屋";
-    var gkey  = opt.bu ? thisMonthKey() : monthKey();
+    var gkey  = g.month;
     ob=outputBox(geppoText,gdest,function(text){
       if(g.name&&g.name.trim()&&window.RMCDB) RMCDB.setMyName(g.name.trim());
       return window.RMCDB ? RMCDB.reports.save(opt.bu?"bu":"geppo",gkey,text,{geppo:g}) : Promise.resolve();
     });c9.appendChild(ob);root.appendChild(c9);
     if(opt.bu&&!buRoom("sheet")) root.appendChild(h("p",{class:"note-s",text:"自分の個別部屋を「面談」のページで登録すると、ここから直接ひらけるようになります。"}));
-    root.appendChild(h("button",{type:"button",class:"btn sub",text:"入力を空にする",onclick:function(){if(confirm((opt.bu?"面談前シート":"月報")+"の入力を空にします。自己紹介は残ります。")){var nm=g.name;g={name:nm,f:{},good:"",bad:"",improve:"",nextDo:"",last:""};gCache[GS]=g;gsave();reg();}}}));
+    root.appendChild(h("button",{type:"button",class:"btn sub",text:"入力を空にする",onclick:function(){if(confirm((opt.bu?"面談前シート":"月報")+"の入力を空にします。自己紹介は残ります。")){var nm=g.name;g={name:nm,f:{},good:"",bad:"",improve:"",nextDo:"",last:"",month:g.month};gCache[GS]=g;gsave();reg();}}}));
   }
 
   window.RMCComposer={renderNippo:renderNippo,renderGeppo:renderGeppo};

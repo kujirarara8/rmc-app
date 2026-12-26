@@ -8,7 +8,13 @@
   var TRIAL_FROM = "2026-12-22";  // お試しが始まる日
   var START      = "2027-01";     // 本番。ためた点もここから
   var SHOP       = "2027-02";     // きせかえのお店がオープンする月
-  var FULL       = 840;           // 1ヶ月ぜんぶやったときの点
+  // 点を入れる仕組みができているもの。準備中のものは画面に「準備中」と出し、満点にも入れない
+  // （できたら true にするだけで、表示と満点がいっしょに変わる）
+  var READY = { geppo:true, nippo:true, tensaku:false, zoom:false, henshin:false };
+  var MAX   = { geppo:250, nippo:200, tensaku:null, zoom:null, henshin:100 };  // null は回数しだい
+  var ALLREADY = READY.tensaku && READY.zoom && READY.henshin;
+  var FULL  = ALLREADY ? 840      // 1ヶ月ぜんぶやったときの点
+            : Object.keys(READY).reduce(function(s,k){ return s+(READY[k] ? (MAX[k]||0) : 0); },0);
   var LABEL = { nippo:"日報を出した", geppo:"月報を出した", tensaku:"添削に出した",
                 zoom:"Zoomに出た", henshin:"クラスメイトへの返信" };
   var SHORT = { nippo:"日報", geppo:"月報", tensaku:"添削", zoom:"Zoom", henshin:"返信" };
@@ -67,7 +73,7 @@
       var n=el("div","snum"); n.appendChild(el("b",null,"1/1")); n.appendChild(el("small",null,"から"));
       var t=el("div","stx");
       t.appendChild(el("p","sl","ポイントは1月1日から"));
-      t.appendChild(el("p","note-s","日報・月報・添削・Zoom・クラスメイトへの返信でたまります"));
+      t.appendChild(el("p","note-s",(ALLREADY?"日報・月報・添削・Zoom・クラスメイトへの返信でたまります":"日報・月報でたまります。添削・Zoom・返信は準備中です")));
       t.appendChild(el("p","note-s","ためた点で、きせかえの服が買えます（お店は2月オープン）"));
       box.appendChild(n); box.appendChild(t);
     }
@@ -130,7 +136,7 @@
     function row(name,n,unit,pt,off){
       var li=el("li", off?"off":null);
       li.appendChild(el("span","pn", name + (n ? "　"+n+unit : "")));
-      li.appendChild(el("span","pp", pt + " 点"));
+      li.appendChild(el("span","pp", pt==null ? "準備中" : pt + " 点"));
       return li;
     }
 
@@ -140,8 +146,8 @@
       ORDER.forEach(function(k){
         var pt = k==="geppo" ? "250" : k==="nippo" ? "10" : k==="tensaku" ? "50" : k==="zoom" ? "20" : "10";
         var ex = k==="nippo" ? "（1日ごと・200点まで）" : k==="henshin" ? "（1件ごと・100点まで）"
-               : k==="geppo" ? "（その月に1回でも出せば）" : "（1日1回まで・QRで押す）";
-        list.appendChild(row(LABEL[k]+ex, 0, "", pt));
+               : k==="geppo" ? "（25日〜翌月5日に1回でも出せば）" : "（1日1回まで・QRで押す）";
+        list.appendChild(READY[k] ? row(LABEL[k]+ex, 0, "", pt) : row(LABEL[k], 0, "", null, true));
       });
       note.textContent = "1ヶ月ぜんぶやると"+FULL+"点です。ためた点で、きせかえの服が買えます（お店は2月オープン）。";
     }
@@ -158,7 +164,7 @@
       list.textContent="";
       ORDER.forEach(function(k){
         var r=by[k], n=r?(r.n|0):0, p=r?(r.pt|0):0;
-        list.appendChild(row(LABEL[k], n, UNIT[k], p, !n));
+        list.appendChild(READY[k] || n ? row(LABEL[k], n, UNIT[k], p, !n) : row(LABEL[k], 0, "", null, true));
       });
       note.textContent = trial
         ? "これは1月の本番前のお試しです。この点は「ためた点」には入らないので、服は買えません。1ヶ月ぜんぶやると"+FULL+"点になります。"

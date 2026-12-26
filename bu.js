@@ -53,7 +53,16 @@
     return t;
   }
   // 自分の期が終わっていれば修了生
-  function isAlum(){ var t=myTerm(); return !!(t && new Date()>parseD(t.end)); }
+  // その日の終わりまでは「まだ」とみなす
+  function past(s){ return new Date() >= new Date(parseD(s).getTime()+86400000); }
+  // 最後の面談が残っている期（meetUntil）は、それが終わるまで修了生の画面にしない
+  function isAlum(){ var t=myTerm(); return !!(t && past(t.meetUntil||t.end)); }
+  // 面談前シート・提出物の月。4ヶ月が終わったあとの最後の面談では、最後の月のまま
+  function sheetMonth(){
+    var t=myTerm(), d=new Date();
+    if(t && !t.alumni && past(t.end)) return t.end.slice(0,7);
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+  }
   // いま募集している（まだ始まっていない）期
   function comingTerm(){
     var now=new Date(), c=null;
@@ -188,12 +197,12 @@
   // ───────── 期の進み ─────────
   function progress(){
     var t=myTerm()||B.terms[0];
-    var s=parseD(t.start), e=parseD(t.end), now=new Date();
-    var all=(e-s)/86400000+1, done=(now-s)/86400000;
+    var s=parseD(t.start), e=new Date(parseD(t.end).getTime()+86400000), now=new Date();
+    var all=(e-s)/86400000, done=(now-s)/86400000;
     var pct=Math.max(0,Math.min(100,Math.round(done/all*1000)/10));
     var monthN=Math.min(B.months.length,Math.max(1,(now.getFullYear()-s.getFullYear())*12+(now.getMonth()-s.getMonth())+1));
     var left=Math.ceil((e-now)/86400000);
-    return { pct:pct, month:monthN, daysLeft:left, weeksLeft:Math.max(0,Math.ceil(left/7)), ended:now>e, started:now>=s };
+    return { pct:pct, month:monthN, daysLeft:left, weeksLeft:Math.max(0,Math.ceil(left/7)), ended:now>=e, started:now>=s };
   }
   function progressCard(){
     var p=progress(), m=B.months[p.month-1]||B.months[0], t=myTerm()||B.terms[0];
@@ -310,7 +319,7 @@
   }
 
   // ───────── 提出物 ─────────
-  function subKey(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
+  function subKey(){ return sheetMonth(); }
   function subList(){
     var all=load(LS.sub,{}), mine=all[subKey()]||{};
     var ul=h("ul",{class:"bu-check"});
@@ -494,7 +503,7 @@
     var p0=progress();
     root.appendChild(h("p",{class:"bu-who",text:alum
       ? (T.label+" 修了生　"+T.note)
-      : (T.label+"生　"+(p0.started?(p0.month+"ヶ月目／のこり"+p0.weeksLeft+"週間"):("開講は"+md(T.start))))}));
+      : (T.label+"生　"+(p0.ended?"4ヶ月が終わりました（最後の面談まで）":p0.started?(p0.month+"ヶ月目／のこり"+p0.weeksLeft+"週間"):("開講は"+md(T.start))))}));
 
     // はじめに1回だけ、RMCにも入っているかを聞く
 
@@ -676,6 +685,7 @@
 
   window.BUModule = {
     isOpen: isOpen,
+    sheetMonth: sheetMonth,
     inRMC: inRMC,
     rmcNote: rmcNote,
     renderGate: renderGate,
