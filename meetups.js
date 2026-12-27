@@ -12,6 +12,30 @@
   function blank(){ return { day:0, time:"22:00", minutes:60, place:"メタ空間", note:"" }; }
   var forms={ rmc:blank(), bu:blank() };
 
+  // Discordのお知らせのリンク（#meet＝RMC／#bu-meet＝ブライトアップ）で来た人を、「これからの募集」まで連れていく。
+  // 合言葉やログインが先に要る時は、済んだあとに連れていく。
+  var JUMP={ "meet":"rmc", "bu-meet":"bu" }, KEY="rmc.jump", want=null, focus=null, focusUntil=0;
+  function hashSide(){ return JUMP[(location.hash||"").slice(1)]||null; }
+  function remember(side){ try{ sessionStorage.setItem(KEY,side); }catch(_){} }
+  want=hashSide();
+  try{ want=want||sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); }catch(_){}
+  function openBoard(side){
+    if(side==="bu"){ window.BUApp.toBU(); window.BUApp.show("meta"); }
+    else { window.BUApp.toRMC(); window.RMCGo("meta"); }
+  }
+  function jump(){
+    var G=window.RMCGate, side=want;
+    if(!side || !G || !window.BUApp) return;
+    if(!(side==="bu"?G.buOpen():G.rmcOpen())) return;   // 合言葉がまだ。入れたら entry.js からもう一度呼ばれる
+    want=null;
+    if(hashSide()) try{ history.replaceState(null,"",side==="bu"?"#bu":"#meta"); }catch(_){}
+    openBoard(side);
+    (RMCDB.ready||Promise.resolve()).then(function(){ focus=side; focusUntil=Date.now()+5000; openBoard(side); });
+  }
+  function stopFocus(){ focus=null; }   // 自分で動かし始めたら、もう勝手に動かさない
+  ["touchstart","wheel","pointerdown","keydown"].forEach(function(ev){ window.addEventListener(ev,stopFocus,{passive:true}); });
+  window.addEventListener("hashchange",function(){ var s=hashSide(); if(s){ want=s; jump(); } });
+
   function times(){
     var out=[];
     for(var h=5;h<24;h++){ out.push(pad(h)+":00"); out.push(pad(h)+":30"); }
@@ -35,6 +59,7 @@
     function store(){ return bu ? RMCDB.buMeetups : RMCDB.meetups; }   // ログインすると中身が入れ替わるので、使う時に取る
     root.textContent="";
     var list=el("div");
+    root.appendChild(list);   // 出ている募集を先に、募集を出す欄はその下（2026-12-27 リンクから来た人がすぐ見つけられるように）
 
     // ── 募集を立てる ──
     var card=el("div","card");
@@ -43,7 +68,7 @@
     if(RMCDB.cloud && !RMCDB.user){
       card.appendChild(el("p","note-s","募集を出すには、Discordでログインしてください。みんなに見える掲示板なので、だれの募集か分かるようにしています。"));
       var si=el("button","btn","Discordでログインする"); si.type="button";
-      si.addEventListener("click",function(){ RMCDB.signIn(); });
+      si.addEventListener("click",function(){ remember(bu?"bu":"rmc"); RMCDB.signIn(); });
       card.appendChild(si);
     } else {
       card.appendChild(el("p","flabel","いつから"));
@@ -97,7 +122,12 @@
     root.appendChild(card);
 
     // ── 出ている募集 ──
-    root.appendChild(list);
+    if(RMCDB.cloud && !RMCDB.user){
+      var lc=el("div","card"), lh=el("div","chead"); lh.appendChild(el("span",null,"これからの募集")); lc.appendChild(lh);
+      lc.appendChild(el("p","note-s","ログインすると、いま出ている募集が見られます。"));
+      list.appendChild(lc);
+      return;
+    }
     store().list().then(function(rows){
       list.textContent="";
       var c=el("div","card");
@@ -107,7 +137,7 @@
       c.appendChild(h2);
 
       if(!rows.length){
-        c.appendChild(el("p","note-s","いまは募集がありません。上から出してみてください。だれかが「行く」を押してくれます。"));
+        c.appendChild(el("p","note-s","いまは募集がありません。下から出してみてください。だれかが「行く」を押してくれます。"));
       } else {
         var ul=el("ul","mlist");
         rows.forEach(function(m){
@@ -142,11 +172,12 @@
         c.appendChild(ul);
       }
       list.appendChild(c);
+      if(focus===(bu?"bu":"rmc") && Date.now()<focusUntil) list.scrollIntoView({block:"start"});
     }, function(){
       list.textContent="";
       list.appendChild(el("p","note-s","募集を読み込めませんでした。通信を確かめてください。"));
     });
   }
 
-  window.RMCMeetups = { render: render };
+  window.RMCMeetups = { render: render, jump: jump };
 })();

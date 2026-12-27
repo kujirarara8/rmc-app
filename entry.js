@@ -144,6 +144,7 @@
     }
     // 開いたばかりの側を、中身ごと描き直す
     if(side==="rmc" && window.RMCApp && window.RMCApp.refresh) window.RMCApp.refresh();
+    if(window.RMCMeetups) window.RMCMeetups.jump();   // 募集のリンクから来ていたら、そこへ
   }
 
   // 入ったあとに、もう片方を足すときに呼ぶ
@@ -164,5 +165,6 @@
       else window.BUApp.paint();
     }
     if(window.RMCApp && window.RMCApp.refresh) window.RMCApp.refresh();
+    if(window.RMCMeetups) window.RMCMeetups.jump();
   }
 })();
