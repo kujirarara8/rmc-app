@@ -505,6 +505,9 @@
       ? (T.label+" 修了生　"+T.note)
       : (T.label+"生　"+(p0.ended?"4ヶ月が終わりました（最後の面談まで）":p0.started?(p0.month+"ヶ月目／のこり"+p0.weeksLeft+"週間"):("開講は"+md(T.start))))}));
 
+    // 募集が出ている時だけ、いちばん上に出す
+    root.insertBefore(window.RMCMeetups.banner("bu"), root.firstChild);
+
     // はじめに1回だけ、RMCにも入っているかを聞く
 
     // 修了生には、まずここが終わったことを出す

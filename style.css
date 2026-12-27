@@ -430,3 +430,9 @@ body.bu .next .nd{border-right-color:#CCD4E0}
 .dayrow .dnav{flex:0 0 44px;min-height:44px;border:1px solid var(--cardline);background:#fff;border-radius:8px;font:inherit;font-size:20px;line-height:1;color:var(--tint);cursor:pointer}
 .dayrow .dnow{flex:1;min-height:44px;border:1px solid var(--cardline);background:#fff;border-radius:8px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}
 .bandcol .zl{white-space:nowrap}
+
+/* ホームのいちばん上の「これからの募集」 */
+.meetnow{margin-bottom:16px}
+.meetnow[hidden]{display:none}
+/* .card の余白なしが勝って、文字が枠にくっついていた */
+.card.next{padding:14px;border-radius:14px;border:1px solid var(--cardline)}

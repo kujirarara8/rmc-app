@@ -48,7 +48,8 @@ Deno.serve(async (req: Request) => {
     `🙋 **${name}さんが作業の仲間を募集中**\n` +
     `${when(String(m.starts_at), Number(m.minutes) || 60)}　/　${place}\n` +
     (note ? `「${note}」\n` : "") +
-    `アプリの「メタ空間」から「行く」を押せます → https://kujirarara8.github.io/rmc-app/${bu ? "#bu-meet" : "#meet"}`;
+    `ホーム画面のアプリを開くと、いちばん上に出ています\n` +
+    `アイコンがない方はこちら → https://kujirarara8.github.io/rmc-app/${bu ? "#bu-meet" : "#meet"}`;
 
   const res = await fetch(hook, {
     method: "POST",

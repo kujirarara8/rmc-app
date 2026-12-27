@@ -32,6 +32,39 @@
     openBoard(side);
     (RMCDB.ready||Promise.resolve()).then(function(){ focus=side; focusUntil=Date.now()+5000; openBoard(side); });
   }
+  // ホームのいちばん上に出す「これからの募集」。募集がある時だけ出る（2026-12-27）。
+  // スマホのホーム画面のアイコンは、Discordのリンクから開けずログインも別になるので、アイコンを開けばすぐ見えるようにする。
+  function alive(m){ return new Date(m.starts_at).getTime()+(m.minutes||60)*60000 > Date.now(); }
+  function fillBanner(box){
+    var side=box.dataset.side, turn=box._turn=(box._turn||0)+1;
+    if(RMCDB.cloud && !RMCDB.user){ box.hidden=true; return; }
+    (side==="bu"?RMCDB.buMeetups:RMCDB.meetups).list().then(function(rows){
+      if(turn!==box._turn) return;   // あとから始めた読み込みを優先する
+      rows=rows.filter(alive);
+      box.textContent=""; box.hidden=!rows.length;
+      if(!rows.length) return;
+      var m=rows[0], nb=el("div","nb");
+      nb.appendChild(el("p","lab","これからの募集　"+rows.length+"件"));
+      nb.appendChild(el("p","tt",when(m.starts_at,m.minutes)));
+      nb.appendChild(el("p","dt",(m.name||(side==="bu"?"ブライトアップ生":"RMC生"))+"さん　/　"+(m.place||"メタ空間")));
+      box.appendChild(nb);
+      if(m.note) box.appendChild(el("p","nt",m.note));
+      var b=el("button","btn","募集を見る"); b.type="button";
+      b.addEventListener("click",function(){ focus=side; focusUntil=Date.now()+5000; openBoard(side); });
+      box.appendChild(b);
+    },function(){});   // 読めない時は、いま出ているものをそのままにする
+  }
+  function banner(side){
+    var box=el("div","card next meetnow"); box.dataset.side=side; box.hidden=true;
+    fillBanner(box);
+    return box;
+  }
+  function fillAll(){ document.querySelectorAll(".meetnow").forEach(fillBanner); }
+  RMCDB.on("auth",fillAll); RMCDB.on("meet",fillAll);
+  // アイコンのアプリは、開き直しても読み込み直しにならないことがあるので、画面に戻った時にも見にいく
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden) fillAll(); });
+  window.addEventListener("pageshow",function(e){ if(e.persisted) fillAll(); });
+
   function stopFocus(){ focus=null; }   // 自分で動かし始めたら、もう勝手に動かさない
   ["touchstart","wheel","pointerdown","keydown"].forEach(function(ev){ window.addEventListener(ev,stopFocus,{passive:true}); });
   window.addEventListener("hashchange",function(){ var s=hashSide(); if(s){ want=s; jump(); } });
@@ -129,6 +162,7 @@
       return;
     }
     store().list().then(function(rows){
+      rows=rows.filter(alive);   // 終わった募集は出さない
       list.textContent="";
       var c=el("div","card");
       var h2=el("div","chead");
@@ -179,5 +213,5 @@
     });
   }
 
-  window.RMCMeetups = { render: render, jump: jump };
+  window.RMCMeetups = { render: render, jump: jump, banner: banner };
 })();

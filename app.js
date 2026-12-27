@@ -20,6 +20,9 @@
   }
   var events=D.events.slice().sort(function(a,b){return parse(a)-parse(b);});
 
+  // 募集が出ている時だけ、ホームのいちばん上に出す
+  var hm=document.getElementById("home"); hm.insertBefore(window.RMCMeetups.banner("rmc"), hm.firstChild);
+
   // 次の予定
   var nc=document.getElementById("next-card"), next=events.filter(function(e){return endOf(e)>=now;})[0];
   if(next){
