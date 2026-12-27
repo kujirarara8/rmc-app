@@ -184,7 +184,7 @@
   function cloudStore(sb){
     function me(){ return DB.user ? DB.user.id : null; }
     function rows(r){ if(r.error) throw r.error; return r.data||[]; }
-    function cloudMeetups(T,J,who,notify){
+    function cloudMeetups(T,J,who,side){
       return {
         list: function(){
           var from = new Date(Date.now()-3*3600000).toISOString();
@@ -208,7 +208,7 @@
             user_id:me(), name:DB.myName()||who, starts_at:m.starts_at,
             minutes:m.minutes||60, place:m.place||"メタ空間", note:m.note||""
           }).select("id,starts_at,minutes,place,note,name").single()
-          .then(function(r){ if(r.error) throw r.error; emit("meet"); if(notify) notifyDiscord(sb,r.data); }); },
+          .then(function(r){ if(r.error) throw r.error; emit("meet"); notifyDiscord(sb,r.data,side); }); },
         remove: function(id){ return sb.from(T).delete().eq("id",id)
           .then(function(r){ if(r.error) throw r.error; emit("meet"); }); },
         join: function(id){ return sb.from(J).upsert({meetup_id:id, user_id:me(), name:DB.myName()||who})
@@ -238,14 +238,15 @@
         remove: function(kind,key){ return sb.from("reports").delete().eq("kind",kind).eq("key",key)
           .then(function(r){ if(r.error) throw r.error; emit("rep"); }); }
       },
-      meetups: cloudMeetups("meetups","meetup_joins","RMC生",true),
-      buMeetups: cloudMeetups("bu_meetups","bu_meetup_joins","ブライトアップ生",false)   // DiscordのRMCの部屋には流さない
+      meetups: cloudMeetups("meetups","meetup_joins","RMC生","rmc"),
+      buMeetups: cloudMeetups("bu_meetups","bu_meetup_joins","ブライトアップ生","bu")
     };
   }
 
   // 募集ができたら、Discordの部屋にも1行流す（Edge Functionが受けて投げる）
-  function notifyDiscord(sb,m){
-    try{ sb.functions.invoke("notify-meetup",{body:{meetup:m}}).catch(function(){}); }catch(_){}
+  // side で送り先が分かれる：rmc＝RMCの朝and夜活部屋／bu＝ブライトアップの雑談部屋
+  function notifyDiscord(sb,m,side){
+    try{ sb.functions.invoke("notify-meetup",{body:{meetup:m, side:side}}).catch(function(){}); }catch(_){}
   }
 
   // 端末の中にあるものを、ログインした先へ引き継ぐ（1回だけ）
