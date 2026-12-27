@@ -24,7 +24,7 @@
     var ws=road().weeks.map(function(x,i){return x;});
     ws.forEach(function(x,i){if(x[0]===w[1])hit=i;});
     if(hit>0) ws.unshift(ws.splice(hit,1)[0]);
-    return [{id:"step",todo:data.step,v:[w[1]],more:[]}].concat(ws.map(function(x){
+    return [{id:"step",todo:data.step,v:[w[3]||w[1]],more:[]}].concat(ws.map(function(x){
       return {id:x[0],todo:x[1],v:x[2]||[x[0]],more:x[3]||[]};
     }));
   }
