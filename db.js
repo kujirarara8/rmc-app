@@ -4,7 +4,7 @@
 (function(){
   var CFG = (window.RMC && window.RMC.supabase) || {};
   var CLOUD = !!(CFG.url && CFG.anonKey);
-  var LS = { fav:"rmc.fav", rep:"rmc.reports", meet:"rmc.meetups", join:"rmc.joins", name:"rmc.name" };
+  var LS = { fav:"rmc.fav", rep:"rmc.reports", meet:"rmc.meetups", join:"rmc.joins", buMeet:"bu.meetups", buJoin:"bu.joins", name:"rmc.name" };
 
   function load(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(_){ return d; } }
   function save(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} }
@@ -142,6 +142,22 @@
   };
 
   // ───────── この端末の中だけ（鍵が無い時／ログイン前） ─────────
+  // 作業の募集。RMCとブライトアップで置き場を分けて、混ざらないようにする
+  function localMeetups(MK,JK){
+    return {
+      list: function(){ var a=load(MK,[]), j=load(JK,{}), t=Date.now()-3*3600000;
+        return Promise.resolve(a.filter(function(m){ return new Date(m.starts_at).getTime()>t; })
+          .sort(function(x,y){ return new Date(x.starts_at)-new Date(y.starts_at); })
+          .map(function(m){ return Object.assign({},m,{joined:!!j[m.id], joins:(j[m.id]?1:0)+(m.seed||0), mine:true}); })); },
+      create: function(m){ var a=load(MK,[]);
+        a.push({id:uid(), name:DB.myName()||"わたし", starts_at:m.starts_at, minutes:m.minutes||60, place:m.place||"メタ空間", note:m.note||"", created_at:now(), seed:0});
+        save(MK,a); emit("meet"); return Promise.resolve(); },
+      remove: function(id){ save(MK, load(MK,[]).filter(function(m){return m.id!==id;})); emit("meet"); return Promise.resolve(); },
+      join: function(id){ var j=load(JK,{}); j[id]=true; save(JK,j); emit("meet"); return Promise.resolve(); },
+      leave: function(id){ var j=load(JK,{}); delete j[id]; save(JK,j); emit("meet"); return Promise.resolve(); }
+    };
+  }
+
   var local = {
     favorites: {
       list: function(){ var m=load(LS.fav,{}); return Promise.resolve(Object.keys(m).map(function(id){
@@ -160,24 +176,47 @@
         all[kind][key]={body:body,data:data||{},at:now()}; save(LS.rep,all); emit("rep"); return Promise.resolve(); },
       remove: function(kind,key){ var all=load(LS.rep,{}); if(all[kind]) delete all[kind][key]; save(LS.rep,all); emit("rep"); return Promise.resolve(); }
     },
-    meetups: {
-      list: function(){ var a=load(LS.meet,[]), j=load(LS.join,{}), t=Date.now()-3*3600000;
-        return Promise.resolve(a.filter(function(m){ return new Date(m.starts_at).getTime()>t; })
-          .sort(function(x,y){ return new Date(x.starts_at)-new Date(y.starts_at); })
-          .map(function(m){ return Object.assign({},m,{joined:!!j[m.id], joins:(j[m.id]?1:0)+(m.seed||0), mine:true}); })); },
-      create: function(m){ var a=load(LS.meet,[]);
-        a.push({id:uid(), name:DB.myName()||"わたし", starts_at:m.starts_at, minutes:m.minutes||60, place:m.place||"メタ空間", note:m.note||"", created_at:now(), seed:0});
-        save(LS.meet,a); emit("meet"); return Promise.resolve(); },
-      remove: function(id){ save(LS.meet, load(LS.meet,[]).filter(function(m){return m.id!==id;})); emit("meet"); return Promise.resolve(); },
-      join: function(id){ var j=load(LS.join,{}); j[id]=true; save(LS.join,j); emit("meet"); return Promise.resolve(); },
-      leave: function(id){ var j=load(LS.join,{}); delete j[id]; save(LS.join,j); emit("meet"); return Promise.resolve(); }
-    }
+    meetups: localMeetups(LS.meet, LS.join),
+    buMeetups: localMeetups(LS.buMeet, LS.buJoin)
   };
 
   // ───────── Supabase ─────────
   function cloudStore(sb){
     function me(){ return DB.user ? DB.user.id : null; }
     function rows(r){ if(r.error) throw r.error; return r.data||[]; }
+    function cloudMeetups(T,J,who,notify){
+      return {
+        list: function(){
+          var from = new Date(Date.now()-3*3600000).toISOString();
+          return Promise.all([
+            sb.from(T).select("id,user_id,name,starts_at,minutes,place,note").gte("starts_at",from).order("starts_at").then(rows),
+            sb.from(J).select("meetup_id,user_id,name").then(rows)
+          ]).then(function(a){
+            var list=a[0], joins=a[1], my=me();
+            return list.map(function(m){
+              var js=joins.filter(function(j){ return j.meetup_id===m.id; });
+              return Object.assign({},m,{
+                joins: js.length,
+                joinNames: js.map(function(j){ return j.name; }),
+                joined: js.some(function(j){ return j.user_id===my; }),
+                mine: m.user_id===my
+              });
+            });
+          });
+        },
+        create: function(m){ return sb.from(T).insert({
+            user_id:me(), name:DB.myName()||who, starts_at:m.starts_at,
+            minutes:m.minutes||60, place:m.place||"メタ空間", note:m.note||""
+          }).select("id,starts_at,minutes,place,note,name").single()
+          .then(function(r){ if(r.error) throw r.error; emit("meet"); if(notify) notifyDiscord(sb,r.data); }); },
+        remove: function(id){ return sb.from(T).delete().eq("id",id)
+          .then(function(r){ if(r.error) throw r.error; emit("meet"); }); },
+        join: function(id){ return sb.from(J).upsert({meetup_id:id, user_id:me(), name:DB.myName()||who})
+          .then(function(r){ if(r.error) throw r.error; emit("meet"); }); },
+        leave: function(id){ return sb.from(J).delete().eq("meetup_id",id).eq("user_id",me())
+          .then(function(r){ if(r.error) throw r.error; emit("meet"); }); }
+      };
+    }
     return {
       favorites: {
         list: function(){ return sb.from("favorites").select("lesson_id,course_id,title,created_at")
@@ -199,37 +238,8 @@
         remove: function(kind,key){ return sb.from("reports").delete().eq("kind",kind).eq("key",key)
           .then(function(r){ if(r.error) throw r.error; emit("rep"); }); }
       },
-      meetups: {
-        list: function(){
-          var from = new Date(Date.now()-3*3600000).toISOString();
-          return Promise.all([
-            sb.from("meetups").select("id,user_id,name,starts_at,minutes,place,note").gte("starts_at",from).order("starts_at").then(rows),
-            sb.from("meetup_joins").select("meetup_id,user_id,name").then(rows)
-          ]).then(function(a){
-            var list=a[0], joins=a[1], my=me();
-            return list.map(function(m){
-              var js=joins.filter(function(j){ return j.meetup_id===m.id; });
-              return Object.assign({},m,{
-                joins: js.length,
-                joinNames: js.map(function(j){ return j.name; }),
-                joined: js.some(function(j){ return j.user_id===my; }),
-                mine: m.user_id===my
-              });
-            });
-          });
-        },
-        create: function(m){ return sb.from("meetups").insert({
-            user_id:me(), name:DB.myName()||"RMC生", starts_at:m.starts_at,
-            minutes:m.minutes||60, place:m.place||"メタ空間", note:m.note||""
-          }).select("id,starts_at,minutes,place,note,name").single()
-          .then(function(r){ if(r.error) throw r.error; emit("meet"); notifyDiscord(sb,r.data); }); },
-        remove: function(id){ return sb.from("meetups").delete().eq("id",id)
-          .then(function(r){ if(r.error) throw r.error; emit("meet"); }); },
-        join: function(id){ return sb.from("meetup_joins").upsert({meetup_id:id, user_id:me(), name:DB.myName()||"RMC生"})
-          .then(function(r){ if(r.error) throw r.error; emit("meet"); }); },
-        leave: function(id){ return sb.from("meetup_joins").delete().eq("meetup_id",id).eq("user_id",me())
-          .then(function(r){ if(r.error) throw r.error; emit("meet"); }); }
-      }
+      meetups: cloudMeetups("meetups","meetup_joins","RMC生",true),
+      buMeetups: cloudMeetups("bu_meetups","bu_meetup_joins","ブライトアップ生",false)   // DiscordのRMCの部屋には流さない
     };
   }
 
@@ -253,7 +263,7 @@
 
   function useLocal(){
     DB.mode="local";
-    DB.favorites=local.favorites; DB.reports=local.reports; DB.meetups=local.meetups;
+    DB.favorites=local.favorites; DB.reports=local.reports; DB.meetups=local.meetups; DB.buMeetups=local.buMeetups;
     // Supabaseにつながっている時は、ログアウト中でも「Discordでログイン」を使えるように残す
     if(!DB.sb){
       DB.signIn=function(){ return Promise.resolve(); };
@@ -290,7 +300,7 @@
             var u=session.user, m=u.user_metadata||{};
             DB.user={ id:u.id, name:m.global_name||m.full_name||m.name||m.user_name||"RMC生", avatar:m.avatar_url||"" };
             var store=cloudStore(sb);
-            DB.favorites=store.favorites; DB.reports=store.reports; DB.meetups=store.meetups;
+            DB.favorites=store.favorites; DB.reports=store.reports; DB.meetups=store.meetups; DB.buMeetups=store.buMeetups;
             return liftLocal(store).then(function(){ DB.settled=true; emit("auth"); emit("fav"); emit("rep"); emit("meet"); });
           }
           DB.user=null; useLocal(); DB.settled=true; emit("auth");

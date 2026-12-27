@@ -1,4 +1,5 @@
 // 「いっしょに作業する人を募集」。メタ空間タブに出る掲示板。
+// ブライトアップ側は render(root,{bu:true}) で、置き場も並ぶ募集もRMCとは別（2026-12-27 はなさん「一緒にはしないで」）。
 // 置き場は db.js。ログインしていると、立てた募集がみんなに見える。
 (function(){
   var DOW=["日","月","火","水","木","金","土"];
@@ -6,16 +7,17 @@
   function pad(n){ return String(n).padStart(2,"0"); }
   function ymd(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
 
-  var PLACES=["メタ空間","朝・夜活部屋","それぞれ"];
+  var PLACES=["メタ空間","朝・夜活部屋"], BU_PLACES=["メタ空間"];   // 朝・夜活部屋はRMCのDiscordの部屋
   var LENGTHS=[[30,"30分"],[60,"1時間"],[120,"2時間"],[180,"3時間"]];
-  var form={ day:0, time:"22:00", minutes:60, place:"メタ空間", note:"" };
+  function blank(){ return { day:0, time:"22:00", minutes:60, place:"メタ空間", note:"" }; }
+  var forms={ rmc:blank(), bu:blank() };
 
   function times(){
     var out=[];
     for(var h=5;h<24;h++){ out.push(pad(h)+":00"); out.push(pad(h)+":30"); }
     return out;
   }
-  function startsAt(){
+  function startsAt(form){
     var d=new Date(); d.setDate(d.getDate()+form.day);
     var p=form.time.split(":");
     d.setHours(+p[0],+p[1],0,0);
@@ -28,7 +30,9 @@
     return day+" "+pad(s.getHours())+":"+pad(s.getMinutes())+"〜"+pad(e.getHours())+":"+pad(e.getMinutes());
   }
 
-  function render(root){
+  function render(root,opt){
+    var bu=!!(opt&&opt.bu), form=forms[bu?"bu":"rmc"], places=bu?BU_PLACES:PLACES, who=bu?"ブライトアップ生":"RMC生";
+    function store(){ return bu ? RMCDB.buMeetups : RMCDB.meetups; }   // ログインすると中身が入れ替わるので、使う時に取る
     root.textContent="";
     var list=el("div");
 
@@ -46,7 +50,7 @@
       var dseg=el("div","seg");
       [[0,"今日"],[1,"明日"],[2,"あさって"]].forEach(function(p){
         var b=el("button",form.day===p[0]?"on":"",p[1]); b.type="button";
-        b.addEventListener("click",function(){ form.day=p[0]; render(root); });
+        b.addEventListener("click",function(){ form.day=p[0]; render(root,opt); });
         dseg.appendChild(b);
       });
       card.appendChild(dseg);
@@ -61,14 +65,16 @@
       row.appendChild(ts); row.appendChild(ls);
       card.appendChild(row);
 
-      card.appendChild(el("p","flabel","どこで"));
-      var pseg=el("div","seg");
-      PLACES.forEach(function(p){
-        var b=el("button",form.place===p?"on":"",p); b.type="button";
-        b.addEventListener("click",function(){ form.place=p; render(root); });
-        pseg.appendChild(b);
-      });
-      card.appendChild(pseg);
+      if(places.length>1){   // 1つしかない時（ブライトアップ）は聞かない
+        card.appendChild(el("p","flabel","どこで"));
+        var pseg=el("div","seg");
+        places.forEach(function(p){
+          var b=el("button",form.place===p?"on":"",p); b.type="button";
+          b.addEventListener("click",function(){ form.place=p; render(root,opt); });
+          pseg.appendChild(b);
+        });
+        card.appendChild(pseg);
+      }
 
       var note=document.createElement("input");
       note.type="text"; note.className="minput"; note.value=form.note;
@@ -79,11 +85,11 @@
       var go=el("button","btn","この時間で募集する"); go.type="button";
       var msg=el("p","note-s","");
       go.addEventListener("click",function(){
-        var at=startsAt();
+        var at=startsAt(form);
         if(at.getTime() < Date.now()-60000){ msg.textContent="過ぎた時間です。日と時間を確かめてください"; return; }
         go.disabled=true; msg.textContent="出しています…";
-        RMCDB.meetups.create({ starts_at:at.toISOString(), minutes:form.minutes, place:form.place, note:form.note.trim() })
-          .then(function(){ form.note=""; render(root); })
+        store().create({ starts_at:at.toISOString(), minutes:form.minutes, place:form.place, note:form.note.trim() })
+          .then(function(){ form.note=""; render(root,opt); })
           .catch(function(){ go.disabled=false; msg.textContent="出せませんでした。もう一度押してください"; });
       });
       card.appendChild(go); card.appendChild(msg);
@@ -92,7 +98,7 @@
 
     // ── 出ている募集 ──
     root.appendChild(list);
-    RMCDB.meetups.list().then(function(rows){
+    store().list().then(function(rows){
       list.textContent="";
       var c=el("div","card");
       var h2=el("div","chead");
@@ -107,7 +113,7 @@
         rows.forEach(function(m){
           var li=el("li","mcard");
           li.appendChild(el("p","mwhen",when(m.starts_at,m.minutes)));
-          li.appendChild(el("p","mwho",(m.name||"RMC生")+"　/　"+(m.place||"メタ空間")));
+          li.appendChild(el("p","mwho",(m.name||who)+"　/　"+(m.place||"メタ空間")));
           if(m.note) li.appendChild(el("p","mnote",m.note));
 
           var foot=el("div","mfoot");
@@ -117,7 +123,7 @@
             var j=el("button","mjoin"+(m.joined?" on":""), m.joined?"行く（取り消す）":"行く"); j.type="button";
             j.addEventListener("click",function(){
               j.disabled=true;
-              (m.joined?RMCDB.meetups.leave(m.id):RMCDB.meetups.join(m.id)).then(function(){ render(root); })
+              (m.joined?store().leave(m.id):store().join(m.id)).then(function(){ render(root,opt); })
                 .catch(function(){ j.disabled=false; });
             });
             foot.appendChild(j);
@@ -126,7 +132,7 @@
             var rm=el("button","mdel","取り消す"); rm.type="button";
             rm.addEventListener("click",function(){
               if(!confirm("この募集を取り消します。")) return;
-              RMCDB.meetups.remove(m.id).then(function(){ render(root); });
+              store().remove(m.id).then(function(){ render(root,opt); });
             });
             foot.appendChild(rm);
           }

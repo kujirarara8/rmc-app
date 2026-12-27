@@ -76,7 +76,7 @@
   }
 
   // ───────── RMCにも入っているか ─────────
-  // ブライトアップだけの人もいる。メタ作業会などRMCの場所は、入っている人にだけ出す。
+  // ブライトアップだけの人もいる。RMCの部屋などは、入っている人にだけ出す（メタ空間は全員使える）。
   // RMCの合言葉を入れているかどうかで決まる（前は自己申告だった。2026-12-15 変更）
   function inRMC(){ return window.RMCGate ? window.RMCGate.rmcOpen() : (load(LS.rmc,null)===true); }
 
@@ -585,19 +585,10 @@
     sc.appendChild(chips);
     root.appendChild(sc);
 
-    // メタ作業会（RMCの仕組み。RMCにも入っている人にだけ出す）
-    var R=window.RMC, meta=R&&R.community&&R.community[1];
-    if(meta && inRMC()===true){
-      var mc=h("div",{class:"card"});
-      mc.appendChild(h("div",{class:"chead"},[h("span",{text:"メタ作業会"})]));
-      mc.appendChild(h("p",{class:"meta-l",text:meta.note}));
-      mc.appendChild(meta.url?link("go",meta.button,meta.url):h("div",{class:"go off",text:"準備中"}));
-      var mchips=h("div",{class:"chips"});
-      [link("chip","朝・夜活の部屋","https://discord.com/channels/"+R.guild+"/"+R.roomIds.morning),
-       link("chip","作業会の部屋","https://discord.com/channels/"+R.guild+"/"+R.roomIds.work)]
-        .forEach(function(x){ x.style.textDecoration="none"; mchips.appendChild(x); });
-      mc.appendChild(mchips);
-      mc.appendChild(h("p",{class:"note-s",text:"メタ作業会はRMCの集まりです。RMCに入っている方は、そのまま入れます。"}));
+    // メタ空間（ブライトアップだけの人も使える。募集はRMCとは別の掲示板）
+    var mc=metaCard();
+    if(mc){
+      mc.appendChild(h("button",{type:"button",class:"btn sub",text:"いっしょに作業する人を募集する",onclick:function(){ window.BUApp.show("meta"); }}));
       root.appendChild(mc);
     }
 
@@ -629,6 +620,23 @@
 
     // 期をまちがえて入れた人が、自分で直せるように
     root.appendChild(changeTermRow());
+  }
+
+  // ───────── メタ空間 ─────────
+  function metaCard(){
+    var meta=((window.RMC&&window.RMC.community)||[]).filter(function(x){ return x.kind==="meta"; })[0];
+    if(!meta || !meta.url) return null;
+    return h("div",{class:"card"},[
+      h("div",{class:"chead"},[h("span",{text:"メタ空間"})]),
+      h("p",{class:"meta-l",text:"黙々と作業しても、おしゃべりしながらでもOK。いつでも入れます。"}),
+      link("go",meta.button,meta.url)
+    ]);
+  }
+  function renderMeta(root){
+    root.textContent="";
+    var c=metaCard(); if(c) root.appendChild(c);
+    var b=h("div"); root.appendChild(b);
+    window.RMCMeetups.render(b,{bu:true});
   }
 
   // ───────── 予定 ─────────
@@ -693,6 +701,7 @@
     renderHome: renderHome,
     renderCurriculum: renderCurriculum,
     renderMeeting: renderMeeting,
+    renderMeta: renderMeta,
     renderNumbers: renderNumbers,
     renderGrad: renderGrad,
     renderSchedule: renderSchedule,
