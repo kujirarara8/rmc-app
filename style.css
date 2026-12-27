@@ -430,9 +430,62 @@ body.bu .next .nd{border-right-color:#CCD4E0}
 .dayrow .dnav{flex:0 0 44px;min-height:44px;border:1px solid var(--cardline);background:#fff;border-radius:8px;font:inherit;font-size:20px;line-height:1;color:var(--tint);cursor:pointer}
 .dayrow .dnow{flex:1;min-height:44px;border:1px solid var(--cardline);background:#fff;border-radius:8px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}
 .bandcol .zl{white-space:nowrap}
+/* 90日ロードマップ：今週の1つ・3つの質問 */
+.r90 .qbar{margin:4px 0 0}
+.r90 .r90k{margin:0;font-size:12px;font-weight:700;color:var(--tint-d)}
+.r90 .r90msg{margin:0;font-size:13px;font-weight:600;color:var(--tint-d)}
+.r90 .grid2 .btn,.r90form .grid2 .btn{margin-top:0}
+.r90 .btn.sub{padding:8px 12px;line-height:1.4;text-align:center}
+.r90 .field{margin:0}
+.r90 select{width:100%;border:1px solid #DDD4C4;border-radius:8px;background:#fff;min-height:44px;font:inherit;font-size:15px;color:var(--ink);padding:0 10px}
+.r90link{border:0;background:none;color:var(--tint-d);font:inherit;font-size:12px;font-weight:500;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 0;min-height:36px;text-align:left}
+.r90form .field{margin:12px 0 16px}
+.r90form .flabel{margin:14px 0 6px}
+.r90chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.r90chips .chip{text-align:left;min-height:44px}
+#road90-root>*+*{margin-top:18px}
+.r90det{border-bottom:1px solid var(--line);padding:10px 0}
+.r90det summary{cursor:pointer;font-weight:600}
+/* 育てるハムスター */
+.r90room{display:block;width:100%;border-radius:8px;background:#f8eddf}
+.r90name{display:flex;justify-content:space-between;align-items:center}
+.r90name b{font-size:17px;color:var(--tint-d)}
+.r90new{animation:r90in .7s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes r90in{from{opacity:0;translate:0 14px}}
+.r90wob{animation:r90wob 1.6s ease-in-out 3}
+@keyframes r90wob{0%,50%,100%{rotate:0deg}65%{rotate:-5deg}82%{rotate:5deg}}
+.r90kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 16px}
+.r90kinds button{border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px 3px 6px;font:inherit;font-size:10.5px;letter-spacing:-.04em;word-break:keep-all;line-height:1.35;color:var(--ink);cursor:pointer}
+.r90kinds button.on{outline:2px solid var(--tint-d);outline-offset:-1px}
+.r90kinds svg{display:block;width:100%;margin:0 0 3px}
+.r90 input[type=text],.r90form input[type=text]{width:100%;box-sizing:border-box;border:1px solid #DDD4C4;border-radius:8px;background:#fff;min-height:44px;font:inherit;font-size:16px;color:var(--ink);padding:0 12px}
+.r90pals{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.r90pal{width:52px;text-align:center}
+.r90pal svg{display:block;width:100%}
+.r90pal small{display:block;font-size:10px;line-height:1.3;overflow-wrap:anywhere}
+.r90again{border-top:1px solid var(--line);padding-top:12px}
+@media(prefers-reduced-motion:reduce){.r90new,.r90wob{animation:none}}
+.r90ask .btn{font-size:13px}
+.r90ask .btn.on{outline:2px solid var(--tint-d);outline-offset:-1px}
+.r90talk{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px}
+.r90days,.r90memos{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.r90days li{display:grid;gap:1px;font-size:13px;line-height:1.5}
+.r90days b{color:var(--tint-d)}
+.r90days .past,.r90days .past b{color:#75695f;font-weight:400}
+.r90memos li{border:1px solid var(--line);border-radius:8px;background:#fff;padding:9px 12px 3px}
+.r90memo{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.6}
+.r90acts{display:flex;gap:18px}
 
 /* ホームのいちばん上の「これからの募集」 */
 .meetnow{margin-bottom:16px}
 .meetnow[hidden]{display:none}
 /* .card の余白なしが勝って、文字が枠にくっついていた */
 .card.next{padding:14px;border-radius:14px;border:1px solid var(--cardline)}
+.r90 .r90an textarea{min-height:64px}
+.r90memos .r90k{display:block;font-size:12px;font-weight:700;color:var(--tint-d)}
+.r90said{margin:6px 0 0;font-size:12.5px;color:var(--tint-d)}
+#road90-answers:not(:empty){margin-bottom:18px}
+.r90 .r90ask .btn.sub{padding:8px 4px;letter-spacing:-.02em}
+#road90-root .wk .r90link+.r90link{margin-left:18px}
+.r90memos .nt{font-size:12px;color:#75695f}
+#road90-answers .note{margin-bottom:10px}

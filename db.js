@@ -141,6 +141,51 @@
     }
   };
 
+  // ───────── 90日ロードマップ（ひとり1行。答えと「できた」の印） ─────────
+  // いつもまず端末に残し、ログインしていれば置き場にも入れる。
+  // 置き場に入らなかった分は pending の印を付けておき、次に読んだ時に入れ直す。
+  var RK="rmc.road90";
+  function roadPut(o){
+    return DB.sb.from("roadmaps").upsert({ user_id:DB.user.id, data:o.data, updated_at:o.at })
+      .then(function(r){ if(r.error) throw r.error; });
+  }
+  DB.road = {
+    where: "local",      // いまの保存先。cloud／local（ログイン前）／wait（置き場に入れられなかった）
+    get: function(){
+      var l=load(RK,null);
+      if(!DB.sb || !DB.user){ DB.road.where="local"; return Promise.resolve(l && !l.uid ? l.data : null); }
+      var uid=DB.user.id, mine=l && (!l.uid || l.uid===uid) ? l : null;
+      return DB.sb.from("roadmaps").select("data,updated_at").eq("user_id",uid).maybeSingle().then(function(r){
+        if(r.error) throw r.error;
+        var c=r.data;
+        // 端末の分を置き場へ入れるのは、置き場がまだ空の時か、同じ人の入れそびれが新しい時だけ
+        if(mine && (!c || (mine.uid && mine.pending && new Date(mine.at)>=new Date(c.updated_at)))){
+          return roadPut(mine).then(function(){
+            save(RK,{uid:uid,data:mine.data,at:mine.at}); DB.road.where="cloud"; return mine.data; });
+        }
+        if(c && mine && !mine.uid) save(RK+".old",mine);   // ログイン前に書いた分は消さずに別に残す
+        DB.road.where="cloud";
+        if(c) save(RK,{uid:uid,data:c.data,at:c.updated_at});
+        return c ? c.data : null;
+      }).catch(function(){ DB.road.where="wait"; return mine ? mine.data : null; });
+    },
+    // 戻り値：true＝置き場まで入った／false＝端末だけ
+    save: function(data){
+      var o={ data:data, at:now() };
+      if(!DB.sb || !DB.user){ DB.road.where="local"; save(RK,o); return Promise.resolve(false); }
+      o.uid=DB.user.id; o.pending=true; save(RK,o);
+      return roadPut(o).then(function(){
+        var l=load(RK,null); if(l && l.at===o.at){ delete l.pending; save(RK,l); }
+        DB.road.where="cloud"; return true;
+      }).catch(function(){ DB.road.where="wait"; return false; });
+    },
+    // 管理者だけ：だれが始めたか（書いた文は返ってこない）
+    overview: function(){
+      if(!DB.sb || !DB.user) return Promise.resolve(null);
+      return DB.sb.rpc("road_overview").then(function(r){ return r.error ? null : (r.data||[]); }, function(){ return null; });
+    }
+  };
+
   // ───────── この端末の中だけ（鍵が無い時／ログイン前） ─────────
   // 作業の募集。RMCとブライトアップで置き場を分けて、混ざらないようにする
   function localMeetups(MK,JK){
