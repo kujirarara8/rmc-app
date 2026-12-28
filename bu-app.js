@@ -147,7 +147,7 @@
   if(window.RMCDB) RMCDB.on("auth",function(){
     if(mode()!=="bu" || !M.isOpen()) return;
     if(cur==="meta") M.renderMeta($("bu-meta-root"));
-    if(cur==="home") M.fillLogin();
+    if(cur==="home") M.renderHome($("bu-home"));   // 日報のつづきも数え直す
     if(cur==="mylog") window.RMCMyLog.render($("bu-mylog-root"),{bu:true});
   });
   // 「…/#bu」で開くと、最初からブライトアップの画面で始まる（案内文のリンクに使う）

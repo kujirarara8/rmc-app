@@ -1,6 +1,5 @@
 // 日報を何日つづけて出したかを数える。
-// RMC：Discordの日報タスク部屋に貼った分＋このアプリで作った控え。
-// ブライトアップ：いまはアプリで作った控えだけ（日報タスク✍はまだつないでいない）。
+// RMCもブライトアップも、Discordの日報の部屋に貼った分＋このアプリで作った控え。
 // 数え方：1日に何件出しても1日。記録から外した投稿は数えない。
 //         今日まだ出していなくても、昨日まで続いていれば連続は生きている（今日出すと1日のびる）。
 (function(){
@@ -49,8 +48,8 @@
       (window.RMCDB && RMCDB.reports ? RMCDB.reports.list(kind) : Promise.resolve([]))
         .then(function(rs){ return (rs||[]).map(function(r){ return r.key; }); }, function(){ return []; })
     ];
-    if(!opt.bu && window.RMCDB && RMCDB.discordPosts && RMCDB.discordPosts.dates){
-      jobs.push(RMCDB.discordPosts.dates("nippo").then(function(a){
+    if(window.RMCDB && RMCDB.discordPosts && RMCDB.discordPosts.dates){
+      jobs.push(RMCDB.discordPosts.dates(kind).then(function(a){
         return (a||[]).map(keyOf);
       }, function(){ return []; }));
     }
@@ -73,7 +72,8 @@
       wrap.textContent="";
       // 連続が途切れている時は、大きい数字を「何日間出していないか」に変えて色も変える
       var broken = (s.now===0 && s.total>0);
-      var need = !opt.bu && !!window.RMCDB && RMCDB.needLogin();   // ログインしていないRMCの人
+      var need = !!window.RMCDB && RMCDB.needLogin();   // ログインしていない人
+      var room = opt.bu ? "日報タスク✍" : "日報タスク部屋";
       wrap.className = "streak" + (broken ? " off" : "");
       var n=el("div","snum");
       n.appendChild(el("b",null,String(broken ? s.gap : s.now)));
@@ -85,22 +85,20 @@
         else {
           t.appendChild(el("p","warnline","今日はまだ出していません"));
           t.appendChild(el("p","note-s","今日出すと"+(s.now+1)+"日目です。"));
-          if(!opt.bu && window.RMCDB && RMCDB.user) t.appendChild(el("p","note-s","もう出した方は、数時間後に入ります。"));
+          if(window.RMCDB && RMCDB.user) t.appendChild(el("p","note-s","もう出した方は、数時間後に入ります。"));
         }
       } else if(s.total>0){
         t.appendChild(el("p","sl","出していません"));
         t.appendChild(el("p","note-s","最後に出したのは"+md(s.last)+"です。今日出すと、また1日目から。"));
       } else {
         t.appendChild(el("p","sl", need ? "ログインすると日数が出ます" : "まだ日報がありません"));
-        t.appendChild(el("p","note-s", opt.bu
-          ? "日報を書くと、ここで数えはじめます。"
-          : need ? "日報タスク部屋に出した分を数えます。"
-          : "日報タスク部屋に出すと、数時間後に数えはじめます。"));
+        t.appendChild(el("p","note-s", need ? room+"に出した分を数えます。"
+          : room+"に出すと、数時間後に数えはじめます。"));
       }
       if(s.total>0) t.appendChild(el("p","note-s","いちばん長いのは"+s.best+"日　ぜんぶで"+s.total+"日"));
       if(need){
-        if(s.total>0) t.appendChild(el("p","note-s","いまは、この端末で作った控えだけの日数です。ログインすると、日報タスク部屋に出した分も数えます。"));
-        t.appendChild(RMCDB.loginButton());
+        if(s.total>0) t.appendChild(el("p","note-s","いまは、この端末で作った控えだけの日数です。ログインすると、"+room+"に出した分も数えます。"));
+        if(!opt.bu) t.appendChild(RMCDB.loginButton());   // ブライトアップは同じ画面の上にボタンがある
       }
       wrap.appendChild(n); wrap.appendChild(t);
       if(opt.onDone) opt.onDone(s);

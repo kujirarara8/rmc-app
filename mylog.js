@@ -6,9 +6,7 @@
   function el(t,c,x){ var e=document.createElement(t); if(c)e.className=c; if(x!=null)e.textContent=x; return e; }
 
   var state={ kind:"nippo", openKey:null, showHidden:false };
-  // ブライトアップの日報タスク✍もつなぐときは "bu-nippo":"日報タスク✍" を足す。
-  // あわせて scripts/nippo.mjs の部屋も戻し、読み取り役のbotを bright up 講座サーバーに入れる。
-  var ROOM={ nippo:"日報タスク部屋", geppo:"月報報告部屋" };
+  var ROOM={ nippo:"日報タスク部屋", geppo:"月報報告部屋", "bu-nippo":"日報タスク✍" };
 
   function label(kind,key){
     if(key&&key.length===7){ var m=key.split("-"); return (+m[0])+"年"+(+m[1])+"月分"; }
@@ -91,8 +89,10 @@
     root.appendChild(where);
     if(opt.bu && RMCDB.needLogin()) root.appendChild(RMCDB.loginButton());
 
-    // 連続日数は、日報のときだけ（月報・面談前シートは日ごとではないので出さない）
-    if((state.kind==="nippo"||state.kind==="bu-nippo") && window.RMCStreak)
+    // 連続日数は、日報のときだけ（月報・面談前シートは日ごとではないので出さない）。
+    // ブライトアップの修了生にも出さない（「90日 出していません」と出てしまうため）
+    var alum=!!(opt.bu && window.BUModule && BUModule.isAlum());
+    if((state.kind==="nippo"||state.kind==="bu-nippo") && !alum && window.RMCStreak)
       root.appendChild(RMCStreak.box({bu:!!opt.bu}));
 
     var body=el("div"); root.appendChild(body);

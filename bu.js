@@ -640,7 +640,7 @@
     if(DB.needLogin()){
       top.appendChild(h("div",{class:"card"},[
         h("div",{class:"chead"},[h("span",{text:"まだログインしていません"})]),
-        h("p",{class:"meta-l",text:"Discordでログインすると、作業の募集が見られて、日報の記録がどの端末でも見られます。"}),
+        h("p",{class:"meta-l",text:"Discordでログインすると、作業の募集が見られて、日報タスク✍に出した日報も「わたしの記録」に出ます。"}),
         DB.loginButton()
       ]));
     } else if(DB.user){
