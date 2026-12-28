@@ -140,7 +140,8 @@ if (process.argv[1] && process.argv[1].endsWith("feed.mjs") && !process.env.FEED
     const map = new Map();
     for (const e of found) if (e.date >= from) map.set(e.date + " " + e.time, e);
     for (const e of D.events || []) if (e.date >= from) map.set(e.date + " " + (e.time || ""), e);
-    const events = [...map.values()].sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
+    const hide = D.hideMonths || []; // 出さないと決めた月（data.js）
+    const events = [...map.values()].filter(e => !hide.includes(e.date.slice(0, 7))).sort((a, b) => (a.date + (a.time || "")).localeCompare(b.date + (b.time || "")));
     if (events.length) {
       const months = [...new Set(events.map(e => e.date.slice(0, 7)))];
       const [fy, fm] = months[0].split("-").map(Number);

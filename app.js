@@ -18,7 +18,7 @@
     }
     return e.zoom;
   }
-  var events=D.events.slice().sort(function(a,b){return parse(a)-parse(b);});
+  var events=D.events.filter(function(e){return (D.hideMonths||[]).indexOf(e.date.slice(0,7))<0;}).sort(function(a,b){return parse(a)-parse(b);});
 
   // 絵のアイコン（ホームとわたしの部屋で同じものを使う）
   var ICON={
@@ -43,6 +43,7 @@
   function dayDiff(key,at){var p=key.split("-");return Math.round((new Date(+p[0],p[1]-1,+p[2])-new Date(at.getFullYear(),at.getMonth(),at.getDate()))/86400000);}
   // 月報は25日〜翌月5日。5日を過ぎたら、次の締切は来月の5日
   function geppoDue(at){return ymd(new Date(at.getFullYear(),at.getMonth()+(at.getDate()>5?1:0),5));}
+  D.events=events;   // ほかの画面（12ステップの添削会の日程など）にも、出さない月を渡さない
   function off(e){return /（(延期|中止)）/.test(e.title);}
   // 一覧に出す短い題：「全体授業」は外して中身だけ。添削会は誰の回かを付ける
   function shortTitle(e){

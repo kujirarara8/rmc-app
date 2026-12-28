@@ -248,7 +248,7 @@ window.RMC.__feed = {
    "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/jIF6zOPftRM5/lesson/xB1BlnVTsvzU"
   }
  ],
- "month": "2026年12月・2027年1月",
+ "month": "2026年12月",
  "events": [
   {
    "date": "2026-12-02",
@@ -379,35 +379,6 @@ window.RMC.__feed = {
    "who": "はな・しほ・おとよ",
    "kind": "授業",
    "note": "今年最後のZoomです。「先輩に聞いてみた」も公開します"
-  },
-  {
-   "date": "2027-01-04",
-   "time": "22:00",
-   "title": "5期の入会説明会",
-   "who": "はな",
-   "kind": "説明会"
-  },
-  {
-   "date": "2027-01-08",
-   "time": "22:00",
-   "title": "全体授業「売れる商品の決め方」",
-   "who": "はな",
-   "kind": "授業"
-  },
-  {
-   "date": "2027-01-12",
-   "time": "22:00",
-   "title": "全体添削会",
-   "who": "おとよ",
-   "kind": "添削会"
-  },
-  {
-   "date": "2027-01-21",
-   "time": "22:00",
-   "title": "クラス企画会",
-   "who": "はな・しほ・おとよ・あやの",
-   "kind": "授業",
-   "note": "2月からのクラス対抗の作戦会議です"
   }
  ]
 };

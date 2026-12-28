@@ -42,7 +42,7 @@
       else box.appendChild(U.sumBox("自分のポイント",p.why?"ー":String(p.pt),p.why?"":"点",p.why?p.why.t:(p.line||"これからたまります"),"くわしく見る",function(){go("points");}));
       // クラスのポイントは2月から。中身ができたら、ここを本当の数字にする
       var open=RMCPoints.shopOpen();
-      box.appendChild(U.sumBox("クラスのポイント",open?"準備中":"2月から","",open?"":(U.ymd(new Date())<="2027-01-21"?"1/21 作戦会議":"もうすぐ始まります"),open?"":"予定を見る",function(){go("schedule");},true));
+      box.appendChild(U.sumBox("クラスのポイント",open?"準備中":"2月から","",open?"":"もうすぐ始まります","",null,true));
     });
   }
 
