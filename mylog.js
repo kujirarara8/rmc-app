@@ -89,6 +89,7 @@
       : (RMCDB.cloud ? "いまはこの端末の中だけに残しています。Discordでログインすると、"+(fromDiscord ? "部屋に出した"+kindLabel+"も" : "ほかの端末でも")+"見られます。"
                      : "この端末の中に残しています。"));
     root.appendChild(where);
+    if(opt.bu && RMCDB.needLogin()) root.appendChild(RMCDB.loginButton());
 
     // 連続日数は、日報のときだけ（月報・面談前シートは日ごとではないので出さない）
     if((state.kind==="nippo"||state.kind==="bu-nippo") && window.RMCStreak)

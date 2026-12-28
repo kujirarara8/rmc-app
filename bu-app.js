@@ -143,8 +143,13 @@
 
   build();
   paintSwitch();
-  // ログインの確認が終わったら、募集の画面を描き直す（ログイン前の表示のまま残さない）
-  if(window.RMCDB) RMCDB.on("auth",function(){ if(cur==="meta" && mode()==="bu" && M.isOpen()) M.renderMeta($("bu-meta-root")); });
+  // ログインの確認が終わったら、ホーム・記録・募集の画面を描き直す（ログイン前の表示のまま残さない）
+  if(window.RMCDB) RMCDB.on("auth",function(){
+    if(mode()!=="bu" || !M.isOpen()) return;
+    if(cur==="meta") M.renderMeta($("bu-meta-root"));
+    if(cur==="home") M.fillLogin();
+    if(cur==="mylog") window.RMCMyLog.render($("bu-mylog-root"),{bu:true});
+  });
   // 「…/#bu」で開くと、最初からブライトアップの画面で始まる（案内文のリンクに使う）
   var wantBU = onlyBU() || ((location.hash==="#bu") || mode()==="bu");
   if(wantBU) toBU(); else M.rmcNote();

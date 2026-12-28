@@ -13,11 +13,10 @@ const SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY;
 
 const ROOMS = [
   { kind: "nippo", id: "1400791174687490078", label: "日報タスク部屋" },
-  { kind: "geppo", id: "1408439269042950297", label: "月報報告部屋" }
-  // ブライトアップの日報をつなぐときは、下の行を戻す。あわせて mylog.js の ROOM にも
-  // "bu-nippo" を足し、読み取り役のbotを bright up 講座サーバーに入れる
-  // （いまは入っていないので、読みにいくと403になる）。
-  // ,{ kind: "bu-nippo", id: "1256758046068179109", label: "ブライトアップの日報タスク✍" }
+  { kind: "geppo", id: "1408439269042950297", label: "月報報告部屋" },
+  // ブライトアップ（2026-12-28 はなさん「BUの日報もつなぐ」）。読み取り役のbotが
+  // bright up 講座サーバーに入るまでは読めずにエラーが出るが、ほかの部屋の取り込みは止まらない
+  { kind: "bu-nippo", id: "1256758046068179109", label: "ブライトアップの日報タスク✍", from: "2024-08-01" }
 ];
 const BACKFILL_FROM = "2025-01-01";  // さかのぼる下限
 const BACKFILL_MAX = 6000;           // 1回に取る上限（長く動かしすぎないため）
@@ -123,7 +122,7 @@ async function run(room) {
   const have = await already(room.kind);
   const digging = !have || MORE;                       // さかのぼる回かどうか
   const limit = digging ? BACKFILL_MAX : RECENT;
-  const floor = digging ? new Date(BACKFILL_FROM).getTime() : null;
+  const floor = digging ? new Date(room.from || BACKFILL_FROM).getTime() : null;
 
   const rows = [];
   let before = (MORE && have) ? await oldest(room.kind) : null;

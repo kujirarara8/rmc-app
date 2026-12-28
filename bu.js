@@ -510,6 +510,9 @@
 
     // はじめに1回だけ、RMCにも入っているかを聞く
 
+    // ログインしていない人に、いちばん上でログインボタンを出す（2026-12-28 ボタンが募集の画面にしか無く、見つけられなかったため）
+    var top=h("div",{id:"bu-login-top"}); root.appendChild(top);
+
     // 修了生には、まずここが終わったことを出す
     if(alum){
       var gc=h("div",{class:"card bu-grad"});
@@ -623,6 +626,27 @@
 
     // 期をまちがえて入れた人が、自分で直せるように
     root.appendChild(changeTermRow());
+
+    // だれでログインしているか（いちばん下）
+    root.appendChild(h("div",{class:"signrow",id:"bu-login-foot"}));
+    fillLogin();
+  }
+
+  // ホームのログインの欄。ログインの確認が終わった時にも呼ばれる（bu-app.js）
+  function fillLogin(){
+    var top=document.getElementById("bu-login-top"), foot=document.getElementById("bu-login-foot"), DB=window.RMCDB;
+    if(!top || !foot || !DB) return;
+    top.textContent=""; foot.textContent="";
+    if(DB.needLogin()){
+      top.appendChild(h("div",{class:"card"},[
+        h("div",{class:"chead"},[h("span",{text:"まだログインしていません"})]),
+        h("p",{class:"meta-l",text:"Discordでログインすると、作業の募集が見られて、日報の記録がどの端末でも見られます。"}),
+        DB.loginButton()
+      ]));
+    } else if(DB.user){
+      foot.appendChild(h("span",{class:"sgname",text:DB.user.name+" でログイン中"}));
+      foot.appendChild(h("button",{type:"button",class:"sgbtn",text:"ログアウト",onclick:function(){ DB.signOut(); }}));
+    }
   }
 
   // ───────── メタ空間 ─────────
@@ -695,7 +719,7 @@
     draw(""); q.addEventListener("input",function(){ draw(q.value.trim()); });
   }
 
-  window.BUModule = {
+  window.BUModule = { fillLogin:fillLogin, isAlum:isAlum,
     isOpen: isOpen,
     sheetMonth: sheetMonth,
     inRMC: inRMC,
