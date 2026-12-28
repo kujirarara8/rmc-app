@@ -20,33 +20,91 @@
   }
   var events=D.events.slice().sort(function(a,b){return parse(a)-parse(b);});
 
-  // 募集が出ている時だけ、ホームのいちばん上に出す
-  var hm=document.getElementById("home"); hm.insertBefore(window.RMCMeetups.banner("rmc"), hm.firstChild);
-
-  // 次の予定
-  var nc=document.getElementById("next-card"), next=events.filter(function(e){return endOf(e)>=now;})[0];
-  if(next){
-    var l=label(next.date), np=next.date.split("-");
-    var nh=el("div","nhead"), nd=el("div","nd"); nd.appendChild(el("small",null,(+np[1])+"月")); nd.appendChild(el("b",null,String(+np[2]))); nh.appendChild(nd);
-    var nb=el("div","nb"); nb.appendChild(el("p","lab","次の予定"));
-    nb.appendChild(el("p","tt",next.title));
-    nb.appendChild(el("p","dt",l.w+"曜日"+(next.time?"　"+next.time+(next.end?"〜"+next.end:""):"")+"　担当："+next.who));
-    nh.appendChild(nb); nc.appendChild(nh);
-    if(next.note) nc.appendChild(el("p","nt",next.note));
-    var z=zoomFor(next);
-    if(z) nc.appendChild(link("zoom","Zoomで参加する",z));
-    else if(next.bands&&next.bands.length){
-      var bw=el("div","bandrow"); bw.appendChild(el("span","bl","Zoomは、自分の売上の部屋で"));
-      next.bands.forEach(function(k){var b=D.bandRooms[k]; if(b) bw.appendChild(link("band",b.label+"の部屋 ›",roomUrl(b.id)));});
-      nc.appendChild(bw);
-    } else nc.appendChild(el("span","zoom off","Zoomのリンクは、各部屋の案内で"));
-  } else {
-    nc.appendChild(el("p","lab","次の予定"));
-    nc.appendChild(el("p","tt","いまの予定はすべて終わりました"));
-    nc.appendChild(el("p","nt","次の月の予定が決まったら載せます"));
+  // 絵のアイコン（ホームとわたしの部屋で同じものを使う）
+  var ICON={
+    zoom:"M3 6h12v12H3zM16.5 10.5 21 7.5v9l-4.5-3z", star:"m12 2.5 2.9 6.2 6.7.8-5 4.6 1.4 6.7-6-3.4-6 3.4 1.4-6.7-5-4.6 6.7-.8z",
+    pen:"m4 16.5-1 4.5 4.5-1L18 9.5 14.5 6zM15.8 4.7l3.5 3.5 1.6-1.6a1.5 1.5 0 0 0 0-2.1l-1.4-1.4a1.5 1.5 0 0 0-2.1 0z",
+    play:"M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM10 8l6 4-6 4z", moon:"M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z",
+    mic:"M12 2a3.5 3.5 0 0 0-3.5 3.5v6a3.5 3.5 0 0 0 7 0v-6A3.5 3.5 0 0 0 12 2zM5.5 11a6.5 6.5 0 0 0 5.5 6.4V21h2v-3.6a6.5 6.5 0 0 0 5.5-6.4h-2a4.5 4.5 0 0 1-9 0z",
+    find:"M10.5 3a7.5 7.5 0 1 0 4.6 13.4l4.2 4.2 1.5-1.5-4.2-4.2A7.5 7.5 0 0 0 10.5 3zm0 2.2a5.3 5.3 0 1 1 0 10.6 5.3 5.3 0 0 1 0-10.6z",
+    house:"M12 3 2.5 11H5v9h5v-6h4v6h5v-9h2.5z", folder:"M3 5h7l2 2.5h9V20H3z",
+    book:"M3 4.5c3-1 6-.6 8.3 1v14c-2.3-1.5-5.3-1.9-8.3-1zM21 4.5c-3-1-6-.6-8.3 1v14c2.3-1.5 5.3-1.9 8.3-1z"
+  }, NS="http://www.w3.org/2000/svg";
+  function icon(k){var s=document.createElementNS(NS,"svg"),p=document.createElementNS(NS,"path");s.setAttribute("viewBox","0 0 24 24");s.setAttribute("aria-hidden","true");s.setAttribute("class","nvi");p.setAttribute("d",ICON[k]);p.setAttribute("fill-rule","evenodd");s.appendChild(p);return s;}
+  function inner(cls,text,fn){var b=el("button",cls,text);b.type="button";b.addEventListener("click",fn);return b;}
+  function head(title,more,fn){var h=el("div","nvh");h.appendChild(el("h2",null,title));if(more)h.appendChild(inner("nvmore",more,fn));return h;}
+  // 1行：アイコン＋題＋小さい一言＋>。to は画面の中の動き（関数）か、外のリンク（文字）
+  function row(ic,title,small,to,isnew){
+    var r=typeof to==="string"?link("nvrow",null,to):inner("nvrow",null,to), p=el("span","rt",title);
+    if(isnew) p.appendChild(el("em",null,"新着"));
+    if(small) p.appendChild(el("small",null,small));
+    r.appendChild(icon(ic)); r.appendChild(p); r.appendChild(el("s")); return r;
+  }
+  function dayDiff(key,at){var p=key.split("-");return Math.round((new Date(+p[0],p[1]-1,+p[2])-new Date(at.getFullYear(),at.getMonth(),at.getDate()))/86400000);}
+  // 月報は25日〜翌月5日。5日を過ぎたら、次の締切は来月の5日
+  function geppoDue(at){return ymd(new Date(at.getFullYear(),at.getMonth()+(at.getDate()>5?1:0),5));}
+  function off(e){return /（(延期|中止)）/.test(e.title);}
+  // 一覧に出す短い題：「全体授業」は外して中身だけ。添削会は誰の回かを付ける
+  function shortTitle(e){
+    var m=/^(?:全体|特別)?授業「(.+)」$/.exec(e.title);
+    if(m) return m[1];
+    return e.kind==="添削会"&&e.who&&e.title.indexOf(e.who)<0?e.who+" "+e.title:e.title;
+  }
+  function sumBox(label,big,unit,tag,more,fn,small){
+    var d=el("div"), p=el("p",small?"t":null,big); if(unit) p.appendChild(el("span",null,unit));
+    d.appendChild(el("small",null,label)); d.appendChild(p); if(tag) d.appendChild(el("i",null,tag)); if(more) d.appendChild(inner("u",more,fn)); return d;
   }
 
-  // 最新のアーカイブ
+  // ───────── ホーム ─────────
+  function drawHome(at){
+    var t=at||new Date(), tk=ymd(t), future=events.filter(function(e){return !off(e)&&e.kind!=="作業会"&&endOf(e)>=t;}), next=future[0];
+    // 次のZoomと、月報の締切
+    var sum=document.getElementById("sum"), l, n; sum.textContent="";
+    if(next){
+      l=label(next.date); n=dayDiff(next.date,t);
+      sum.appendChild(sumBox("次のZoom",l.md,"("+l.w+")",(n>1?"あと"+n+"日":n===1?"明日":"今日")+(next.time?" "+next.time+"〜":""),shortTitle(next),function(){go("schedule");}));
+    } else sum.appendChild(sumBox("次のZoom","準備中","","もうすぐ出ます","予定を見る",function(){go("schedule");},true));
+    var due=geppoDue(t); l=label(due); n=dayDiff(due,t);
+    sum.appendChild(sumBox("月報の締切",l.md,"("+l.w+")",n?"あと"+n+"日":"今日まで","月報を書く",function(){go("geppo");}));
+
+    // 当日だけ：Zoomのボタン、または売上別の部屋
+    var tl=document.getElementById("today-links"), z=next&&next.date===tk&&zoomFor(next); tl.textContent="";
+    if(z) tl.appendChild(link("nvbtn","Zoomで参加する",z));
+    else if(next&&next.date===tk&&next.bands&&next.bands.length){
+      tl.appendChild(el("small",null,"Zoomは、自分の売上の部屋で"));
+      next.bands.forEach(function(k){var b=D.bandRooms[k]; if(b) tl.appendChild(link("nvbtn sub",b.label+"の部屋",roomUrl(b.id)));});
+    }
+    tl.hidden=!tl.firstChild;
+
+    // RMC掲示板（上から3件）
+    var hb=document.getElementById("home-board"), PI={"月報":"pen","ポイント":"star","授業":"play"}; hb.textContent="";
+    var ps=RMCDB.live(D.posts,t); hb.hidden=!ps.length;
+    hb.appendChild(head("RMC掲示板","すべて見る",function(){go("board");}));
+    ps.slice(0,3).forEach(function(p){hb.appendChild(row(PI[p.tag]||"zoom",p.title,p.lead||"",function(){go("board");var a=document.getElementById("post-"+D.posts.indexOf(p));if(a)a.scrollIntoView({block:"center"});}));});
+
+    // これからの予定（今週の日曜から3週間）
+    var hc=document.getElementById("home-cal"), rest=future.slice(1,4), wk=el("div","nvwk"); hc.textContent="";
+    hc.appendChild(head("これからの予定",rest.length?(+rest[0].date.split("-")[1])+"月の予定":"すべて見る",function(){go("schedule");}));
+    DOW.forEach(function(w){wk.appendChild(el("u",null,w));});
+    for(var i=0;i<21;i++){
+      var d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-t.getDay()+i), k=ymd(d), on=future.some(function(e){return e.date===k;}), isDue=k===due, c=el("span"), q=el("b",null,(i===0||d.getDate()===1?(d.getMonth()+1)+"/":"")+d.getDate());
+      c.className=(k<tk?"past ":"")+(on?"on ":"")+(isDue?"due ":"")+(k===tk?"now":"");
+      if(on||isDue||k===tk) q.setAttribute("aria-label",(d.getMonth()+1)+"月"+d.getDate()+"日"+(k===tk?" 今日":"")+(on?" Zoom":"")+(isDue?" 月報の締切":""));
+      c.appendChild(q); wk.appendChild(c);
+    }
+    hc.appendChild(wk);
+    var lg=el("div","nvlg"); lg.appendChild(el("span","on")); lg.appendChild(document.createTextNode("Zoom")); lg.appendChild(el("span","due")); lg.appendChild(document.createTextNode("締切")); hc.appendChild(lg);
+    rest.forEach(function(e){
+      var x=label(e.date), r=inner("nvev",null,function(){go("schedule");}), p=el("b",null,x.md); p.appendChild(el("span",null,"("+x.w+")"));
+      r.appendChild(p); r.appendChild(el("span","et",shortTitle(e))); r.appendChild(el("small",null,e.time||"")); hc.appendChild(r);
+    });
+  }
+  drawHome();
+  // 開いたままでも、日が変わったり予定が終わったりしたら入れ替わるように
+  setInterval(function(){if(!document.hidden)drawHome();},60000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)drawHome();});
+
+  // アーカイブ
   function md(date){var p=date.split("-");return (+p[1])+"/"+(+p[2]);}
   function isNew(a){return (now-new Date(a.posted+"T00:00:00"))/86400000<=7;}
   function archiveRow(a){
@@ -59,57 +117,20 @@
     var sm=el("small"); if(isNew(a)) sm.appendChild(el("span","new","新着")); sm.appendChild(document.createTextNode(md(a.date)+" の授業")); box.appendChild(sm);
     k.appendChild(box); li.appendChild(k); return li;
   }
-  var ac=document.getElementById("archive-card"), ah=el("div","chead"); ah.appendChild(el("span",null,"最新のアーカイブ"));
-  var seeAll=el("a","when","すべて ›"); seeAll.href="#board"; seeAll.addEventListener("click",function(e){e.preventDefault();go("board");}); ah.appendChild(seeAll);
-  ac.appendChild(ah);
-  var aul=el("ul","rows"); D.archives.slice(0,3).forEach(function(a){aul.appendChild(archiveRow(a));}); ac.appendChild(aul);
+  var ac=document.getElementById("archive-card");
+  ac.appendChild(head("新しいアーカイブ","すべて見る",function(){go("board");document.getElementById("archive-title").scrollIntoView();}));
+  D.archives.slice(0,3).forEach(function(a){
+    var m=/^(.*?)[「【](.+)[」】]$/.exec(a.title);   // 「おとよ授業「〇〇」」は、中身を題に、誰の何かを2行目に
+    ac.appendChild(row("play",m?m[2]:a.title,(m?m[1].trim()+"　":"")+md(a.date),a.url,isNew(a)));
+  });
+  if(D.radioRoom) ac.appendChild(row("mic","ラジオを聴く","",roomUrl(D.radioRoom)));
   var aall=document.getElementById("archive-all"); D.archives.forEach(function(a){aall.appendChild(archiveRow(a));});
   var more=el("li"); more.appendChild(link("more-link","Discordのアーカイブ部屋を開く ›",roomUrl(D.archivesRoom))); aall.appendChild(more);
 
-  // 作業会・朝夜活のいま
-  var wc=document.getElementById("worknow-card"), wh=el("div","chead"); wh.appendChild(el("span",null,"作業会のいま")); wh.appendChild(el("span","when",md(D.workNow.asOf)+"時点")); wc.appendChild(wh);
-  var mnow=el("p","meta-l now-line"); mnow.hidden=true; wc.appendChild(mnow); // メタ空間のいまの人数（取れた時だけ出す）
-  D.workNow.lines.forEach(function(t){wc.appendChild(el("p","meta-l",t));});
-  var wr=el("div","chips"); 
-  var w1=link("chip","メタ空間に入る",D.community[1].url||"#"); var w2=link("chip","朝・夜活の部屋",roomUrl(D.roomIds.morning)); var w3=link("chip","作業会の部屋",roomUrl(D.roomIds.work));
-  [w1,w2,w3].forEach(function(x){x.style.textDecoration="none";wr.appendChild(x);}); wc.appendChild(wr);
-
-  // 日報のつづき（何日つづけて出したか。数えるのは streak.js）
-  (function(){
-    if(!window.RMCStreak) return;
-    var sc=el("div","card streakcard");
-    var sh=el("div","chead"); sh.appendChild(el("span",null,"日報のつづき"));
-    var sa=el("a","when","わたしの記録 ›"); sa.href="#mylog";
-    sa.addEventListener("click",function(e){ e.preventDefault(); go("mylog"); });
-    sh.appendChild(sa); sc.appendChild(sh);
-    var holder=el("div"); sc.appendChild(holder);
-    function draw(){ holder.textContent=""; holder.appendChild(RMCStreak.box({})); }
-    draw();
-    if(window.RMCDB){ RMCDB.on("auth",draw); RMCDB.on("rep",draw); }
-    document.getElementById("home").insertBefore(sc, document.getElementById("tiles"));
-  })();
-
-  // ポイント（次の予定のすぐ下。押すと内訳の画面へ）
-  (function(){
-    if(!window.RMCPoints) return;
-    document.getElementById("home").insertBefore(RMCPoints.card(), document.getElementById("road-home"));
-  })();
-
-  // 4つのボタン（日報・月報・予定・メタ・動画教材・Discord）
-  var tiles=document.getElementById("tiles");
-  function tile(text,onclick,main){var b=el("button","tile"+(main?" main":""),text);b.type="button";b.addEventListener("click",onclick);tiles.appendChild(b);}
-  function tileLink(text,url){if(url)tiles.appendChild(link("tile",text,url));else tiles.appendChild(el("span","tile off",text+"（準備中）"));}
-  tile("日報を書く",function(){go("nippo");},true);
-  tile("月報を出す",function(){go("geppo");},true);
-  tile("授業をさがす",function(){go("lessons");});
-  tile("わたしの記録",function(){go("mylog");});
-  tile("今月のスケジュール",function(){go("schedule");});
-  tile("メタ作業会に入る",function(){go("meta");});
+  // 動画教材は「授業をさがす」の下、Discordは「チャット」の下に置く
   var vid=D.links.filter(function(x){return x.label==="動画教材";})[0];
-  tileLink("動画教材を探す",vid&&vid.url);
-  tileLink("Discordを開く",D.community[0]&&D.community[0].url);
-  tile("資料室",function(){go("shiryo");});
-  tileLink("ラジオを聴く",D.radioRoom&&roomUrl(D.radioRoom));
+  if(vid&&vid.url) document.getElementById("lessons-more").appendChild(link("btn sub","動画教材のサイトを見る",vid.url));
+  if(D.community[0]&&D.community[0].url) document.getElementById("chat-more").appendChild(link("btn sub","Discordを見る",D.community[0].url));
 
   // 資料室（コピーして使うテンプレ）
   (function(){
@@ -127,10 +148,6 @@
     root.appendChild(ul);
   })();
 
-  // お知らせ
-  var nu=document.getElementById("notices"); var ns=RMCDB.live(D.notices); ns.forEach(function(t){nu.appendChild(el("li",null,t.text||t));});
-  if(!ns.length) nu.appendChild(el("li",null,"いまのお知らせはありません"));
-
   // チャット（Discordの部屋）
   var rl=document.getElementById("rooms");
   function drawRooms(q){
@@ -147,7 +164,7 @@
 
   // 掲示板
   var pb=document.getElementById("posts");
-  RMCDB.live(D.posts).forEach(function(p){var a=el("article","post");a.appendChild(el("span","tag",p.tag));a.appendChild(el("h3",null,p.title));a.appendChild(el("p",null,p.body));pb.appendChild(a);});
+  RMCDB.live(D.posts).forEach(function(p){var a=el("article","post");a.id="post-"+D.posts.indexOf(p);a.appendChild(el("span","tag",p.tag));a.appendChild(el("h3",null,p.title));a.appendChild(el("p",null,p.body));pb.appendChild(a);});
 
   // 予定
   document.getElementById("month-title").textContent=D.month+"の授業・添削会・月報会";
@@ -164,15 +181,18 @@
     ev.appendChild(li);
   });
 
-  // メタ空間
-  var mc=document.getElementById("meta-card"), m=D.community[1], card=el("div","card");
-  var mh=el("div","chead"); mh.appendChild(el("span",null,"売上別メタ作業会")); card.appendChild(mh);
+  // メタ空間：いまの服を見て、きせかえるか、そのまま入る
+  var mc=document.getElementById("meta-card"), m=D.community[1], card=el("div","nvmeta");
+  var wearRow=el("div","nvwear"); card.appendChild(wearRow);
+  function drawWear(){
+    wearRow.textContent="";
+    var w=window.RMCKisekaeNow&&RMCKisekaeNow(), t=el("div");
+    t.appendChild(el("small",null,"いまの服")); t.appendChild(el("p",null,w||"準備中"));
+    wearRow.appendChild(t); wearRow.appendChild(inner("nvout","きせかえる",function(){go("kisekae");}));
+  }
   var mnow2=el("p","meta-l now-line"); mnow2.hidden=true; card.appendChild(mnow2);
-  card.appendChild(el("p","meta-l",m.note));
-  card.appendChild(m.url?link("go",m.button,m.url):el("div","go off","準備中"));
-  var kb=el("button","btn sub","服をきせかえる"); kb.type="button";
-  kb.addEventListener("click",function(){go("kisekae");});
-  card.appendChild(kb);
+  card.appendChild(m.url?link("nvbtn",m.button,m.url):el("div","go off","準備中"));
+  card.appendChild(el("p","note",m.note));
   mc.appendChild(card);
 
   // ログインの行（置き場の鍵が入っている時だけ出す）
@@ -192,7 +212,7 @@
       signRow.appendChild(inb);
     }
   }
-  document.getElementById("home").appendChild(signRow);
+  document.getElementById("mr-login").appendChild(signRow);
   if(window.RMCDB){ RMCDB.on("auth",drawSign); (RMCDB.ready||Promise.resolve()).then(drawSign); drawSign(); }
 
   // ブライトアップにも入っている人は、ここから合言葉を入れるとブライトアップ側も開く
@@ -206,7 +226,7 @@
     b.addEventListener("click",function(){ window.RMCGate.ask("bu"); });
     buRow.appendChild(b);
   }
-  document.getElementById("home").appendChild(buRow);
+  document.getElementById("mr-login").appendChild(buRow);
   window.RMCApp = { refresh: drawBU };
   drawBU();
 
@@ -216,20 +236,25 @@
     var ctl=window.AbortController?new AbortController():null, t=setTimeout(function(){if(ctl)ctl.abort();},60000);
     fetch(D.metaPresence,{cache:"no-store",signal:ctl&&ctl.signal}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
       var n=+j.total||0, txt=n?"メタ空間：いま"+n+"人が作業中です":"メタ空間：いまは誰もいません";
-      [mnow,mnow2].forEach(function(x){x.textContent=txt;x.hidden=false;x.classList.toggle("on",n>0);});
-    }).catch(function(){[mnow,mnow2].forEach(function(x){x.hidden=true;});}).then(function(){clearTimeout(t);});
+      mnow2.textContent=txt;mnow2.hidden=false;mnow2.classList.toggle("on",n>0);
+      document.dispatchEvent(new CustomEvent("rmc-metanow",{detail:n}));
+    }).catch(function(){mnow2.hidden=true;document.dispatchEvent(new CustomEvent("rmc-metanow",{detail:0}));}).then(function(){clearTimeout(t);});
   }
   metaNow(); setInterval(metaNow,60000);
   document.addEventListener("visibilitychange",function(){if(!document.hidden)metaNow();});
 
   // 画面の切り替え
-  var titles={home:"",chat:"チャット",board:"お知らせ・アーカイブ",schedule:"スケジュール",meta:"メタ空間",kisekae:"きせかえ",shopadmin:"お店の管理",
+  var titles={home:"",myroom:"",chat:"チャット",board:"RMC掲示板・アーカイブ",schedule:"予定",meta:"メタ空間",kisekae:"きせかえ",shopadmin:"お店の管理",
     geppo:"月報を出す",nippo:"日報を書く",lessons:"授業をさがす",mylog:"わたしの記録",points:"ポイント",
     road:"はじめの12ステップ",sheet:"ロードマップシート",shiryo:"資料室"};
   var ALIAS={goal:"road",quiz:"road",ayumi:"road"}; // 前のLINEのリンク（#goal など）も、はじめの12ステップへ
-  var TABS=["home","chat","board","schedule","meta"],
-      ALL=TABS.concat(["geppo","nippo","lessons","mylog","road","sheet","shiryo","kisekae","shopadmin","points"]), from="home";
+  // 直接リンクで来た時に、戻る先と光るタブ。書いていないものは「わたしの部屋」
+  var PARENT={board:"home"};
+  var TABS=["home","myroom","schedule","chat"],
+      ALL=TABS.concat(["board","meta","geppo","nippo","lessons","mylog","road","sheet","shiryo","kisekae","shopadmin","points"]), from="home", cur="home";
   function go(id){
+    if(id==="meta") from="myroom";
+    cur=id;
     ALL.forEach(function(k){document.getElementById(k).hidden=(k!==id);});
     var tabId=TABS.indexOf(id)>=0?id:from;
     document.querySelectorAll(".tabs button").forEach(function(b){b.classList.toggle("on",b.dataset.go===tabId);});
@@ -240,13 +265,22 @@
     if(id==="lessons") window.RMCLibrary.render(document.getElementById("lessons-root"));
     if(id==="mylog") window.RMCMyLog.render(document.getElementById("mylog-root"));
     if(id==="points" && window.RMCPoints) window.RMCPoints.renderDetail(document.getElementById("points-root"));
+    if(id==="meta") drawWear();
     if(id==="meta") window.RMCMeetups.render(document.getElementById("meetups-root"));
     window.scrollTo(0,0);
+    if(id==="schedule"){var up=document.querySelector("#events li:not(.past)");if(up&&up.previousElementSibling)up.scrollIntoView();}   // 終わった分は飛ばして、次の予定から見せる（上に戻ると見られる）
     try{history.replaceState(null,"","#"+id);}catch(_){}
     document.dispatchEvent(new CustomEvent("rmc-screen",{detail:id}));
   }
   window.RMCGo=go;
   document.querySelectorAll("[data-go]").forEach(function(b){b.addEventListener("click",function(){go(b.dataset.go);});});
-  document.querySelectorAll("[data-back]").forEach(function(b){b.addEventListener("click",function(){go(from);});});
-  var h=(location.hash||"").slice(1); h=ALIAS[h]||h; if(h&&titles.hasOwnProperty(h)) go(h);
+  document.querySelectorAll("[data-back]").forEach(function(b){b.addEventListener("click",function(){go(cur==="kisekae"?"meta":from);});});
+  var h=(location.hash||"").slice(1); h=ALIAS[h]||h; 
+  if(h&&titles.hasOwnProperty(h)&&TABS.indexOf(h)<0) from=PARENT[h]||"myroom";
+  window.RMCUI={el:el,link:link,inner:inner,head:head,icon:icon,row:row,sumBox:sumBox,roomUrl:roomUrl,geppoDue:geppoDue,label:label,ymd:ymd,drawHome:drawHome};
+  if(h&&titles.hasOwnProperty(h)){
+    go(h);
+    // リンクで直接来た時：ほかの部品がそろってから描き直し、画面の上から見せる
+    window.addEventListener("load",function(){if(cur===h)go(h);});
+  }
 })();

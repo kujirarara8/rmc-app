@@ -24,9 +24,12 @@
   };
 
   // お知らせのうち、いま出す分だけ（from〜until。どちらも無ければいつも出す）
-  DB.live = function(list){
-    var d=new Date(), t=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-    return (list||[]).filter(function(x){ return !(x.from && t<x.from) && !(x.until && t>x.until); });
+  // 日にちだけなら その日の0:00から／その日の23:59まで。"2027-01-15 23:00" のように時刻も書ける
+  DB.live = function(list, now){
+    var d=now||new Date(), p=function(n){ return String(n).padStart(2,"0"); };
+    var t=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
+    function at(x,hm){ return x.length>10 ? x : x+" "+hm; }
+    return (list||[]).filter(function(x){ return !(x.from && t<at(x.from,"00:00")) && !(x.until && t>at(x.until,"23:59")); });
   };
 
   // ログインしていないことが確かな時だけ true（読み込み中・つながらない時は false）

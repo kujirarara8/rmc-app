@@ -118,7 +118,7 @@
   // 文字を打っている最中は描き直さない（キーボードが閉じてしまうため）。手が離れたら描く
   function safeDraw(){
     var a=document.activeElement, r=document.getElementById("road90-root");
-    if(a&&(r.contains(a)||document.getElementById("road-home").contains(a))&&/^(TEXTAREA|SELECT|INPUT)$/.test(a.tagName)) a.addEventListener("blur",function(){setTimeout(draw,300);},{once:true});
+    if(a&&r.contains(a)&&/^(TEXTAREA|SELECT|INPUT)$/.test(a.tagName)) a.addEventListener("blur",function(){setTimeout(draw,300);},{once:true});
     else draw();
   }
   function saveNote(box){
@@ -159,7 +159,7 @@
       .sort(function(a,b){return (a.date+(a.time||""))<(b.date+(b.time||""))?-1:1;});
   }
   function ended(e){var d=toD(e.date), t=(e.end||e.time||"23:59").split(":"); d.setHours(+t[0]+(e.end||!e.time?0:1),+t[1]); return d<new Date();}
-  function talkBox(c,x,home){
+  function talkBox(c,x){
     var ms=memos(), left=ms.filter(function(m){return !m.ok;});
     if(!talk){
       if(left.length) c.appendChild(btn("r90link","講師への相談メモが"+left.length+"件あります",function(){talk=true;draw();}));
@@ -183,7 +183,7 @@
     else if(mine.length&&mine.every(ended)) box.appendChild(el("p","nt",m+"月の添削会はすべて終わりました。"+nm+"月の日程は、決まるとここに出ます。先にメモしておけます"));
 
     var f=el("div","field"), l=el("label",null,"相談したいことのメモ"), t=el("textarea"), full=memo.i<0&&ms.length>=30;
-    l.htmlFor=t.id="r90memo"+(home?"H":""); t.rows=3; t.maxLength=500; t.value=memo.t; t.placeholder="例：商品の写真が暗く見えます。どこを直すといいですか？";
+    l.htmlFor=t.id="r90memo"; t.rows=3; t.maxLength=500; t.value=memo.t; t.placeholder="例：商品の写真が暗く見えます。どこを直すといいですか？";
     var sv=btn("btn",memo.i<0?"メモを残す":"この内容で書き直す",function(){
       var v=memo.t.trim(); if(!v) return;
       if(memo.i>=0&&ms[memo.i]) ms[memo.i].t=v; else ms.push({t:v,at:ymd(new Date()),todo:x?x.todo:""});
@@ -202,7 +202,7 @@
       function act(n,fn){var b=btn("r90link",n,fn);b.disabled=busy;g.appendChild(b);}
       if(!m.ok){
         act("相談できた",function(){m.ok=ymd(new Date());memo={t:"",i:-1};keep("相談できました！！");});
-        act("書き直す",function(){memo={t:m.t,i:i};draw();var q=document.getElementById("r90memo"+(home?"H":""));if(q)q.focus();});
+        act("書き直す",function(){memo={t:m.t,i:i};draw();var q=document.getElementById("r90memo");if(q)q.focus();});
       } else {
         act("まだに戻す",function(){delete m.ok;keep();});
         act("消す",function(){ms.splice(i,1);memo={t:"",i:-1};keep("メモを消しました");});
@@ -248,7 +248,7 @@
     keep("ひまわりの種を食べています");
     eatT=setTimeout(function(){eating=false;if(!busy&&!form&&!care){msg="ほおぶくろが、ぱんぱんになりました！！";safeDraw();}},1600);
   }
-  function weekCard(root,home){
+  function weekCard(root){
     var c=el("div","next r90"), x=current(), all=12, n=doneN();
     c.appendChild(el("p","lab","はじめの12ステップ"));
     room(c);
@@ -266,20 +266,15 @@
         var os=worry()[2];
         c.appendChild(btn("r90link","ほかのことにする",function(){changeStep(os[(os.indexOf(data.step)+1)%os.length]);keep("こちらにします");}));
       }
-      var sn=!!data.seen[x.id], g=el("div","grid2"), w=btn("btn sub",sn?"✓ 授業を見た":"授業を見た",function(){watched(x);}), b=btn("btn",busy?"保存しています…":"できた",function(){openAns(x,home?"H":"");});
-      b.disabled=busy; w.disabled=busy||sn; g.appendChild(w); g.appendChild(b); if(an.id===x.id) ansForm(x,c,home?"H":"",true); else c.appendChild(g);
+      var sn=!!data.seen[x.id], g=el("div","grid2"), w=btn("btn sub",sn?"✓ 授業を見た":"授業を見た",function(){watched(x);}), b=btn("btn",busy?"保存しています…":"できた",function(){openAns(x,"");});
+      b.disabled=busy; w.disabled=busy||sn; g.appendChild(w); g.appendChild(b); if(an.id===x.id) ansForm(x,c,"",true); else c.appendChild(g);
     } else {
       c.appendChild(el("p","tt",all+"個ぜんぶ、できました！！"));
       c.appendChild(el("p","nt","書いた答えを持って、ロードマップシートへ進みましょう"));
     }
     var g2=el("div","grid2 r90ask"), a=btn("btn sub","みんなに相談してみる",function(){ask(x);}); a.disabled=busy;
     g2.appendChild(a); g2.appendChild(talkBtn()); c.appendChild(g2);
-    talkBox(c,x,home);
-    if(home){
-      c.appendChild(btn("btn sub","12個の全部を見る・順番を変える",function(){go("road");}));
-      c.appendChild(el("p","nt",n<12?"ロードマップシートは、ハムスターを育て切ってから見ると、もっと埋めやすくなります":"育て切った今なら、ロードマップシートが埋めやすくなっています！！"));
-      c.appendChild(btn("r90link","ロードマップシートを見る",function(){go("sheet");}));
-    }
+    talkBox(c,x);
     saveNote(c); root.appendChild(c);
   }
 
@@ -359,7 +354,7 @@
     }
     next.disabled=!ready();
     var g=el("div","grid2");
-    g.appendChild(btn("btn sub","戻る",function(){if(form.i>0){form.i--;draw();}else{form=null;if(!data)go("home");draw();}}));
+    g.appendChild(btn("btn sub","戻る",function(){if(form.i>0){form.i--;draw();}else{form=null;if(!data)go("myroom");draw();}}));
     g.appendChild(next); c.appendChild(g);
     c.appendChild(el("p","note","書いた文は、あなただけが見られます。始めた日・できた数・「みんなに相談してみる」を押した印は、声をかけるために運営も見ます"));
     root.appendChild(c);
@@ -433,25 +428,23 @@
     det("まだの人",off,function(o){return o.name;});
   }
 
+  // わたしの部屋（myroom.js）に渡す、いまの様子
+  function status(){
+    var n=data?doneN():0, x=data&&current(), d=el("div");
+    d.innerHTML=H.scene({n:n,kind:data?ham().kind:"kin",wear:data?wears():[],cheeks:!!(x&&data.seen[x.id]),label:n<2?H.AGE[n]:hamName()+"。"+H.AGE[n]});
+    return {loaded:loaded,started:!!data,n:n,name:n<2?"":hamName(),age:H.AGE[n],todo:x?x.todo:"",gift:x&&n<12?H.EV[n+1][0]:"",svg:d.firstChild};
+  }
+  window.RMCRoad={status:status};
   function draw(){
-    var h=document.getElementById("road-home"), r=document.getElementById("road90-root");
-    h.textContent=""; r.textContent=""; drawAnswers();
+    var r=document.getElementById("road90-root");
+    r.textContent=""; drawAnswers();
+    document.dispatchEvent(new Event("rmc-road"));
     if(!loaded) return;
-    if(!data){
-      var c=el("div","next r90");
-      c.appendChild(el("p","lab","はじめの12ステップ"));
-      room(c);
-      c.appendChild(el("p","tt","2つ答えて、ハムスターを育てる"));
-      c.appendChild(el("p","nt","やることを1つずつお伝えします。日数の決まりはないので、自分のペースで大丈夫です。進めるほど、卵から大きくなっていきます"));
-      c.appendChild(btn("btn","2つの質問に答える",function(){startForm(false);go("road");}));
-      c.appendChild(btn("r90link","ロードマップシートを見る",function(){go("sheet");}));
-      h.appendChild(c);
-      if(!form) form=blank();
-    } else weekCard(h,true);
+    if(!data&&!form) form=blank();
     if(care&&data&&!form) careCard(r);
     else if(form) drawForm(r);
     else {
-      weekCard(r,false); sheetCard(r); drawList(r); drawMine(r);
+      weekCard(r); sheetCard(r); drawList(r); drawMine(r);
     }
     drawOver(r);
   }

@@ -67,68 +67,11 @@
     return { t:"ポイントを読み込めませんでした", s:"通信を確かめて、もう一度ひらいてください" };
   }
 
-  // ホームに出す1かたまり（日報のつづきと同じ形にして、2枚並んでも浮かないようにする）
-  function card(){
-    var c = el("div","card ptcard");
-    var h = el("div","chead"); h.appendChild(el("span",null,"ポイント"));
-    var a = el("a","when","くわしく ›"); a.href="#points";
-    a.addEventListener("click",function(e){ e.preventDefault(); if(window.RMCGo) RMCGo("points"); });
-    h.appendChild(a); c.appendChild(h);
-
-    var box = el("div","streak"); c.appendChild(box);
-    var foot = el("p","pt-line"); c.appendChild(foot);
-
-    function waiting(){
-      box.textContent="";
-      var n=el("div","snum"); n.appendChild(el("b",null,"1/1")); n.appendChild(el("small",null,"から"));
-      var t=el("div","stx");
-      t.appendChild(el("p","sl","ポイントは1月1日から"));
-      t.appendChild(el("p","note-s",(ALLREADY?"日報・月報・添削・Zoom・クラスメイトへの返信でたまります":"日報・月報でたまります。添削・Zoom・返信は準備中です")));
-      t.appendChild(el("p","note-s","ためた点で、きせかえの服が買えます（お店は2月オープン）"));
-      box.appendChild(n); box.appendChild(t);
-    }
-    function draw(rows,total){
-      box.textContent="";
-      var trial = phase()==="trial", pt=sum(rows);
-      var n=el("div","snum"); n.appendChild(el("b",null,String(pt))); n.appendChild(el("small",null,"点"));
-      var t=el("div","stx");
-      t.appendChild(el("p","sl", trial ? "お試し中のポイント" : "今月のポイント"));
-      var one=line(rows);
-      t.appendChild(el("p","note-s", one ? one
-        : (trial ? "12/22からの分を数えています" : "今月はまだ点が入っていません")));
-      t.appendChild(el("p","note-s", trial
-        ? "1月1日に0から数えなおします。お試しの点では服は買えません"
-        : (total==null ? "満点は"+FULL+"点です" : "ためた点 "+total+"点　満点は"+FULL+"点です")));
-      box.appendChild(n); box.appendChild(t);
-    }
-
-    // 点が読めない時：ログインしていない／つながらない／読み込み中 を分けて出す
-    function locked(){
-      var w=why();
-      box.textContent="";
-      var n=el("div","snum"); n.appendChild(el("b",null,"–")); n.appendChild(el("small",null,"点"));
-      var t=el("div","stx");
-      t.appendChild(el("p","sl",w.t));
-      if(w.s) t.appendChild(el("p","note-s",w.s));
-      if(w.login) t.appendChild(RMCDB.loginButton());
-      box.appendChild(n); box.appendChild(t);
-    }
-    function fill(){
-      if(phase()==="before"){ waiting(); return; }
-      fetchRows().then(function(r){
-        if(r[0]==null){ locked(); return; }
-        draw(r[0], r[1]);
-      }, locked);
-    }
-    fill();
-    if(window.RMCDB){ RMCDB.on("auth",fill); RMCDB.on("points",fill); }
-
-    // クラス対抗は2月から（1月はクラスの点を動かさない）
-    foot.appendChild(el("span",null, shopOpen() ? "クラス対抗" : "クラス対抗は2月から"));
-    var g=el("a","pt-go","作戦会議 1/21 ›"); g.href="#schedule";
-    g.addEventListener("click",function(e){ e.preventDefault(); if(window.RMCGo) RMCGo("schedule"); });
-    foot.appendChild(g);
-    return c;
+  // わたしの部屋に出す数字。{pt, line} か、出せない理由 {why}
+  function now(){
+    if(phase()==="before") return Promise.resolve({ why:{ t:"1月1日から" } });
+    return fetchRows().then(function(r){ return r[0]==null ? { why:why() } : { pt:sum(r[0]), line:line(r[0]) }; },
+                            function(){ return { why:why() }; });
   }
 
   // 「くわしく」の画面：何で何点入ったかと、たまっている点
@@ -216,5 +159,5 @@
     if(window.RMCDB && !RMCDB.settled && RMCDB.ready) RMCDB.ready.then(fill);
   }
 
-  window.RMCPoints = { card: card, renderDetail: renderDetail, phase: phase, full: FULL };
+  window.RMCPoints = { now: now, shopOpen: shopOpen, renderDetail: renderDetail, phase: phase, full: FULL };
 })();

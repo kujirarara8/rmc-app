@@ -32,7 +32,7 @@
     openBoard(side);
     (RMCDB.ready||Promise.resolve()).then(function(){ focus=side; focusUntil=Date.now()+5000; openBoard(side); });
   }
-  // ホームのいちばん上に出す「これからの募集」。募集がある時だけ出る（2026-12-27）。
+  // ブライトアップのホームのいちばん上に出す「これからの募集」（RMCは「わたしの部屋」の「作業会のいま」に出す。myroom.js）。募集がある時だけ出る（2026-12-27）。
   // スマホのホーム画面のアイコンは、Discordのリンクから開けずログインも別になるので、アイコンを開けばすぐ見えるようにする。
   function alive(m){ return new Date(m.starts_at).getTime()+(m.minutes||60)*60000 > Date.now(); }
   function fillBanner(box){
@@ -95,7 +95,7 @@
     root.appendChild(list);   // 出ている募集を先に、募集を出す欄はその下（2026-12-27 リンクから来た人がすぐ見つけられるように）
 
     // ── 募集を立てる ──
-    var card=el("div","card");
+    var card=el("div","card mform");
     var hd=el("div","chead"); hd.appendChild(el("span",null,"いっしょに作業する人を募集")); card.appendChild(hd);
 
     if(RMCDB.cloud && !RMCDB.user){
@@ -213,5 +213,5 @@
     });
   }
 
-  window.RMCMeetups = { render: render, jump: jump, banner: banner };
+  window.RMCMeetups = { render: render, jump: jump, banner: banner, when: when, alive: alive };
 })();

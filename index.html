@@ -22,25 +22,36 @@
 
 <main>
   <h1 class="stitle" id="screen-title"></h1>
-  <section id="home" class="screen">
+  <section id="home" class="screen nv">
     <div id="install-card"></div>
-    <div class="next" id="next-card"></div>
-    <div id="road-home"></div>
-    <div class="card" id="archive-card"></div>
-    <div class="card" id="worknow-card"></div>
-    <div class="tiles" id="tiles"></div>
-    <h2 class="sec">お知らせ</h2>
-    <ul class="plain" id="notices"></ul>
+    <div class="nvsum" id="sum"></div>
+    <div class="nvtoday" id="today-links" hidden></div>
+    <section class="buboard" id="bu-board" aria-label="ブライトアップ掲示板" hidden></section>
+    <section class="nvse" id="home-board"></section>
+    <section class="nvse" id="home-cal"></section>
+    <section class="nvse" id="archive-card"></section>
+  </section>
+
+  <section id="myroom" class="screen nv" hidden>
+    <div class="nvscene" id="mr-scene"></div>
+    <section class="nvse" id="mr-grow"></section>
+    <div class="nvsum nvpt" id="mr-points"></div>
+    <div class="nvact" id="mr-act"></div>
+    <div class="nvfour" id="mr-four"></div>
+    <section class="nvse" id="worknow-card"></section>
+    <div class="nvlogin" id="mr-login"></div>
   </section>
 
   <section id="chat" class="screen" hidden>
     <div class="field"><label for="room-q">部屋をさがす</label><input id="room-q" type="search" placeholder="部屋の名前で検索"></div>
     <ul class="rows" id="rooms"></ul>
+    <div id="chat-more"></div>
   </section>
 
   <section id="board" class="screen" hidden>
+    <button type="button" class="back" data-back>‹ 戻る</button>
     <div id="posts"></div>
-    <h2 class="sec">アーカイブ</h2>
+    <h2 class="sec" id="archive-title">アーカイブ</h2>
     <ul class="rows" id="archive-all"></ul>
   </section>
 
@@ -50,6 +61,7 @@
   </section>
 
   <section id="meta" class="screen" hidden>
+    <button type="button" class="back" data-back>‹ 戻る</button>
     <div id="meta-card"></div>
     <div id="meetups-root"></div>
   </section>
@@ -90,6 +102,7 @@
   <section id="lessons" class="screen" hidden>
     <button type="button" class="back" data-back>‹ 戻る</button>
     <div id="lessons-root"></div>
+    <div id="lessons-more"></div>
   </section>
 
   <section id="mylog" class="screen" hidden>
@@ -105,10 +118,9 @@
 
 <nav class="tabs" aria-label="メインメニュー">
   <button data-go="home" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>ホーム</span></button>
-  <button data-go="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>チャット</span></button>
-  <button data-go="board"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/></svg><span>掲示板</span></button>
+  <button data-go="myroom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V9a6 6 0 0 1 12 0v12M3 21h18M14.5 13v2"/></svg><span>わたしの部屋</span></button>
   <button data-go="schedule"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M9 3v4M15 3v4"/></svg><span>予定</span></button>
-  <button data-go="meta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg><span>メタ空間</span></button>
+  <button data-go="chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>チャット</span></button>
 </nav>
 
 <script src="data.js"></script>
@@ -125,12 +137,14 @@
 <script src="library.js"></script>
 <script src="mylog.js"></script>
 <script src="meetups.js"></script>
+<script src="buboard.js"></script>
 <script src="app.js"></script>
 <script src="roadmap-data.js"></script>
 <script src="roadmap.js"></script>
 <script src="road90-data.js"></script>
 <script src="road90-ham.js"></script>
 <script src="road90.js"></script>
+<script src="myroom.js"></script>
 <script src="bu.js"></script>
 <script src="bu-app.js"></script>
 <script src="entry.js"></script>

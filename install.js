@@ -50,9 +50,9 @@
   steps.hidden=true;
   function full(){try{localStorage.removeItem(KEY);}catch(_){} box.textContent=""; box.appendChild(card);}
   function mini(){
-    box.textContent="";
+    box.textContent=""; box.parentNode.appendChild(box);   // 小さいほうは、ホームのいちばん下に
     var m=el("button","install-mini","ホーム画面に追加する方法"); m.type="button";
-    m.addEventListener("click",function(){full(); steps.hidden=false; btn.textContent="手順をとじる";});
+    m.addEventListener("click",function(){full(); box.scrollIntoView({block:"center"}); steps.hidden=false; btn.textContent="手順をとじる";});
     box.appendChild(m);
   }
   if(dismissed) mini(); else box.appendChild(card);

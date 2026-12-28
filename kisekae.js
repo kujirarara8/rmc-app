@@ -57,6 +57,12 @@
     return img;
   }
 
+  // メタ空間の画面に出す「いまの服」の名前（絵は、服のデザインが決まるまで出さない）
+  window.RMCKisekaeNow = function(){
+    var o = K.free.concat(items).filter(function(x){ return x.id===wearing; })[0];
+    return o ? o.label : "";
+  };
+
   function card(outfit, note, locked, nopic){
     var b = el("button", "ks-card" + (wearing===outfit.id ? " on" : "") + (locked ? " locked" : ""));
     b.type = "button";
