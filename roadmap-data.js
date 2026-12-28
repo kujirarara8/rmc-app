@@ -1,4 +1,4 @@
-// ロードマップシートの中身（ワーク1〜4）。文面を直すときはここを書き換える。
+// ロードマップシートの中身（ワーク1〜3・90日スケジュール・1ヵ月シート。ワーク4の説明は roadmap.js）。文面を直すときはここを書き換える。
 // 受講生はコピー元のGoogleスプレッドシート（copyUrl）を自分用にコピーして書く。シートの中身を変えたら、ここの文面も合わせる。
 window.RMCSheet={
  "copyUrl": "https://docs.google.com/spreadsheets/d/1farWRXlAaqNXgeu-NzKttWUi8zPwOpbgHcJOT2OKdwQ/edit?usp=sharing",
@@ -14,8 +14,12 @@ window.RMCSheet={
      "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/MenJRw4RWIGH/lesson/g4XpzwHCaimd"
     },
     {
-     "name": "落ち込まない 売れない時の振り返り方",
-     "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/jIF6zOPftRM5/lesson/VdXZIBxSo2zW"
+     "name": "コンセプト設計",
+     "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/MenJRw4RWIGH/lesson/jyuoyOEXP6tP"
+    },
+    {
+     "name": "売れる商品の作り方",
+     "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/MenJRw4RWIGH/lesson/RaAQZHo9fXxq"
     }
    ],
    "steps": [
@@ -118,6 +122,14 @@ window.RMCSheet={
     {
      "name": "分析について②",
      "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/oD0BVKOUNDfc/lesson/LNuB3SUIi3dI"
+    },
+    {
+     "name": "落ち込まない 売れない時の振り返り方",
+     "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/jIF6zOPftRM5/lesson/VdXZIBxSo2zW"
+    },
+    {
+     "name": "年間目標設計",
+     "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/jIF6zOPftRM5/lesson/GZ4kCUNkdDJD"
     }
    ],
    "steps": [
@@ -222,16 +234,8 @@ window.RMCSheet={
    "title": "ワーク3　90日の作戦を立てる",
    "short": "ワーク3",
    "name": "90日の作戦を立てる",
-   "desc": "ゴールから、90日でやることと順番まで落とし込みます。",
+   "desc": "緑の欄に自分で決めたことを入れます。決めたことが、次の「90日スケジュール」にそのまま並びます。",
    "lessons": [
-    {
-     "name": "コンセプト設計",
-     "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/MenJRw4RWIGH/lesson/jyuoyOEXP6tP"
-    },
-    {
-     "name": "売れる商品の作り方",
-     "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/MenJRw4RWIGH/lesson/RaAQZHo9fXxq"
-    },
     {
      "name": "価格設定の考え方",
      "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/MenJRw4RWIGH/lesson/go0ybWJDpyTL"
@@ -247,42 +251,163 @@ window.RMCSheet={
    ],
    "steps": [
     {
-     "head": "作戦",
+     "head": "STEP1　期間と目標を決める",
      "items": [
       {
-       "id": "w3_purpose",
-       "label": "目的（最終的になりたい姿）",
-       "ex": "好きな商品で家計を支えて、夕方は家族と過ごす"
+       "id": "w3_start",
+       "label": "90日を始める日",
+       "ex": "2027/1/4"
+      },
+      {
+       "id": "w3_now",
+       "label": "いまの月商",
+       "ex": "60000"
       },
       {
        "id": "w3_goal",
-       "label": "目標（目的に近づいたとわかる数字）",
-       "ex": "3ヶ月後に月商10万円"
+       "label": "3ヶ月後の月商の目標",
+       "ex": "100000"
       },
       {
-       "id": "w3_plan",
-       "label": "作戦（目標までの大きな道すじ）",
-       "ex": "押す商品を1つにしぼり、月1回の販売会で売る"
+       "id": "w3_item",
+       "label": "押す商品の名前",
+       "ex": "大人ピアス"
       },
       {
-       "id": "w3_kpi",
-       "label": "作戦の数字（作戦を分けた、それぞれの数字）",
-       "ex": "ピアス3,800円 × 25個 ＝ 9.5万円\nオーダー 5,000円 × 2件 ＝ 1万円"
+       "id": "w3_price",
+       "label": "押す商品の価格",
+       "ex": "3800"
+      }
+     ]
+    },
+    {
+     "head": "STEP2　販売会の日と投稿の数を決める",
+     "items": [
+      {
+       "id": "w3_sale",
+       "label": "販売会の日（1〜3回目）",
+       "ex": "2027/2/22"
       },
       {
-       "id": "w3_action",
-       "label": "やること（数字を出すための具体的な行動）",
-       "ex": "販売会の10日前から毎日ストーリーズで告知\nリールを週2本\n押す商品の写真を撮り直す"
+       "id": "w3_reel",
+       "label": "1週間に出すリールの本数",
+       "ex": "2"
       },
       {
-       "id": "w3_order",
-       "label": "順番（どれからやるか）",
-       "ex": "今月：コンセプトと押す商品\n来月：写真とプロフィール\n再来月：告知と販売会"
+       "id": "w3_story",
+       "label": "1週間にストーリーズを出す日数",
+       "ex": "7"
+      }
+     ]
+    },
+    {
+     "head": "STEP3　準備を何週目にやるか決める",
+     "items": [
+      {
+       "id": "w3_prep",
+       "label": "コンセプト・商品・価格・写真・告知などの準備を、何週目にやるか選ぶ",
+       "ex": "1週目"
+      }
+     ]
+    },
+    {
+     "head": "STEP4　作業する時間を決める",
+     "items": [
+      {
+       "id": "w3_days",
+       "label": "1週間に作業する日数",
+       "ex": "4"
       },
       {
-       "id": "w3_env",
-       "label": "作業の環境（続けるための自分ルール）",
-       "ex": "子どもを送ったら30分だけ投稿を作る\n金曜の夜に翌週の予定を立てる"
+       "id": "w3_hours",
+       "label": "1日に作業する時間",
+       "ex": "3"
+      },
+      {
+       "id": "w3_when",
+       "label": "作業する時間帯",
+       "ex": "午前"
+      },
+      {
+       "id": "w3_miss",
+       "label": "できなかった日はどうする？",
+       "ex": "次の作業日に回す"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "90日スケジュール",
+   "short": "90日",
+   "name": "90日スケジュール",
+   "desc": "ワーク3で自分が決めたことが、週ごとにそのまま並びます。変えたい時はワーク3を直します。",
+   "lessons": [],
+   "steps": [
+    {
+     "head": "",
+     "items": [
+      {
+       "id": "d90_done",
+       "label": "終わった週は「できた」にチェックを入れる",
+       "ex": ""
+      },
+      {
+       "id": "d90_memo",
+       "label": "ほかにやることは「書き足し・メモ」に書く",
+       "ex": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "1ヵ月シート",
+   "short": "1ヵ月",
+   "name": "1ヵ月シート",
+   "desc": "販売会がある月に、1日ごとの予定を自分で書き込みます。",
+   "lessons": [
+    {
+     "name": "1ヶ月スケジュールの立て方",
+     "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/MenJRw4RWIGH/lesson/iCHaL7ycqItB"
+    },
+    {
+     "name": "その場で1ヶ月シートを作る会（11/4）",
+     "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/3JrVuvRfDNQi/lesson/yQBoADrEcqBM"
+    },
+    {
+     "name": "1ヶ月シート添削会（1/5）",
+     "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/3JrVuvRfDNQi/lesson/7hpv6rJbOUEG"
+    }
+   ],
+   "steps": [
+    {
+     "head": "",
+     "items": [
+      {
+       "id": "m1",
+       "label": "① 販売会の初日・最終日を書く",
+       "ex": ""
+      },
+      {
+       "id": "m2",
+       "label": "② ブログ・LINEを出す日を、販売会から逆算して書く",
+       "ex": ""
+      },
+      {
+       "id": "m3",
+       "label": "③ フィードを週に2〜3回入れる",
+       "ex": ""
+      },
+      {
+       "id": "m4",
+       "label": "④ リールを入れる",
+       "ex": ""
+      },
+      {
+       "id": "m5",
+       "label": "⑤ ストーリーズを最後に、毎日入れる",
+       "ex": ""
       }
      ]
     }
@@ -401,6 +526,10 @@ window.RMCSheet={
   {
    "name": "駆け込みたくなる仕掛け",
    "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/0IcwNX4Sq9j6/lesson/oHcQCU2A9ZaS"
+  },
+  {
+   "name": "年間目標設計",
+   "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/jIF6zOPftRM5/lesson/GZ4kCUNkdDJD"
   }
  ]
 };

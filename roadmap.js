@@ -25,16 +25,18 @@
 
     root.appendChild(el("h2","sec","使い方"));
     var u2=el("ul","plain");
-    ["ワークごとの「見る授業」を見る","見終わったら、自分のシートのそのワークの緑の欄を埋める（右の記入例も参考に）","決めたことは「ワーク4」にプロジェクトとタスクで書いて、進み具合を記録する"].forEach(function(t,i){u2.appendChild(el("li",null,(i+1)+". "+t));});
+    ["入力する前に、ワークごとの動画をタップして見る","見終わったら、自分のシートのそのワークの緑の欄を埋める（右の記入例も参考に）","ワーク3を埋めると「90日スケジュール」に予定が並ぶ。販売会がある月は「1ヵ月シート」に1日ごとの予定を書く","決めたことは「ワーク4」にプロジェクトとタスクで書いて、進み具合を記録する"].forEach(function(t,i){u2.appendChild(el("li",null,(i+1)+". "+t));});
     root.appendChild(u2);
     root.appendChild(el("p","note","講師に相談・添削をお願いするときは、自分のシートの「共有」からリンクを送ってください。"));
 
     X.works.forEach(function(w){
       root.appendChild(el("h2","sec",w.title));
       root.appendChild(el("p","note",w.desc));
-      var box=el("div","next"); box.appendChild(el("p","lab","見る授業"));
+      if(w.lessons.length){
+      var box=el("div","next"); box.appendChild(el("p","lab","👇 入力する前に、この動画をタップして見てください"));
       var ls=el("div","lessons"); w.lessons.forEach(function(l){ls.appendChild(link(null,"▶ "+l.name,l.url));}); box.appendChild(ls);
       root.appendChild(box);
+      }
       var u=el("ul","plain"); w.steps.forEach(function(s){s.items.forEach(function(it){u.appendChild(el("li",null,it.label));});});
       root.appendChild(u);
     });
