@@ -168,9 +168,24 @@
   RMCDB.live(D.posts).forEach(function(p){var a=el("article","post");a.id="post-"+D.posts.indexOf(p);a.appendChild(el("span","tag",p.tag));a.appendChild(el("h3",null,p.title));a.appendChild(el("p",null,p.body));pb.appendChild(a);});
 
   // 予定
-  document.getElementById("month-title").textContent=D.month+"の授業・添削会・月報会";
+  // 終わった予定は、その月のあいだだけ淡く残す。月の最後の日になったら（次の月に入っても）一覧から消す
+  function inList(e,t){
+    if(endOf(e)>=t) return true;
+    var last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate()===t.getDate();
+    return !last&&e.date.slice(0,7)===ymd(t).slice(0,7);
+  }
+  function monthLabel(list){
+    var y="";
+    return list.map(function(e){return e.date.slice(0,7);}).filter(function(m,i,a){return a.indexOf(m)===i;}).map(function(m){
+      var p=m.split("-"), s=(p[0]===y?"":p[0]+"年")+(+p[1])+"月"; y=p[0]; return s;
+    }).join("・");
+  }
   var ev=document.getElementById("events");
-  events.forEach(function(e){
+  function drawSchedule(at){
+  var now=at||new Date(), today=ymd(now), list=events.filter(function(e){return inList(e,now);});
+  ev.textContent="";
+  document.getElementById("month-title").textContent=list.length?monthLabel(list)+"の授業・添削会・月報会":"次の予定は、もうすぐ出ます";
+  list.forEach(function(e){
     var l=label(e.date), li=el("li", endOf(e)<now?"past":(e.date===today?"today":""));
     var d=el("div","d",l.md); d.appendChild(el("span",null,l.w+"曜日"+(e.time?"　"+e.time+(e.end?"〜"+e.end:""):"")));
     var b=el("div"); b.appendChild(el("div","t",e.title)); b.appendChild(el("div","s","担当："+e.who+(e.note?"　"+e.note:"")));
@@ -181,6 +196,12 @@
     }
     ev.appendChild(li);
   });
+  }
+  drawSchedule();
+  window.RMCDrawSchedule=drawSchedule;   // 日付を変えて確かめる時に使う
+  // 開いたままでも、日や月が変わったら入れ替わるように（ホームと同じ）
+  setInterval(function(){if(!document.hidden)drawSchedule();},60000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)drawSchedule();});
 
   // メタ空間：いまの服を見て、きせかえるか、そのまま入る
   var mc=document.getElementById("meta-card"), m=D.community[1], card=el("div","nvmeta");
