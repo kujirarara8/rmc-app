@@ -3,6 +3,12 @@ window.RMC = window.RMC || {};
 window.RMC.__feed = {
  "archives": [
   {
+   "date": "2026-12-30",
+   "posted": "2026-12-31",
+   "title": "3人で話す会",
+   "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/3JrVuvRfDNQi/lesson/aLTklqtCJsmG"
+  },
+  {
    "date": "2026-12-21",
    "posted": "2026-12-22",
    "title": "おとよ授業　「ジャーナリングで『自分の本質』を知る」",
@@ -240,12 +246,6 @@ window.RMC.__feed = {
    "posted": "2026-06-29",
    "title": "東京オフ会",
    "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/zwBYntmgUROM/lesson/1GwORzQOC9Hu"
-  },
-  {
-   "date": "2026-06-25",
-   "posted": "2026-06-25",
-   "title": "【売り上げ回復!!】売れる商品の考え方",
-   "url": "https://utage-system.com/members/yHt4Gm9Qmskm/course/jIF6zOPftRM5/lesson/xB1BlnVTsvzU"
   }
  ],
  "month": "2026年12月・2027年1月",
