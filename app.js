@@ -49,7 +49,7 @@
   function shortTitle(e){
     var m=/^(?:全体|特別)?授業「(.+)」$/.exec(e.title);
     if(m) return m[1];
-    return e.kind==="添削会"&&e.who&&e.title.indexOf(e.who)<0?e.who+" "+e.title:e.title;
+    return e.kind==="添削会"&&e.who&&!/^クラス/.test(e.title)&&e.title.indexOf(e.who)<0?e.who+" "+e.title:e.title;
   }
   function sumBox(label,big,unit,tag,more,fn,small){
     var d=el("div"), p=el("p",small?"t":null,big); if(unit) p.appendChild(el("span",null,unit));
