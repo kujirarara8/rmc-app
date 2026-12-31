@@ -4,6 +4,28 @@ html,body{margin:0;background:var(--outer)}
 body{max-width:540px;margin:0 auto;min-height:100vh;background:var(--bg);color:var(--ink);font-family:-apple-system,"system-ui","Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;font-size:14px;line-height:1.6;padding-bottom:calc(72px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
 a{color:inherit}
 
+/* 新しく入った期の「最初にやること」（first.js） */
+#first-card{padding:20px 20px 24px}
+#first-card .fsn{font-size:15px;font-weight:700;color:var(--tint)}
+#first-card .fslead{margin:6px 0 0;font-size:14px;font-weight:600}
+#first-card .fsbig{margin:6px 0 2px;font-size:20px;font-weight:700;color:var(--tint)}
+#first-card .fsl{list-style:none;margin:10px 0 12px;padding:0}
+#first-card .fsl li{border-bottom:1px solid var(--line)}
+#first-card .fsr{display:flex;align-items:center;gap:12px}
+#first-card input{flex:0 0 24px;width:24px;height:24px;margin:0;accent-color:var(--tint)}
+#first-card .fst{flex:1;min-width:0;min-height:60px;padding:10px 22px 10px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;position:relative}
+#first-card .fst b{display:block;font-size:15px;font-weight:600;line-height:1.45}
+#first-card .fst small{display:block;font-size:12px;color:var(--sub)}
+#first-card .fst::after{content:"";position:absolute;right:4px;top:50%;width:8px;height:8px;margin-top:-6px;border:solid var(--sub);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+#first-card .fst[aria-expanded=true]::after{margin-top:-2px;transform:rotate(225deg)}
+#first-card .done .fst b{color:var(--sub);font-weight:500}
+#first-card .fsin{padding:0 0 16px 36px;font-size:13px}
+#first-card .fsin p{margin:0 0 10px;white-space:pre-line}
+#first-card .fsin ol{margin:0;padding-left:1.4em}
+#first-card .fsin li{border:0;padding:2px 0}
+#first-card .fsin pre{margin:0 0 10px;padding:10px 12px;border-radius:8px;background:var(--tint-bg);font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+#first-card .nvmore{padding-left:0;margin:8px 0 0;text-align:left}
+
 /* ヘッダー */
 .top{padding:18px 20px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
 .brand{margin:0;font-family:var(--serif);font-size:27px;font-weight:600;letter-spacing:-.05em;color:var(--tint-d);line-height:1.1}
