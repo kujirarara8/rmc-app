@@ -670,3 +670,11 @@ body:not(.bu) .events li{scroll-margin-top:12px}
 .bupt-total{margin:16px 0 4px;font-size:17px;font-weight:700;color:var(--tint-d)}
 .tile .tsub{display:block;font-size:11.5px;font-weight:400;line-height:1.4}
 .tile{flex-direction:column}
+.bupt{width:100%;color:inherit;font:inherit;text-align:left}
+button.bupt{cursor:pointer}
+.bupt .stx{flex:1}
+.bupt .sl,.bupt .note-s{display:block}
+.bupt-ar{flex:0 0 auto;font-size:20px;color:var(--sub)}
+/* 日報のつづきも、数字が入る前から場所を取っておく（ブライトアップのホームだけ） */
+body.bu .streakcard .streak{min-height:83px}
+body.bu .streakcard .streak:empty{display:flex}
