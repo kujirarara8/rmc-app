@@ -557,9 +557,6 @@
 
     if(!alum) root.appendChild(meetCard());
 
-    // 今月のポイント（卒業生にも出す。RMCのポイントとは別）
-    if(window.BUPoints) root.appendChild(BUPoints.card());
-
     // 日報のつづき（何日つづけて出したか。修了生には出さない）
     if(!alum && window.RMCStreak){
       var sc=h("div",{class:"card streakcard"});
@@ -573,10 +570,10 @@
 
     // ボタン
     var tiles=h("div",{class:"tiles"});
-    function tile(text,fn,main,sub){ tiles.appendChild(h("button",{type:"button",class:"tile"+(main?" main":""),onclick:fn},[h("span",{text:text}),sub?h("small",{class:"tsub",text:sub}):null])); }
+    function tile(text,fn,main){ tiles.appendChild(h("button",{type:"button",class:"tile"+(main?" main":""),text:text,onclick:fn})); }
     if(!alum){
-      tile("日報を書く",function(){ window.BUApp.show("nippo"); },true,"1日 10ポイントゲット");
-      tile("面談前シートを作る",function(){ window.BUApp.show("sheet"); },true,"250ポイントゲット");
+      tile("日報を書く",function(){ window.BUApp.show("nippo"); },true);
+      tile("面談前シートを作る",function(){ window.BUApp.show("sheet"); },true);
     }
     tile("授業をさがす",function(){ window.BUApp.show("lessons"); },alum);
     tile("わたしの数字",function(){ window.BUApp.show("numbers"); },alum);
