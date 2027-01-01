@@ -3,10 +3,10 @@
   var M = window.BUModule, B = window.BU;
   var MODE="rmc.mode";
   var TABS=["home","curriculum","meeting","schedule","chat"];
-  var SUBS=["nippo","sheet","lessons","mylog","numbers","grad","meta"];
+  var SUBS=["nippo","sheet","lessons","mylog","numbers","grad","meta","points"];
   var TITLES={ home:"", curriculum:"4ヶ月の地図", meeting:"個別面談", schedule:"スケジュール", chat:"チャット",
                nippo:"日報を書く", sheet:"面談前シートを作る", lessons:"授業をさがす", mylog:"わたしの記録",
-               numbers:"わたしの数字", grad:"修了", meta:"メタ空間" };
+               numbers:"わたしの数字", grad:"修了", meta:"メタ空間", points:"ポイント" };
   var cur="home", from="home";
 
   function $(id){ return document.getElementById(id); }
@@ -88,6 +88,7 @@
     if(id==="numbers") M.renderNumbers(root);
     if(id==="meta") M.renderMeta(root);
     if(id==="grad") M.renderGrad(root);
+    if(id==="points") window.BUPoints.render(root);
     if(id==="nippo") window.RMCComposer.renderNippo(root,{bu:true});
     if(id==="sheet") window.RMCComposer.renderGeppo(root,{bu:true});
     if(id==="lessons") window.RMCLibrary.render(root, M.lessons);
@@ -147,6 +148,7 @@
   if(window.RMCDB) RMCDB.on("auth",function(){
     if(mode()!=="bu" || !M.isOpen()) return;
     if(cur==="meta") M.renderMeta($("bu-meta-root"));
+    if(cur==="points") window.BUPoints.render($("bu-points-root"));
     if(cur==="home") M.renderHome($("bu-home"));   // 日報のつづきも数え直す
     if(cur==="mylog") window.RMCMyLog.render($("bu-mylog-root"),{bu:true});
   });

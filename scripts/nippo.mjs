@@ -16,7 +16,10 @@ const ROOMS = [
   { kind: "geppo", id: "1408439269042950297", label: "月報報告部屋" },
   // ブライトアップ（2026-12-28 はなさん「BUの日報もつなぐ」）。読み取り役のbotが
   // bright up 講座サーバーに入るまでは読めずにエラーが出るが、ほかの部屋の取り込みは止まらない
-  { kind: "bu-nippo", id: "1256758046068179109", label: "ブライトアップの日報タスク✍", from: "2024-08-01" }
+  { kind: "bu-nippo", id: "1256758046068179109", label: "ブライトアップの日報タスク✍", from: "2024-08-01" },
+  // ブライトアップのポイント用（2027-01-01）。いつ書いたかだけを使うので、本文は入れない。返信は数えない
+  { kind: "bu-jisseki", id: "1256762380860395521", label: "ブライトアップの実績報告部屋", from: "2026-12-31", datesOnly: true },
+  { kind: "bu-output", id: "1515181755768770620", label: "ブライトアップのアウトプット部屋", from: "2026-12-31", datesOnly: true }
 ];
 const BACKFILL_FROM = "2025-01-01";  // さかのぼる下限
 const BACKFILL_MAX = 6000;           // 1回に取る上限（長く動かしすぎないため）
@@ -82,20 +85,21 @@ async function page(channel, before) {
 }
 
 // 日報として残すもの：人が書いた、本文のある投稿だけ
-function keep(m) {
+function keep(m, room) {
   if (m.author?.bot) return false;
+  if (room.datesOnly) return m.type === 0 && ((m.content || "").trim().length >= 10 || m.attachments?.length > 0);
   if (!m.content || m.content.trim().length < 10) return false;
   if (m.type !== 0 && m.type !== 19) return false; // ふつうの投稿と、返信だけ
   return true;
 }
-const row = (m, kind) => ({
+const row = (m, { kind, datesOnly }) => ({
   message_id: m.id,
   discord_id: m.author.id,
   kind,
   author: m.author.global_name || m.author.username || "",
   posted_at: m.timestamp,
   // ヌル文字（見えない文字）が混ざっていると置き場が受け取れないので、取り除く
-  body: m.content.replace(/\u0000/g, "")
+  body: datesOnly ? "" : m.content.replace(/\u0000/g, "")
 });
 
 async function put(rows) {
@@ -129,7 +133,7 @@ async function run(room) {
   while (rows.length < limit) {
     const batch = await page(room.id, before);
     if (!batch.length) break;
-    for (const m of batch) if (keep(m)) rows.push(row(m, room.kind));
+    for (const m of batch) if (keep(m, room)) rows.push(row(m, room));
     before = batch[batch.length - 1].id;
     if (floor && new Date(batch[batch.length - 1].timestamp).getTime() < floor) break;
     if (batch.length < 100) break;
