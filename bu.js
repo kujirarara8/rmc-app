@@ -523,6 +523,15 @@
       root.appendChild(gc);
     }
 
+    // 7期生だけ：卒業生への質問の答え（本文は kiita7.html に暗号で入っている。合言葉はDiscordの7期生の部屋）
+    if(T.no===7){
+      var kc=h("div",{class:"card"});
+      kc.appendChild(h("div",{class:"chead"},[h("span",{text:"憧れの卒業生に聞いてみました"})]));
+      kc.appendChild(h("p",{class:"meta-l",text:"みなさんの質問に、卒業生9人が答えてくれました。"}));
+      kc.appendChild(h("a",{class:"btn",href:"kiita7.html",text:"答えを読む"}));
+      root.appendChild(kc);
+    }
+
     // 次の予定（いまの期の授業。修了生には出さない）
     var now=new Date();
     var evs=alum?[]:B.events.slice().sort(function(a,b){ return parseD(a.date)-parseD(b.date); });
