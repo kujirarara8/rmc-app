@@ -33,10 +33,14 @@ window.RMC = {
   templates: [
     { title: "2027年の年間計画シート", note: "年間 → 3ヶ月 → 1ヶ月 → 1週間 → 3日間の順に、やることを小さくしていくシート。はなの記入例つき", url: "https://docs.google.com/spreadsheets/d/1G4ml-Ie993UX09km6BhwUZa-mkBTzpbv_Gzaq542Ixw/edit?usp=sharing" },
     { title: "1ヶ月シート", note: "1ヶ月の投稿と販売の予定を立てるシート。いつも販売している人用・販売会をする人用・白紙の3つ", url: "https://docs.google.com/spreadsheets/d/1spQaGeO6pPa_cxQLxt_nXspWtib1v2FDhDBUzQxavL0/edit?usp=sharing" },
+    { title: "週末販売会シート", note: "金・土・日だけお店を開ける時の、1ヶ月の投稿の流れ。monoの記入例つき", url: "https://docs.google.com/spreadsheets/d/1jb-n1lW59nPK7p4gI1YyxOMmw7qSTd--TDAVn1hFbY4/edit?usp=sharing" },
+    { title: "5日間セールシート", note: "セールの前・当日・終わったあとに、何を投稿するかが分かるシート。白紙つき", url: "https://docs.google.com/spreadsheets/d/1-aZ241a7SWF7UtsF6pmHZxv-4m5AZWSVSHCGssvuIqo/edit?usp=sharing" },
+    { title: "新商品を月2回出すシート", note: "新商品を匂わせるところから販売したあとまでの、投稿の流れ。白紙つき", url: "https://docs.google.com/spreadsheets/d/1GdaMtVo54pfeuO_Q2QOENg8VuRAiQtP3cDL2A3cs7NQ/edit?usp=sharing" },
     { title: "投稿分析シート", note: "広告・ストーリーズ・フィード・リールの数字を記録して振り返るシート", url: "https://docs.google.com/spreadsheets/d/1L-jx8TNYkBe-bRicrNSplxzupynUZZ7PCS_MzoVccUs/edit?usp=sharing" },
     { title: "曼荼羅シート", note: "商品やお店のことを書き出して、発信のネタを見つけるシート。dolloiの記入例つき", url: "https://docs.google.com/spreadsheets/d/18oUtpREJkiUpwTR4YXGIanvqnt6HFLnGMKNy9JOMC-Q/edit?usp=sharing" },
     { title: "1ヶ月シナリオ アナログ設計シート", note: "しほさんが使っている、紙に手書きで1ヶ月の流れを組み立てるシート（PDF・2枚）", url: "https://drive.google.com/file/d/1fRlu5X34Kzn4MIIbVcdjvQhBBUa3cwml/view?usp=sharing", kind: "print" },
-    { title: "よく見られたストーリーズ54本", note: "おとよさんの1年分のストーリーズから、よく見られた54本をまとめたもの。1枚目の言葉やつづきの流れの参考に", url: "https://docs.google.com/spreadsheets/d/1Elk2M_KnwzFY8IPNBFvwL1UGsNFg6e9qXdJRvtZdFqk/edit?usp=sharing", kind: "read" }
+    { title: "よく見られたストーリーズ54本", note: "おとよさんの1年分のストーリーズから、よく見られた54本をまとめたもの。1枚目の言葉やつづきの流れの参考に", url: "https://docs.google.com/spreadsheets/d/1Elk2M_KnwzFY8IPNBFvwL1UGsNFg6e9qXdJRvtZdFqk/edit?usp=sharing", kind: "read" },
+    { title: "撮影ライト 松竹梅プラン", note: "予算別に選べる、撮影ライトの3つの組み合わせ。値段は変わることがあるので、買う前に確認してください", url: "https://kujirarara8.github.io/handmade_light_plan_1/", kind: "read" }
   ],
   metaPresence: "https://metalife-space.onrender.com/presence/count", // メタ空間の在室人数（人数だけ）
   radioRoom: "1400788472658264104", // Discordのラジオ部屋
