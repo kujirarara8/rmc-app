@@ -391,7 +391,9 @@ body.bu .next .nd{border-right-color:#CCD4E0}
 /* 資料室 */
 .shiryo .t{font-size:14px;font-weight:700}
 .shiryo .s{font-size:12px;color:var(--sub)}
-.shiryo .btn{margin-top:8px;min-height:40px}
+.shiryo li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center}
+.shiryo .t,.shiryo .s{grid-column:1}
+.shiryo .btn{grid-column:2;grid-row:1 / span 2;margin-top:0;width:auto;min-width:64px;min-height:44px;padding:0 14px;font-size:13px}
 .shiryo + .next{margin-top:28px}
 .btn.off{opacity:.45;cursor:default}
 /* メタ空間のいまの人数 */
