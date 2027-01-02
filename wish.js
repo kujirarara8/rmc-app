@@ -18,6 +18,7 @@
     built=true;
     const f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap';document.head.append(f);
     root.innerHTML=`<div class="hd"><div><h1>2027年<br>ウィッシュリスト100</h1><p id="wl-count" aria-live="polite"></p></div>${SHEEP.replace(/ id="s-/g,' id="wl-s-')}</div>
+<p class="by">moyuluのあゆみさんが考えてくれました</p>
 <div class="nav" role="tablist"><button type="button" role="tab" id="wl-t-goal" aria-controls="wl-goal">今年の目標</button><button type="button" role="tab" id="wl-t-wish" aria-controls="wl-wish">やりたいことリスト</button><button type="button" role="tab" id="wl-t-all" aria-controls="wl-all">一覧</button></div>
 <div id="wl-goal" role="tabpanel" aria-labelledby="wl-t-goal"><section><h2>今年の目標</h2><p class="note ex">例：20万達成する</p>${addForm('goal','','目標を書く','今年の目標を書く')}<ul id="wl-l-goal"></ul></section>
 <section><h2>そのために何をする？</h2><p class="note ex">例：毎月数字を見て分析する</p>${addForm('todo','','することを書く','することを書く')}<ul id="wl-l-todo"></ul></section></div>
@@ -29,8 +30,7 @@
 <div id="wl-pic" hidden><p>画像を長押しすると保存できます。A4サイズなので、そのまま印刷できます。</p><img alt="書いた内容をまとめた画像"></div>
 <p class="note" id="wl-where" aria-live="polite"></p><div id="wl-login"></div>
 <p class="lk"><button type="button" class="link" id="wl-b-in" aria-expanded="false" aria-controls="wl-in">前のページで書いた分を移す</button><button type="button" class="link" id="wl-b-clear">全部消してやり直す</button></p>
-<div id="wl-in" hidden><p class="note">前のページの「一覧」で「文字でコピー」を押して、ここに貼ってください。いま書いてある分は消えません。</p><textarea class="txt" id="wl-in-t" rows="5" aria-label="コピーした文字を貼る" placeholder="ここに貼る"></textarea><button type="button" class="main" id="wl-b-take">取り込む</button></div>
-<p class="note by">つくった人：あゆみさん（moyulu）</p></div>
+<div id="wl-in" hidden><p class="note">前のページの「一覧」で「文字でコピー」を押して、ここに貼ってください。いま書いてある分は消えません。</p><textarea class="txt" id="wl-in-t" rows="5" aria-label="コピーした文字を貼る" placeholder="ここに貼る"></textarea><button type="button" class="main" id="wl-b-take">取り込む</button></div></div>
 <div id="wl-toast" role="status" hidden><span></span><button type="button"></button></div>`;
     wire();
   }
@@ -202,7 +202,7 @@
     const pick=yet.length?yet[day%yet.length].t:'',sub=w.length?`叶ったこと ${n} / ${w.length}`:words(d.goal).length?'目標が書けました':'今年やりたいことを書くリスト';
     const line=pick?`<span class="wi"><i></i><em>${esc(pick)}</em></span>`:w.length?'<span class="wi"><em>全部叶いました！！</em></span>':`<span class="wi"><em>${words(d.goal).length?'やりたいことを書く':'書いてみる'}</em></span>`;
     const b=U.inner('mrwish',null,()=>window.RMCGo('wish'));
-    b.innerHTML=`<span class="wt"><span><b>2027年 ウィッシュリスト</b><small>${sub}</small></span>${plainSheep}</span>${line}`;
+    b.innerHTML=`<span class="wt"><span><b>2027年 ウィッシュリスト</b><small class="mby">moyuluのあゆみさんが考えてくれました</small><small>${sub}</small></span>${plainSheep}</span>${line}`;
     box.replaceChildren(b);
   }
   // ───── 月報の「来月の目標」の上に、今年の目標を出す（無ければ何も出さない） ─────
