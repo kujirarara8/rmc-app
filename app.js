@@ -272,12 +272,12 @@
   // 画面の切り替え
   var titles={home:"",myroom:"",chat:"チャット",board:"RMC掲示板・アーカイブ",schedule:"予定",meta:"メタ空間",kisekae:"きせかえ",shopadmin:"お店の管理",
     geppo:"月報を出す",nippo:"日報を書く",lessons:"授業をさがす",mylog:"わたしの記録",points:"ポイント",
-    road:"はじめの12ステップ",sheet:"ロードマップシート",shiryo:"資料室"};
+    road:"はじめの12ステップ",sheet:"ロードマップシート",shiryo:"資料室",wish:""};
   var ALIAS={goal:"road",quiz:"road",ayumi:"road"}; // 前のLINEのリンク（#goal など）も、はじめの12ステップへ
   // 直接リンクで来た時に、戻る先と光るタブ。書いていないものは「わたしの部屋」
   var PARENT={board:"home"};
   var TABS=["home","myroom","schedule","chat"],
-      ALL=TABS.concat(["board","meta","geppo","nippo","lessons","mylog","road","sheet","shiryo","kisekae","shopadmin","points"]), from="home", cur="home";
+      ALL=TABS.concat(["board","meta","geppo","nippo","lessons","mylog","road","sheet","shiryo","kisekae","shopadmin","points","wish"]), from="home", cur="home";
   function go(id){
     if(id==="meta") from="myroom";
     cur=id;

@@ -189,6 +189,62 @@
     }
   };
 
+  // ───────── ウィッシュリスト（ひとり1年に1行） ─────────
+  // 書いたらすぐ端末に残し、少し待ってから置き場へ送る。base＝最後に見た置き場の時刻。
+  // 置き場がbaseから動いていたら（別の端末で書いた・ログイン前に書いていた）、上書きせずに足し合わせる。
+  var WY=2027, WK="rmc.wish"+WY, wq=Promise.resolve(), wt;
+  function wSame(a,b){ return !!a && !!b && new Date(a).getTime()===new Date(b).getTime(); }
+  // 読み込み中・電波が無い時（だれがログイン中か分からない間）は、この端末に残っている分をそのまま見せる
+  function wMine(){
+    var l=load(WK,null); if(!l || !l.uid) return l;
+    return DB.user ? (l.uid===DB.user.id ? l : null) : (!DB.sb || !DB.settled ? l : null);
+  }
+  function wMerge(mine,other){   // 自分の並びはそのまま、相手にだけあるものを後ろに足す
+    var o={};
+    ["goal","todo","wish"].forEach(function(k){
+      var a=(mine[k]||[]).map(function(x){ return Object.assign({},x); });
+      (other[k]||[]).forEach(function(y){
+        var hit=a.filter(function(x){ return x.t===y.t && x.c===y.c; })[0];
+        if(hit) hit.d=!!(hit.d||y.d); else a.push(y);
+      });
+      o[k]=a;
+    });
+    return o;
+  }
+  function wSync(){
+    if(!DB.sb || !DB.user){ DB.wish.where="local"; return Promise.resolve(); }
+    var uid=DB.user.id;
+    return DB.sb.from("wishlists").select("data,updated_at").eq("user_id",uid).eq("year",WY).maybeSingle().then(function(r){
+      if(r.error) throw r.error;
+      if(!DB.user || DB.user.id!==uid) return;
+      var c=r.data, l=wMine();
+      if(c && (!l || (l.uid && !l.pending))){ save(WK,{uid:uid,data:c.data,at:c.updated_at,base:c.updated_at}); return; }
+      if(!l) return;
+      var moved=c && !wSame(c.updated_at,l.base), data=moved?wMerge(l.data,c.data):l.data, at=now(), was=l.at;
+      if(moved||!l.uid) save(WK,{uid:uid,data:data,at:was,base:c?c.updated_at:null,pending:true});
+      if(moved) emit("wish");   // 足し合わせた分を先に画面へ出してから送る（出す前に書くと、足した分が消えるため）
+      return DB.sb.from("wishlists").upsert({ user_id:uid, year:WY, data:data, updated_at:at }).then(function(w){
+        if(w.error) throw w.error;
+        var n=load(WK,null); if(!n || n.uid!==uid) return;
+        n.base=at; if(n.at===was) delete n.pending;      // 送っている間に書き足した分は、次で送る
+        save(WK,n); if(n.pending) wLater();
+      });
+    }).then(function(){ DB.wish.where="cloud"; }, function(){ DB.wish.where="wait"; }).then(function(){ emit("wish"); });
+  }
+  function wLater(){ clearTimeout(wt); wt=setTimeout(DB.wish.sync,900); }
+  DB.wish = {
+    year: WY, where: "local", merge: wMerge,
+    // いま端末にある分（ほかの人がログインしていた時の分・ログアウト後の分は返さない）
+    get: function(){ var l=wMine(); return l ? l.data : null; },
+    put: function(data){
+      var l=wMine(), o={ data:data, at:now() };
+      var uid=DB.user ? DB.user.id : l&&l.uid;
+      if(uid){ o.uid=uid; o.base=l&&l.base; o.pending=true; }
+      save(WK,o); if(DB.user) wLater();
+    },
+    sync: function(){ clearTimeout(wt); return wq=wq.then(wSync,wSync); }
+  };
+
   // ───────── この端末の中だけ（鍵が無い時／ログイン前） ─────────
   // 作業の募集。RMCとブライトアップで置き場を分けて、混ざらないようにする
   function localMeetups(MK,JK){

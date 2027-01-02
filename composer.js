@@ -414,6 +414,8 @@
 
     var c8=h("div",{class:"card"});
     c8.appendChild(h("div",{class:"chead"},[h("span",{text:N+"月の目標"})]));
+    // ウィッシュリストに書いた今年の目標を、見ながら書けるように（RMCだけ・2027年の月の目標の時だけ）
+    if(!opt.bu&&window.RMCWish&&+g.month.slice(0,4)+(M===12?1:0)===RMCDB.wish.year) c8.appendChild(RMCWish.goalBox());
     c8.appendChild(h("div",{class:"grid2"},[money("売上（円）","nextSales"),money("広告費（円）","nextAd")]));
     c8.appendChild(h("div",{class:"grid2"},[step("フィード","nextFeed"),step("リール","nextReel")]));
     c8.appendChild(step("ストーリーズ","nextStory"));
