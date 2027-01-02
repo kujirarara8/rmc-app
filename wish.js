@@ -199,10 +199,10 @@
   function card(){
     const box=document.getElementById('mr-wish');if(!box)return;
     const d=clean(DB.wish.get()),w=words(d.wish),yet=w.filter(x=>!x.d),n=w.length-yet.length,t=new Date(),day=Math.floor(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5);
-    const pick=yet.length?yet[day%yet.length].t:'',sub=w.length?`叶ったこと ${n} / ${w.length}`:words(d.goal).length?'目標が書けました':'今年やりたいことを書くリスト';
+    const pick=yet.length?yet[day%yet.length].t:'',sub=w.length?`叶ったこと ${n} / ${w.length}`:words(d.goal).length?'目標が書けました':'今年やりたいことのリスト';
     const line=pick?`<span class="wi"><i></i><em>${esc(pick)}</em></span>`:w.length?'<span class="wi"><em>全部叶いました！！</em></span>':`<span class="wi"><em>${words(d.goal).length?'やりたいことを書く':'書いてみる'}</em></span>`;
     const b=U.inner('mrwish',null,()=>window.RMCGo('wish'));
-    b.innerHTML=`<span class="wt"><span><b>2027年 ウィッシュリスト</b><small class="mby">moyuluのあゆみさんが考えてくれました</small><small>${sub}</small></span>${plainSheep}</span>${line}`;
+    b.innerHTML=`<span class="wt"><span><b>2027年 ウィッシュリスト</b><small>${sub}</small></span>${plainSheep}</span><small class="mby">moyuluのあゆみさんが考えてくれました</small>${line}`;
     box.replaceChildren(b);
   }
   // ───── 月報の「来月の目標」の上に、今年の目標を出す（無ければ何も出さない） ─────

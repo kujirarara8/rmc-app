@@ -688,8 +688,9 @@ body:not(.bu) .events li{scroll-margin-top:12px}
 .mrwish .wt{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .mrwish b{display:block;font-size:15px;font-weight:600}
 .mrwish small{display:block;font-size:12px;color:#6b6b6b}
-.mrwish .mby{margin-top:2px;color:#7a5738;font-weight:600}
-.mrwish svg{flex:none;width:74px;height:auto}
+.mrwish .mby{margin-top:6px;color:#7a5738;font-weight:600}
+.mrwish .wt>span{flex:none}
+.mrwish svg{flex:0 1 74px;min-width:0;width:74px;height:auto}
 .mrwish .wi{display:flex;align-items:center;gap:10px;margin-top:8px;padding-top:10px;border-top:1px solid #e4e4e4;font-size:13.5px}
 .mrwish .wi i{flex:none;width:18px;height:18px;border:1px solid #8a8a8a;border-radius:50%}
 .mrwish .wi em{font-style:normal;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
