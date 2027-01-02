@@ -133,20 +133,24 @@
   if(vid&&vid.url) document.getElementById("lessons-more").appendChild(link("btn sub","動画教材のサイトを見る",vid.url));
   if(D.community[0]&&D.community[0].url) document.getElementById("chat-more").appendChild(link("btn sub","Discordを見る",D.community[0].url));
 
-  // 資料室（コピーして使うテンプレ）
+  // 資料室（使い方ごとに分けて出す）
   (function(){
     var root=document.getElementById("shiryo-root"); if(!root) return;
-    var c=el("div","next");
-    c.appendChild(el("p","tt","コピーして使えるテンプレ"));
-    c.appendChild(el("p","nt","開いたら、パソコンは「ファイル → コピーを作成」、スマホのアプリは「…」→「共有とエクスポート」→「コピーを作成」で、自分用のシートを作ってから書いてください。"));
-    root.appendChild(c);
-    var ul=el("ul","plain shiryo");
-    (D.templates||[]).forEach(function(t){
-      var li=el("li"); li.appendChild(el("div","t",t.title)); if(t.note) li.appendChild(el("div","s",t.note));
-      li.appendChild(t.url?link("btn sub","開く",t.url):el("span","btn sub off","準備中"));
-      ul.appendChild(li);
+    [["","コピーして使うシート","開いたら、パソコンは「ファイル → コピーを作成」、スマホのアプリは「…」→「共有とエクスポート」→「コピーを作成」で、自分用のシートを作ってから書いてください。"],
+     ["print","印刷して使うシート","開いて印刷するか、タブレットに取り込んで書き込んでください。"],
+     ["read","見て参考にする資料","見るだけの資料です。自分の発信を考える時の参考にしてください。"]].forEach(function(g){
+      var items=(D.templates||[]).filter(function(t){return (t.kind||"")===g[0];}); if(!items.length) return;
+      var c=el("div","next");
+      c.appendChild(el("p","tt",g[1])); c.appendChild(el("p","nt",g[2]));
+      root.appendChild(c);
+      var ul=el("ul","plain shiryo");
+      items.forEach(function(t){
+        var li=el("li"); li.appendChild(el("div","t",t.title)); if(t.note) li.appendChild(el("div","s",t.note));
+        li.appendChild(t.url?link("btn sub","開く",t.url):el("span","btn sub off","準備中"));
+        ul.appendChild(li);
+      });
+      root.appendChild(ul);
     });
-    root.appendChild(ul);
   })();
 
   // チャット（Discordの部屋）

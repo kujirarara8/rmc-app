@@ -28,11 +28,16 @@ window.RMC = {
     { label: "スタンプカード", url: "https://rmc-stampcard.netlify.app", note: "授業の最後のQRでスタンプがたまる" },
     { label: "動画教材", url: "https://utage-system.com/members/yHt4Gm9Qmskm/login", note: "授業の録画・ノウハウ動画" }
   ],
-  // 資料室：コピーして使うテンプレ。url を入れると「開く」ボタンが出る（空なら準備中）。受講生は開いて「ファイル → コピーを作成」で自分用にする
+  // 資料室：url を入れると「開く」ボタンが出る（空なら準備中）。受講生は開いて「ファイル → コピーを作成」で自分用にする
+  // kind … なし＝コピーして使う／"print"＝印刷して使う／"read"＝見て参考にする
   templates: [
     { title: "ロードマップシート", note: "「次に何をやるか」を自分で決めるシート。授業を見たら、つながるワークを書く", url: "https://docs.google.com/spreadsheets/d/1farWRXlAaqNXgeu-NzKttWUi8zPwOpbgHcJOT2OKdwQ/edit?usp=sharing" },
-    { title: "1ヶ月シート", note: "1ヶ月の投稿と販売の予定を立てるシート", url: "" },
-    { title: "分析シート", note: "インスタと売上の数字を記録して振り返るシート", url: "" }
+    { title: "2027年の年間計画シート", note: "年間 → 3ヶ月 → 1ヶ月 → 1週間 → 3日間の順に、やることを小さくしていくシート。はなの記入例つき", url: "https://docs.google.com/spreadsheets/d/1G4ml-Ie993UX09km6BhwUZa-mkBTzpbv_Gzaq542Ixw/edit?usp=sharing" },
+    { title: "1ヶ月シート", note: "1ヶ月の投稿と販売の予定を立てるシート。いつも販売している人用・販売会をする人用・白紙の3つ", url: "https://docs.google.com/spreadsheets/d/1spQaGeO6pPa_cxQLxt_nXspWtib1v2FDhDBUzQxavL0/edit?usp=sharing" },
+    { title: "投稿分析シート", note: "広告・ストーリーズ・フィード・リールの数字を記録して振り返るシート", url: "https://docs.google.com/spreadsheets/d/1L-jx8TNYkBe-bRicrNSplxzupynUZZ7PCS_MzoVccUs/edit?usp=sharing" },
+    { title: "曼荼羅シート", note: "商品やお店のことを書き出して、発信のネタを見つけるシート。dolloiの記入例つき", url: "https://docs.google.com/spreadsheets/d/18oUtpREJkiUpwTR4YXGIanvqnt6HFLnGMKNy9JOMC-Q/edit?usp=sharing" },
+    { title: "1ヶ月シナリオ アナログ設計シート", note: "しほさんが使っている、紙に手書きで1ヶ月の流れを組み立てるシート（PDF・2枚）", url: "https://drive.google.com/file/d/1fRlu5X34Kzn4MIIbVcdjvQhBBUa3cwml/view?usp=sharing", kind: "print" },
+    { title: "よく見られたストーリーズ54本", note: "おとよさんの1年分のストーリーズから、よく見られた54本をまとめたもの。1枚目の言葉やつづきの流れの参考に", url: "https://docs.google.com/spreadsheets/d/1Elk2M_KnwzFY8IPNBFvwL1UGsNFg6e9qXdJRvtZdFqk/edit?usp=sharing", kind: "read" }
   ],
   metaPresence: "https://metalife-space.onrender.com/presence/count", // メタ空間の在室人数（人数だけ）
   radioRoom: "1400788472658264104", // Discordのラジオ部屋
