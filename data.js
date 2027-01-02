@@ -40,7 +40,8 @@ window.RMC = {
     { title: "曼荼羅シート", note: "商品やお店のことを書き出して、発信のネタを見つけるシート。dolloiの記入例つき", url: "https://docs.google.com/spreadsheets/d/18oUtpREJkiUpwTR4YXGIanvqnt6HFLnGMKNy9JOMC-Q/edit?usp=sharing" },
     { title: "1ヶ月シナリオ アナログ設計シート", note: "しほさんが使っている、紙に手書きで1ヶ月の流れを組み立てるシート（PDF・2枚）", url: "https://drive.google.com/file/d/1fRlu5X34Kzn4MIIbVcdjvQhBBUa3cwml/view?usp=sharing", kind: "print" },
     { title: "よく見られたストーリーズ54本", note: "おとよさんの1年分のストーリーズから、よく見られた54本をまとめたもの。1枚目の言葉やつづきの流れの参考に", url: "https://docs.google.com/spreadsheets/d/1Elk2M_KnwzFY8IPNBFvwL1UGsNFg6e9qXdJRvtZdFqk/edit?usp=sharing", kind: "read" },
-    { title: "撮影ライト 松竹梅プラン", note: "予算別に選べる、撮影ライトの3つの組み合わせ。値段は変わることがあるので、買う前に確認してください", url: "https://kujirarara8.github.io/handmade_light_plan_1/", kind: "read" }
+    { title: "撮影ライト 松竹梅プラン", note: "予算別に選べる、撮影ライトの3つの組み合わせ。値段は変わることがあるので、買う前に確認してください", url: "https://kujirarara8.github.io/handmade_light_plan_1/", kind: "read" },
+    { title: "PRの選び方と返し方", note: "誰にお願いするかの選び方と、最初のDM・返事が来た時・断られた時の文面", url: "./pr.html", kind: "read" }
   ],
   metaPresence: "https://metalife-space.onrender.com/presence/count", // メタ空間の在室人数（人数だけ）
   radioRoom: "1400788472658264104", // Discordのラジオ部屋
