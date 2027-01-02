@@ -78,7 +78,7 @@
     tl.hidden=!tl.firstChild;
 
     // RMC掲示板（上から3件）
-    var hb=document.getElementById("home-board"), PI={"月報":"pen","ポイント":"star","授業":"play"}; hb.textContent="";
+    var hb=document.getElementById("home-board"), PI={"資料":"folder","わたしの部屋":"pen","月報":"pen","ポイント":"star","授業":"play"}; hb.textContent="";
     var ps=RMCDB.live(D.posts,t); hb.hidden=!ps.length;
     hb.appendChild(head("RMC掲示板","すべて見る",function(){go("board");}));
     ps.slice(0,3).forEach(function(p){hb.appendChild(row(PI[p.tag]||"zoom",p.title,p.lead||"",function(){go("board");var a=document.getElementById("post-"+D.posts.indexOf(p));if(a)a.scrollIntoView({block:"center"});}));});
